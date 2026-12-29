@@ -31,6 +31,22 @@ class Operation {
     this.data.p[property] = {o: oldValue, n: newValue};
   }
 
+  // Records that the map is being modified now.
+  // This is bookkeeping rather than an edit by the user: it's never undoed,
+  // redoed, or considered a conflict; the last write simply wins.
+  // The old value isn't used, but Mipui 1.0 clients require one to be present.
+  stampLastModified() {
+    if (!this.data.p) this.data.p = {};
+    this.addPropertyChange(
+        pk.lastModified, 0, firebase.database.ServerValue.TIMESTAMP);
+  }
+
+  // The properties modified by the user in this operation.
+  get userProperties_() {
+    return Object.keys(this.data.p || {})
+        .filter(property => property != pk.lastModified);
+  }
+
   undo() {
     this.undoOrRedoProperties_('o');
     this.refreshMapSizeIfRequired();
@@ -164,7 +180,7 @@ class Operation {
   undoOrRedoProperties_(contentToUse) {
     if (!this.data) return;
     if (this.data.p) {
-      Object.keys(this.data.p).forEach(property => {
+      this.userProperties_.forEach(property => {
         let newValue = this.data.p[property][contentToUse];
         if (newValue === undefined) newValue = null;
         if (state.getProperty(property) != this.data.p[property]) {
@@ -236,7 +252,7 @@ class Operation {
     }
     if (this.data.p) {
       result.data.p = {};
-      Object.keys(this.data.p).forEach(property => {
+      this.userProperties_.forEach(property => {
         const propertyChange = this.data.p[property];
         result.data.p[property] = {o: propertyChange.n, n: propertyChange.o};
       });
@@ -262,7 +278,7 @@ class Operation {
 
   propertyChangesAreLegalToRedo_() {
     if (!this.data.p) return true;
-    return Object.keys(this.data.p).every(property => {
+    return this.userProperties_.every(property => {
       const opChange = this.data.p[property];
       if (!opChange) return true;
       const thisChange = this.data.p[property];

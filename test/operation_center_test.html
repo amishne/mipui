@@ -30,6 +30,7 @@
         SAVE_ERROR: statusObj('bad', 'Save error'),
         UPDATE_ERROR: statusObj('bad', 'Update error'),
         AUTH_ERROR: statusObj('bad', 'Auth error'),
+        LOADING_FAILED: statusObj('bad', 'Loading failed'),
       });
       mock('setStatus', s => status = s);
 
@@ -464,327 +465,177 @@
 
         opc.startListeningForOperations();
       });
-    addTest('recordOperationComplete adds lastModified', () => {
-      mock(getOpMockPath(1) + '.set("$all")', successfulPromise());
+    addTest('every sent operation is stamped with lastModified', () => {
+      let sentData = null;
       mock(getLatestOpTransactionMockPath(), (code, callback) => {
-        callback(null, !!code(createIdentity(0)), null);
+        sentData = code(createIdentity(0));
+        callback(null, true, null);
       });
 
       const op = new Operation();
       op.addCellChange('cell', 0, {}, {});
-      opc.currentOperation_ = op;
-      opc.recordOperationComplete();
+      opc.addLocalOperation_(op);
 
-      const props = op.data.p;
-      assert(props && props[pk.lastModified]);
-      assert(firebase.database && firebase.database.ServerValue &&
-        props[pk.lastModified].n === firebase.database.ServerValue.TIMESTAMP);
+      assert(sentData.p[pk.lastModified].n ==
+          firebase.database.ServerValue.TIMESTAMP);
       testCompleted();
     });
 
-    // Helper to create a chainer that returns self/compatible object with 'on', 'once', etc.
-    const createRefMock = (existsVal, path, onListenerCallback) => {
-      const snapshot = {
-        val: () => (existsVal ? { some: 'data' } : null),
-        exists: () => existsVal,
-        hasChild: () => false,
-        forEach: () => false,
-        key: 'mockKey',
-        child: () => snapshot // Recursive snapshot
-      };
+    addTest('lastModified is not undoed, redoed or in conflict', () => {
+      const changedProperties = [];
+      mock('state.getProperty', () => 'something else');
+      mock('state.setProperty', p => { changedProperties.push(p); });
+      const op = new Operation();
+      op.stampLastModified();
+      assert(op.isLegalToRedo());
+      op.undo();
+      op.redo();
+      assert(changedProperties.length == 0);
+      assert(!op.reverse().data.p[pk.lastModified]);
+      // Other properties are still subject to all of these.
+      op.addPropertyChange(pk.title, 'old', 'new');
+      assert(!op.isLegalToRedo());
+      op.undo();
+      assert(changedProperties.join() == pk.title);
+      assert(op.reverse().data.p[pk.title].n == 'old');
+      testCompleted();
+    });
 
-      const refObj = {
-        on: () => {
-          if (path && path.includes('fullMap') && onListenerCallback) {
-            onListenerCallback();
-          }
+    // Sets up a fake server on which the map may or may not exist, and records
+    // what the client does with it. restore is what calling restoreMap does.
+    function mockServer({exists, restore}) {
+      const server = {exists, restoreCalls: [], listeners: new Set()};
+      const originalDatabase = firebase.database;
+      mock('firebase.database', () => ({
+        ref: path => ({
+          on: () => { server.listeners.add(path); },
+          off: () => { server.listeners.delete(path); },
+          once: () => {
+            // The database rules forbid reading anything else.
+            assert(/^\/maps\/mid\/(metadata|payload)$/.test(path));
+            return Promise.resolve({
+              val: () => null,
+              exists: () => server.exists,
+            });
+          },
+          set: () => {
+            server.exists = true;
+            return Promise.resolve();
+          },
+          transaction: (code, callback) => {
+            code(null);
+            callback(server.exists ? null : new Error('denied'), server.exists);
+          },
+        }),
+      }));
+      firebase.database.ServerValue = originalDatabase.ServerValue;
+      mock('firebase.functions', () => ({
+        httpsCallable: name => ({mid}) => {
+          server.restoreCalls.push(`${name} ${mid}`);
+          return restore(server);
         },
-        off: () => { },
-        set: () => successfulPromise(),
-        once: () => successfulPromise(snapshot),
-        transaction: (code, cb) => { if (cb) cb(null, true, null); },
-        // Chaining methods
-        orderByKey: () => refObj,
-        limitToFirst: () => refObj,
-        limitToLast: () => refObj,
-        startAt: () => refObj,
-        endAt: () => refObj,
-        equalTo: () => refObj,
-        child: () => refObj
-      };
-      return refObj;
-    };
-
-    addTest('restoreMap called when map missing (via connectToExistingMap)', () => {
-      // Inject required DOM to prevent Array.from(null) crash
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      let callableName = null;
-      let callableArgs = null;
-
-      const httpsCallableMock = (name) => {
-        callableName = name;
-        return (args) => {
-          callableArgs = args;
-          return successfulPromise({ data: { success: true } });
-        };
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
       }));
-      mock('state.getMid', () => 'mid');
-      mock('state.setMid', (mid) => { });
+      mock('state.setMid', () => { });
       mock('state.getSecret', () => 'secret');
+      if (!document.querySelector('.disabled-in-read-only-mode')) {
+        const element = document.createElement('div');
+        element.className = 'disabled-in-read-only-mode';
+        element.innerHTML = '<textarea></textarea>';
+        element.style.display = 'none';
+        document.body.appendChild(element);
+      }
+      return server;
+    }
 
-      const missingMapDbMock = () => ({
-        ref: () => createRefMock(false, null, null)
-      });
-      mock('firebase.database', missingMapDbMock);
+    function restoreSuccessfully(server) {
+      server.exists = true;
+      return Promise.resolve({data: {success: true}});
+    }
 
-      let listMapCalled = false;
-      const capturingDbMock = () => ({
-        ref: (path) => createRefMock(false, path, () => { listMapCalled = true; })
-      });
-      mock('firebase.database', capturingDbMock);
-
-      opc.connectToExistingMap('mid', 'secret', false, false, () => { });
-
+    // Lets all the pending promises settle, then completes the test.
+    function finallyAssert(callback) {
       setTimeout(() => {
-        document.body.removeChild(domContainer);
-        assert(callableName === 'restoreMap');
-        assert(callableArgs && callableArgs.mid === 'mid');
-        assert(listMapCalled);
+        callback();
         testCompleted();
-      }, 0);
-    });
+      }, 50);
+    }
 
-    addTest('restoreMap NOT called when map exists (via connectToExistingMap)', () => {
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      let callableName = null;
-
-      const httpsCallableMock = (name) => {
-        callableName = name;
-        return (args) => successfulPromise({});
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
-      }));
-      mock('state.getMid', () => 'mid');
-      mock('state.setMid', (mid) => { });
-      mock('state.getSecret', () => 'secret');
-
-      let listMapCalled = false;
-      const existingMapDbMock = () => ({
-        ref: (path) => createRefMock(true, path, () => { listMapCalled = true; })
-      });
-      mock('firebase.database', existingMapDbMock);
-
+    addTest('connecting to an existing map -> not restored', () => {
+      const server = mockServer({exists: true, restore: restoreSuccessfully});
       opc.connectToExistingMap('mid', 'secret', false, false, () => { });
-
-      setTimeout(() => {
-        document.body.removeChild(domContainer);
-        assert(callableName === null);
-        assert(listMapCalled);
-        testCompleted();
-      }, 0);
+      // Loading should start without waiting for anything.
+      assert(server.listeners.size == 2);
+      finallyAssert(() => {
+        assert(server.restoreCalls.length == 0);
+        assert(server.listeners.size == 2);
+      });
     });
 
-    addTest('restoreMap fails (map not found in cold storage)', () => {
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      const httpsCallableMock = (name) => {
-        return (args) => successfulPromise({ data: { success: false } });
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
-      }));
-      mock('state.getMid', () => 'mid');
-      mock('state.setMid', (mid) => { });
-      mock('state.getSecret', () => 'secret');
-
-      const missingMapDbMock = () => ({
-        ref: (path) => createRefMock(false, path, null)
-      });
-      mock('firebase.database', missingMapDbMock);
-
+    addTest('connecting to a cold map -> restored and loaded', () => {
+      const server = mockServer({exists: false, restore: restoreSuccessfully});
       opc.connectToExistingMap('mid', 'secret', false, false, () => { });
-
-      setTimeout(() => {
-        document.body.removeChild(domContainer);
-        assert(status === Status.LOADING_FAILED);
-        testCompleted();
-      }, 0);
+      finallyAssert(() => {
+        assert(server.restoreCalls.join() == 'restoreMap mid');
+        assert(server.listeners.size == 2);
+      });
     });
 
-    addTest('restoreMap errors (network error)', () => {
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      const httpsCallableMock = (name) => {
-        return (args) => {
-          return {
-            then: () => ({ catch: (cb) => { cb(new Error('Network error')); } })
-          };
-        };
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
-      }));
-      mock('state.getMid', () => 'mid');
-      mock('state.setMid', (mid) => { });
-      mock('state.getSecret', () => 'secret');
-
-      const missingMapDbMock = () => ({
-        ref: (path) => createRefMock(false, path, null)
+    addTest('connecting to a nonexistent map -> loading failed', () => {
+      const server = mockServer({
+        exists: false,
+        restore: () => Promise.resolve({data: {success: false}}),
       });
-      mock('firebase.database', missingMapDbMock);
-
       opc.connectToExistingMap('mid', 'secret', false, false, () => { });
-
-      setTimeout(() => {
-        document.body.removeChild(domContainer);
-        assert(status === Status.UPDATE_ERROR);
-        testCompleted();
-      }, 0);
-    });
-
-    addTest('createAndConnectToNewMapOnServer (creates map, no restoreMap)', () => {
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      let callableName = null;
-      const httpsCallableMock = (name) => {
-        callableName = name;
-        return (args) => successfulPromise({});
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
-      }));
-
-      let mid = null; // Start with no MID
-      mock('state.getMid', () => mid);
-      mock('state.setMid', (m) => { mid = m; });
-      mock('state.getSecret', () => 'secret');
-      mock('state.setupNewMid', (cb) => {
-        mid = 'new_mid';
-        cb();
-      });
-
-      // Mock DB set and once
-      let mapSet = false;
-      const dbMock = () => ({
-        ref: (path) => ({
-          on: () => { },
-          off: () => { },
-          set: (data) => {
-            if (path === '/maps/new_mid') mapSet = true;
-            return successfulPromise();
-          },
-          // connectToExistingMap calls this. Since we just set it, it should exist.
-          once: () => successfulPromise({
-            val: () => (mapSet ? { some: 'data' } : null),
-            exists: () => mapSet, // Should be true if called after set
-            hasChild: () => false,
-            forEach: () => false,
-            key: 'mockKey',
-            child: () => ({ val: () => null, exists: () => false })
-          }),
-          transaction: (code, cb) => { if (cb) cb(null, true, null); },
-          child: () => ({ set: () => successfulPromise() }), // For secret
-          orderByKey: () => ({ limitToLast: () => ({ on: () => { } }) }),
-          limitToFirst: () => ({ once: () => successfulPromise({ exists: () => mapSet }) })
-        })
-      });
-      mock('firebase.database', dbMock);
-
-      opc.createAndConnectToNewMapOnServer(() => {
-        setTimeout(() => {
-          document.body.removeChild(domContainer);
-          assert(mapSet);
-          assert(callableName === null);
-          assert(mid === 'new_mid');
-          testCompleted();
-        }, 0);
+      finallyAssert(() => {
+        assert(server.restoreCalls.length == 1);
+        assert(status == Status.LOADING_FAILED);
       });
     });
 
-    addTest('fork (creates new map, no restoreMap)', () => {
-      const domContainer = document.createElement('div');
-      domContainer.innerHTML = '<div class="disabled-in-read-only-mode"><textarea></textarea></div>';
-      document.body.appendChild(domContainer);
-
-      let callableName = null;
-      const httpsCallableMock = (name) => {
-        callableName = name;
-        return (args) => successfulPromise({});
-      };
-
-      mock('firebase.functions', () => ({
-        httpsCallable: httpsCallableMock
-      }));
-
-      let mid = 'old_mid';
-      mock('state.getMid', () => mid);
-      mock('state.setMid', (m) => { mid = m; });
-      mock('state.getSecret', () => 'secret');
-      mock('state.setupNewMid', (cb) => {
-        mid = 'forked_mid'; // Change to new MID
-        cb();
+    addTest('restoring encounters an error -> update error', () => {
+      mockServer({
+        exists: false,
+        restore: () => Promise.reject(new Error('Network error')),
       });
-      mock('state.getLastOpNum', () => 10);
-      mock('state.isReadOnly', () => false);
+      opc.connectToExistingMap('mid', 'secret', false, false, () => { });
+      finallyAssert(() => { assert(status == Status.UPDATE_ERROR); });
+    });
 
-      // Mock rewrite_ since fork calls it
-      opc.rewrite_ = (num, cb) => { if (cb) cb(); };
-
-      let mapSet = false;
-      const dbMock = () => ({
-        ref: (path) => ({
-          on: () => { },
-          off: () => { },
-          set: (data) => {
-            if (path === '/maps/forked_mid') mapSet = true;
-            return successfulPromise();
-          },
-          once: () => successfulPromise({
-            val: () => (mapSet ? { some: 'data' } : null),
-            exists: () => mapSet,
-            hasChild: () => false,
-            forEach: () => false,
-            key: 'mockKey',
-            child: () => ({ val: () => null, exists: () => false })
-          }),
-          transaction: (code, cb) => { if (cb) cb(null, true, null); },
-          child: () => ({ set: () => successfulPromise() }),
-          orderByKey: () => ({ limitToLast: () => ({ on: () => { } }) }),
-          limitToFirst: () => ({ once: () => successfulPromise({ exists: () => mapSet }) })
-        })
+    addTest('creating a new map -> not restored', () => {
+      const server = mockServer({exists: false, restore: restoreSuccessfully});
+      opc.createAndConnectToNewMapOnServer(() => { });
+      finallyAssert(() => {
+        assert(server.exists);
+        assert(server.restoreCalls.length == 0);
+        assert(server.listeners.size == 2);
       });
-      mock('firebase.database', dbMock);
+    });
 
+    addTest('map moved to cold storage while open -> restored on edit', () => {
+      const server = mockServer({exists: false, restore: restoreSuccessfully});
+      opc.mapKnownToExist_ = true;
+      const op = new Operation();
+      op.addCellChange('cell', 0, {}, {});
+      opc.addLocalOperation_(op);
+      finallyAssert(() => {
+        assert(server.restoreCalls.length == 1);
+        assert(opc.pendingLocalOperations_.length == 0);
+        assert(status == Status.SAVED);
+      });
+    });
 
-      opc.fork(() => {
-        setTimeout(() => {
-          document.body.removeChild(domContainer);
-          assert(mapSet);
-          assert(callableName === null);
-          assert(mid === 'forked_mid');
-          testCompleted();
-        }, 0);
+    addTest('sending keeps failing -> gives up after one restore', () => {
+      const server = mockServer({
+        exists: false,
+        restore: () => Promise.resolve({data: {success: true}}),
+      });
+      opc.mapKnownToExist_ = true;
+      const op = new Operation();
+      op.addCellChange('cell', 0, {}, {});
+      opc.addLocalOperation_(op);
+      finallyAssert(() => {
+        assert(server.restoreCalls.length == 1);
+        assert(status == Status.SAVE_ERROR);
       });
     });
   </script>

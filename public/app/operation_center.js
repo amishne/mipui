@@ -52,6 +52,12 @@ class OperationCenter {
 
     // A listener to invoke when all current ops are sent.
     this.pendingLocalsOpsListener = null;
+
+    // Cold-storage-related fields.
+
+    // Whether the current map is known to have existed on the server. If it has
+    // and then it's gone, it must have been moved to cold storage.
+    this.mapKnownToExist_ = false;
   }
 
   // Records that a cell change has just been performed, as part of a complete
@@ -128,13 +134,6 @@ class OperationCenter {
   // This updates the undo stack and sends the op to the server.
   recordOperationComplete(forceMapRewrite = false) {
     if (this.currentOperation_.length == 0) return;
-    // Add lastModified timestamp to every operation.
-    const timestamp = (firebase.database.ServerValue || {}).TIMESTAMP || 'TIMESTAMP_MOCK';
-    this.currentOperation_.addPropertyChange(
-      pk.lastModified,
-      state.getProperty(pk.lastModified),
-      timestamp);
-
     this.currentOperation_.refreshMapSizeIfRequired();
     this.currentOperation_.markComplete();
     this.currentOperation_.alwaysRewrite = forceMapRewrite;
@@ -161,7 +160,6 @@ class OperationCenter {
     firebase.database().ref(mapPath).on('value', fullMapRef => {
       if (!fullMapRef) return;
       const fullMap = fullMapRef.val();
-      console.log('TestDebug: fullMap value:', fullMap);
       if (!fullMap) {
         return;
       }
@@ -462,38 +460,71 @@ class OperationCenter {
         element.readonly = !secret;
       });
 
-    // Check if the map exists in the RTDB.
-    firebase.database().ref(`/maps/${mid}`).once('value').then(snapshot => {
-      if (snapshot.exists()) {
-        // Map exists in RTDB.
-        this.startListeningForMap();
-        this.startListeningForOperations();
-        this.readMetadata_();
-      } else {
-        // Map not found in RTDB. Could be cold storage.
-        console.log('Map not found in RTDB, calling restoreMap...');
-        this.setStatus_(Status.UPDATING);
-        const restoreMap = firebase.functions().httpsCallable('restoreMap');
-        restoreMap({ mid }).then(result => {
-          if (!result.data.success) {
-            // Map really doesn't exist.
-            console.log('restoreMap failed: Map not found.');
-            this.setStatus_(Status.LOADING_FAILED);
-          } else {
-            console.log('Map restored from cold storage.');
-            // Map should be in RTDB now.
-            this.startListeningForMap();
-            this.startListeningForOperations();
-            this.readMetadata_();
-          }
-        }).catch(error => {
-          console.error(error);
-          this.setStatus_(Status.UPDATE_ERROR);
-        });
-      }
-    });
+    this.startListening_();
+    // Loading doesn't wait for this check, since almost all maps aren't in cold
+    // storage.
+    this.restoreMapIfMissing_(mid);
 
     callback(!!secret);
+  }
+
+  startListening_() {
+    this.startListeningForMap();
+    this.startListeningForOperations();
+    this.readMetadata_();
+  }
+
+  stopListening_(mid) {
+    const payloadPath = `/maps/${mid}/payload`;
+    firebase.database().ref(`${payloadPath}/fullMap`).off('value');
+    firebase.database().ref(`${payloadPath}/latestOperation/i`).off('value');
+  }
+
+  // Resolves to whether the map is in the database (as opposed to being in cold
+  // storage, or not existing at all).
+  // Only the metadata and the payload of a map are readable. Metadata is tiny
+  // and practically always there, so the payload is just a fallback.
+  isMapInDatabase_(mid) {
+    const exists = path =>
+      firebase.database().ref(path).once('value').then(data => data.exists());
+    return exists(`/maps/${mid}/metadata`)
+      .then(result => result || exists(`/maps/${mid}/payload`));
+  }
+
+  // Asks the server to move the map from cold storage back to the database.
+  // Resolves to whether the map is now in the database.
+  requestRestore_(mid) {
+    return firebase.functions().httpsCallable('restoreMap')({mid})
+      .then(result => result.data.success);
+  }
+
+  // If the map being connected to isn't in the database, attempts to restore it
+  // from cold storage and then loads it.
+  restoreMapIfMissing_(mid) {
+    return this.isMapInDatabase_(mid).then(isInDatabase => {
+      if (state.getMid() != mid) return;
+      if (isInDatabase) {
+        this.mapKnownToExist_ = true;
+        return;
+      }
+      this.setStatus_(Status.UPDATING);
+      // Listen again only once the map is entirely restored, so that it's loaded
+      // in the same order as any other map.
+      this.stopListening_(mid);
+      return this.requestRestore_(mid).then(success => {
+        if (state.getMid() != mid) return;
+        if (!success) {
+          // The map really doesn't exist.
+          this.setStatus_(Status.LOADING_FAILED);
+          return;
+        }
+        this.mapKnownToExist_ = true;
+        this.startListening_();
+      });
+    }).catch(error => {
+      console.error(error);
+      this.setStatus_(Status.UPDATE_ERROR);
+    });
   }
 
   createAndConnectToNewMapOnServer(callback, origin) {
@@ -562,6 +593,8 @@ class OperationCenter {
       });
       return;
     }
+    // Every write updates when the map was last modified.
+    op.stampLastModified();
     // Assign the next available number to the operation. If the operation could
     // not be accepted with this number, it will need to be re-sent.
     op.num = state.getLastOpNum() + 1;
@@ -596,6 +629,7 @@ class OperationCenter {
   handleOperationSendSuccess_(op) {
     debug('Local operation accepted');
     debug(op);
+    this.mapKnownToExist_ = true;
     this.pendingLocalOperations_.shift();
     if (state.getLastOpNum() < op.num) {
       state.setLastOpNum(op.num);
@@ -626,6 +660,30 @@ class OperationCenter {
 
   // Handles an error encountered when sending an operation.
   handleOperationSendError_(op) {
+    if (!this.mapKnownToExist_) {
+      this.giveUpSendingOperation_();
+      return;
+    }
+    // The map might have been moved to cold storage while it was open here. If
+    // so restore it and send the operation again. The flag is only set again by
+    // a successful send, so this can't loop.
+    this.mapKnownToExist_ = false;
+    const mid = state.getMid();
+    this.isMapInDatabase_(mid)
+      .then(isInDatabase => !isInDatabase && this.requestRestore_(mid))
+      .then(wasRestored => {
+        if (wasRestored && state.getMid() == mid) {
+          this.continueSendingPendingLocalOperations_();
+        } else {
+          this.giveUpSendingOperation_();
+        }
+      }).catch(error => {
+        console.error(error);
+        this.giveUpSendingOperation_();
+      });
+  }
+
+  giveUpSendingOperation_() {
     // Not much to do here. Just hope that by the next time we send an
     // operation, the problem will be resolved. Meanwhile stop sending local
     // operations to avoid repeating the error.
@@ -663,6 +721,9 @@ class OperationCenter {
   rewrite_(num, callback) {
     debug(`Rewriting map to operation ${num}...`);
     const snapshot = JSON.parse(JSON.stringify(state.pstate_));
+    // Every write updates when the map was last modified.
+    if (!snapshot.props) snapshot.props = {};
+    snapshot.props[pk.lastModified] = firebase.database.ServerValue.TIMESTAMP;
     const payloadPath = `/maps/${state.getMid()}/payload`;
     firebase.database().ref(payloadPath).transaction(currData => {
       if (currData) {
