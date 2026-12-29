@@ -5,3 +5,4 @@ node_modules
 functions/content.js
 firebase-debug.log
 functions/test_integration.bat
+*-debug.log

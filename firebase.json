@@ -13,6 +13,9 @@
     "predeploy": "npm --prefix functions run build"
   },
   "emulators": {
+    "auth": {
+      "port": 9099
+    },
     "functions": {
       "port": 5001
     },
