@@ -8,8 +8,10 @@
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
     "test": "mocha test/index.test.js",
-    "test:integration": "firebase emulators:exec --project test \"mocha test/integration.test.js\"",
-    "build": "node -e \"require('fs').copyFileSync('../public/app/content.js', './content.js')\""
+    "test:integration": "firebase emulators:exec --project demo-mipui --only database,storage \"mocha --exit test/integration.test.js\"",
+    "build": "node -e \"require('fs').copyFileSync('../public/app/content.js', './content.js')\"",
+    "pretest": "npm run build",
+    "pretest:integration": "npm run build"
   },
   "engines": {
     "node": "22"

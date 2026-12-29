@@ -1,259 +1,338 @@
+// The cold storage system, see README.md for an overview.
+
+const crypto = require('crypto');
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
-const { getFunctions } = require('firebase-admin/functions');
-const { pk } = require('./content');
-
+const {ServerValue} = require('firebase-admin/database');
+const {getFunctions} = require('firebase-admin/functions');
+const {pk} = require('./content');
+const {
+  getAllMapKeys,
+  getLastModified,
+  isValidMid,
+  removeMapIfUnchanged,
+  writeMapIfMissing,
+} = require('./utils');
 
 if (!admin.apps.length) {
   admin.initializeApp();
 }
 
-// Configuration (Exported for testing overrides)
+// Exported to allow tests to override it.
 exports.config = {
   BATCH_SIZE: 10,
-  SCHEDULE_DELAY: 60, // 1 minute
+  SCHEDULE_DELAY: 60, // 1 minute.
   CUTOFF_DAYS: 90,
   MAX_RETRIES: 3,
+  RESTORE_BATCH_SIZE: 200,
+  // Maps restored together are held in memory together, so limit their size.
+  RESTORE_MAX_CONCURRENT_BYTES: 50 * 1024 * 1024,
+  RESTORE_MAX_CONCURRENT_MAPS: 20,
 };
 
-// Helper to offload a single map
-async function offloadMap(mid, mapData) {
-  if (!mapData) return;
-  const bucket = admin.storage().bucket();
-  const file = bucket.file(`maps/${mid}.mipui`);
+// The values of bookkeeping/mode. This is the switch that controls the entire
+// system. Anything else (including nothing at all) means "off", so deploying
+// these functions does nothing until someone turns them on.
+const MODES = {
+  // Goes over all the maps once and reports what would have been offloaded.
+  dryRun: 'dryRun',
+  // Continuously offloads old maps.
+  on: 'on',
+  // Moves everything in cold storage back to the database, then turns off.
+  restoreAll: 'restoreAll',
+  off: 'off',
+};
 
-  // Write to GCS
-  await file.save(JSON.stringify(mapData), {
-    contentType: 'application/json',
-    metadata: {
-      metadata: {
-        originalLastModified: mapData.p && mapData.p[pk.lastModified]
-      }
-    }
-  });
+// Failed runs are retried automatically. There need to be more attempts than
+// MAX_RETRIES for the poison pill handling to be reached.
+const LOOP_OPTIONS = {
+  retryConfig: {maxAttempts: 6, minBackoffSeconds: 30},
+  rateLimits: {maxConcurrentDispatches: 1},
+};
 
-  // Remove from RTDB
-  await admin.database().ref(`maps/${mid}`).remove();
-  console.log(`Offloaded map ${mid} to Cold Storage.`);
+function bookkeeping(path) {
+  return admin.database().ref(path ? `bookkeeping/${path}` : 'bookkeeping');
 }
 
-// 1. Offloading Function (Scheduled + Recursive)
-// Architecture: Hybrid Strategy (SDK Main Loop + REST Poison Pill)
-//
-// 1. Normal Operation (SDK Mode):
-//    - Uses standard Firebase Admin SDK (`orderByKey`, `limitToFirst`, `startAfter`).
-//    - Efficient for small batch processing (Batch Size: 10).
-//    - Memory Friendly: Fetches data only for the current batch.
-//
-// 2. Poison Pill Handling (REST Mode):
-//    - Triggered when a specific map causes repeated failures (Retry Count >= 3).
-//    - Problem: Reading a massive map ("Monster Map") via SDK might cause OOM, blocking the queue forever.
-//    - Solution: Switch to REST API with `shallow=true` to fetch keys *without* content.
-//    - Action: Identifies the next map key and advances the watermark past the "Monster Map", effectively skipping it.
-//
-exports.offloadOldMaps = functions.runWith({ memory: '1GB' }).tasks.taskQueue().onDispatch(async (data) => {
-  const { getAllMapKeys } = require('./utils');
-  const { BATCH_SIZE, SCHEDULE_DELAY, CUTOFF_DAYS, MAX_RETRIES } = exports.config;
-  const CUTOFF_TIME = Date.now() - (CUTOFF_DAYS * 24 * 60 * 60 * 1000);
+async function readBookkeeping(path) {
+  return (await bookkeeping(path).once('value')).val();
+}
 
-  // --- Step 1: State Retrieval ---
-  const bookkeepingRef = admin.database().ref('bookkeeping');
-  const bookkeepingSnap = await bookkeepingRef.once('value');
-  const lastProcessedMid = bookkeepingSnap.child('lastProcessedMid').val();
-  const retryCount = bookkeepingSnap.child('retryCount').val() || 0;
+function coldFile(mid) {
+  return admin.storage().bucket().file(`maps/${mid}.mipui`);
+}
 
-  // --- Step 2: Adaptive Batch Sizing ---
-  // If we had a failure (Retry > 0), reduce batch size to 1 to isolate the problematic map.
-  let currentBatchSize = (retryCount > 0) ? 1 : BATCH_SIZE;
+function enqueue(functionName, loopId, scheduleDelaySeconds = 0) {
+  return getFunctions().taskQueue(functionName)
+      .enqueue({loopId}, {scheduleDelaySeconds});
+}
 
-  // --- Step 3: Poison Pill Strategy (Hybrid Switch) ---
+// Starts (or resumes) the loop that fits the mode.
+// Every loop gets a unique ID, and invocations with any other ID do nothing, so
+// that there's never more than one loop running.
+async function startLoop(mode) {
+  const loopId = crypto.randomUUID();
+  await bookkeeping().update({loopId, retryCount: 0});
+  await enqueue(
+      mode == MODES.restoreAll ? 'restoreAllMaps' : 'offloadOldMaps', loopId);
+}
+
+// Moves a single map to cold storage. Returns whether it was moved.
+async function offloadMap(mid, map) {
+  // The upload is checksummed, and throws unless it was entirely successful.
+  await coldFile(mid).save(JSON.stringify(map), {
+    contentType: 'application/json',
+    resumable: false,
+    validation: 'crc32c',
+  });
+  if (await removeMapIfUnchanged(mid, map)) return true;
+  // Someone modified the map just now, so it's not old anymore.
+  await coldFile(mid).delete({ignoreNotFound: true});
+  return false;
+}
+
+// 1. Offloading function: moves a batch of old maps to cold storage, then
+// schedules itself to handle the next batch.
+//
+// Usually batches are read using the SDK. But reading a huge map might exceed
+// the available memory, which would block the loop forever. So if a run keeps
+// failing it's first retried with a single map, and if that doesn't help the map
+// is skipped by reading only the map keys, which is only possible with the REST
+// API. Skipped maps just remain in the database.
+exports.offloadOldMaps = functions.runWith({
+  memory: '1GB',
+  timeoutSeconds: 300,
+}).tasks.taskQueue(LOOP_OPTIONS).onDispatch(async data => {
+  const {BATCH_SIZE, SCHEDULE_DELAY, CUTOFF_DAYS, MAX_RETRIES} = exports.config;
+  const {mode, loopId, lastProcessedMid = null, retryCount = 0} =
+      (await readBookkeeping()) || {};
+  if (mode != MODES.on && mode != MODES.dryRun) return;
+  if (!data || data.loopId != loopId) return;
+
   if (retryCount >= MAX_RETRIES) {
-    console.warn(`[WARN] Poison Pill detected! Stuck after ${lastProcessedMid} for ${retryCount} attempts.`);
-    console.warn(`[WARN] Switching to REST API (Key Scan) to skip the stuck map without reading content.`);
-
-    try {
-        // Fetch ALL keys (lightweight metadata only)
-        const allKeys = await getAllMapKeys();
-        
-        let nextMid = null;
-        if (!lastProcessedMid) {
-            if (allKeys.length > 0) nextMid = allKeys[0];
-        } else {
-            // Find the first key strictly greater than current watermark
-            nextMid = allKeys.find(k => k > lastProcessedMid);
-        }
-
-        if (!nextMid) {
-             console.warn(`[WARN] No next map found via Key Scan. End of DB? Resetting.`);
-             await bookkeepingRef.update({ lastProcessedMid: null, retryCount: 0 });
-             return;
-        }
-
-        console.warn(`[WARN] Identified skipped map: ${nextMid}. Moving watermark forward.`);
-        
-        // Skip the problematic map by setting watermark to it (next run starts AFTER it)
-        await bookkeepingRef.update({
-             lastProcessedMid: nextMid,
-             retryCount: 0
-        });
-
-        // Schedule next run immediately
-        const queue = getFunctions().taskQueue('offloadOldMaps');
-        await queue.enqueue({}, { scheduleDelaySeconds: SCHEDULE_DELAY });
-        return;
-
-    } catch (e) {
-        console.error(`[ERROR] Failed to execute Poison Pill via REST API:`, e);
-        return; // Will retry via standard Task Queue backoff
-    }
-  }
-
-  // --- Step 4: Normal SDK Operation ---
-  // Commit to this attempt
-  await bookkeepingRef.update({ retryCount: retryCount + 1 });
-
-  // Query Batch
-  // We fetch (Batch + 1) to handle inclusive startAfter or just to ensure we have a "next" item? 
-  // Actually, standard pattern is limitToFirst(N).
-  // But strictly, if we use startAfter, we get N items after.
-  // We use `currentBatchSize + 1` logic only if we need to peek ahead, but here we iterate `mapList`.
-  
-  const fetchSize = lastProcessedMid ? currentBatchSize + 1 : currentBatchSize;
-  console.log(`[DEBUG] Querying batch: size=${fetchSize}, startAfter=${lastProcessedMid}`);
-
-  let query = admin.database().ref('maps').orderByKey().limitToFirst(fetchSize);
-  if (lastProcessedMid) {
-    query = query.startAfter(lastProcessedMid);
-  }
-
-  const snapshot = await query.once('value');
-  const mapList = snapshot.val();
-  const resultCount = mapList ? Object.keys(mapList).length : 0;
-
-  if (!mapList) {
-    console.log('No maps found. Loop finished.');
-    await bookkeepingRef.update({ lastProcessedMid: null, retryCount: 0 });
+    const nextMid = (await getAllMapKeys())
+        .find(mid => !lastProcessedMid || mid > lastProcessedMid);
+    console.error(`Skipping map ${nextMid} after ${retryCount} failures.`);
+    await bookkeeping().update({
+      'lastProcessedMid': nextMid || null,
+      'retryCount': 0,
+      'stats/skipped': ServerValue.increment(1),
+      'stats/lastSkippedMid': nextMid || null,
+    });
+    await enqueue('offloadOldMaps', loopId, SCHEDULE_DELAY);
     return;
   }
 
-  // --- Step 5: Process Batch ---
-  const mids = Object.keys(mapList);
-  let lastMid = null;
-  let processedCount = 0;
-  let offloadCount = 0;
+  // Only reset if this run is successful.
+  await bookkeeping().update({retryCount: retryCount + 1});
 
+  const batchSize = retryCount > 0 ? 1 : BATCH_SIZE;
+  let query = admin.database().ref('maps').orderByKey();
+  if (lastProcessedMid) query = query.startAfter(lastProcessedMid);
+  const maps = (await query.limitToFirst(batchSize).once('value')).val() || {};
+  const mids = Object.keys(maps).sort();
+
+  const cutoffTime = Date.now() - CUTOFF_DAYS * 24 * 60 * 60 * 1000;
+  let oldMaps = 0;
+  let oldBytes = 0;
+  let offloaded = 0;
   for (const mid of mids) {
-    // startAfter is inclusive? No, SDK `startAfter` is exclusive if string? 
-    // Wait, `startAfter` in firebase nodejs SDK:
-    // "The starting point is exclusive." -> Actually, it depends on version.
-    // Documentation says `startAt` is inclusive. `startAfter` is exclusive.
-    // Let's assume exclusive.
-    // However, in previous tests I saw it might be safer to filter just in case.
-    if (mid === lastProcessedMid) continue;
-    
-    if (processedCount >= currentBatchSize) break;
-
-    lastMid = mid;
-    processedCount++;
-
-    const map = mapList[mid];
-    const lastMod = (map.p && map.p[pk.lastModified]) || 0;
-
-    /**
-     * OFFLOAD CRITERIA:
-     * - Map is older than CUTOFF_DAYS (90 days).
-     */
-    if (lastMod < CUTOFF_TIME) {
-      await offloadMap(mid, map);
-      offloadCount++;
+    const map = maps[mid];
+    if (getLastModified(map) >= cutoffTime) continue;
+    if (mode == MODES.on) {
+      // Check the switch before every single map, so that it's immediate.
+      const {mode: currentMode, offloadLimit} = (await readBookkeeping()) || {};
+      if (currentMode != MODES.on) return;
+      if (offloadLimit === 0) {
+        console.log('Reached the offload limit, turning off.');
+        await bookkeeping('mode').set(MODES.off);
+        return;
+      }
+      if (await offloadMap(mid, map)) {
+        offloaded++;
+        const update = {'stats/offloaded': ServerValue.increment(1)};
+        if (offloadLimit) update.offloadLimit = ServerValue.increment(-1);
+        await bookkeeping().update(update);
+      }
     }
+    oldMaps++;
+    oldBytes += JSON.stringify(map).length;
   }
+  console.log(`Scanned ${mids.length}, old ${oldMaps}, offloaded ${offloaded}.`);
 
-  console.log(`Processed ${processedCount}. Offloaded ${offloadCount}. Last Mid: ${lastMid}`);
-
-  // --- Step 6: Loop Continuation ---
-  // If we processed items, advance watermark.
-  let loopContinues = (resultCount >= fetchSize);
-  
-  if (processedCount > 0) {
-     await bookkeepingRef.update({
-        lastProcessedMid: lastMid,
-        retryCount: 0 // Reset on success
-     });
-     loopContinues = true;
-  } else {
-     // If we fetched items but processed 0 (e.g. only watermark returned), loop ends.
-     loopContinues = false; 
+  const isLastBatch = mids.length < batchSize;
+  await bookkeeping().update({
+    'lastProcessedMid': isLastBatch ? null : mids[mids.length - 1],
+    'retryCount': 0,
+    'stats/scanned': ServerValue.increment(mids.length),
+    'stats/old': ServerValue.increment(oldMaps),
+    'stats/oldBytes': ServerValue.increment(oldBytes),
+  });
+  if (!isLastBatch) {
+    await enqueue('offloadOldMaps', loopId, SCHEDULE_DELAY);
+    return;
   }
-
-  if (loopContinues) {
-      const queue = getFunctions().taskQueue('offloadOldMaps');
-      await queue.enqueue({}, { scheduleDelaySeconds: SCHEDULE_DELAY });
-  } else {
-      await bookkeepingRef.remove();
-      console.log('Scan complete. Watermark cleared.');
-  }
+  console.log('Went over all the maps.');
+  await bookkeeping('stats/completedAt').set(ServerValue.TIMESTAMP);
+  // When on, the janitor will start the next loop.
+  if (mode == MODES.dryRun) await turnOffUnlessChanged(mode);
 });
 
-// 2. Janitor Function (Daily Trigger)
-exports.janitor = functions.pubsub.schedule('every 24 hours').onRun(async (context) => {
-  const bookkeepingRef = admin.database().ref('bookkeeping');
-  const snap = await bookkeepingRef.once('value');
-  const lastProcessedMid = snap.child('lastProcessedMid').val();
-  const janitorLastSeenWatermark = snap.child('janitorLastSeenWatermark').val();
+// Turns off the system, unless the switch was just used.
+function turnOffUnlessChanged(mode) {
+  return bookkeeping('mode').transaction(currentMode =>
+    currentMode == null || currentMode == mode ? MODES.off : undefined);
+}
 
-  if (!lastProcessedMid) {
-    console.log('Janitor: No offload loop in progress. Starting new loop.');
-    const queue = getFunctions().taskQueue('offloadOldMaps');
-    await queue.enqueue({});
-    return null;
+// 2. Janitor function: starts a new loop if there isn't one in progress, or if
+// the one in progress is stuck.
+exports.janitor =
+    functions.pubsub.schedule('every 24 hours').onRun(async context => {
+      const {mode, lastProcessedMid, restorePageToken, janitorLastSeen} =
+          (await readBookkeeping()) || {};
+      if (!MODES[mode] || mode == MODES.off) return null;
+
+      const progress =
+          (mode == MODES.restoreAll ? restorePageToken : lastProcessedMid) ||
+          null;
+      if (progress && progress != janitorLastSeen) {
+        await bookkeeping('janitorLastSeen').set(progress);
+        return null;
+      }
+      if (progress) console.error(`Loop is stuck at ${progress}, restarting.`);
+      await startLoop(mode);
+      return null;
+    });
+
+// 3. Restoring function: called by the web app when a map isn't in the database.
+// This works regardless of the mode, since maps that are already in cold storage
+// must always be accessible.
+exports.restoreMap = functions.runWith({
+  memory: '1GB',
+  timeoutSeconds: 120,
+}).https.onCall(async data => {
+  const mid = data && data.mid;
+  if (!isValidMid(mid)) return {success: false, error: 'Invalid mid'};
+
+  let content = null;
+  try {
+    [content] = await coldFile(mid).download();
+  } catch (error) {
+    if (error.code != 404) throw error;
+    // It's either nonexistent, or someone else has just restored it.
+    const secret =
+        await admin.database().ref(`maps/${mid}/secret`).once('value');
+    return secret.exists() ?
+      {success: true} : {success: false, error: 'Map not found'};
   }
 
-  // Loop in progress. Check if stuck.
-  if (lastProcessedMid === janitorLastSeenWatermark) {
-    console.error(`Janitor: STUCK LOOP DETECTED! Watermark ${lastProcessedMid} has not moved in 24 hours. Restarting loop.`);
-    
-    // Resume/Restart logic
-    // We don't delete the watermark, we just kick the queue again.
-    const queue = getFunctions().taskQueue('offloadOldMaps');
-    await queue.enqueue({});
-    return null;
+  const map = JSON.parse(content.toString());
+  const fullMap = map.payload && map.payload.fullMap;
+  if (fullMap) {
+    fullMap.ver = '2.0';
+    if (!fullMap.props) fullMap.props = {};
+    fullMap.props[pk.lastModified] = ServerValue.TIMESTAMP;
+  } else if (map.payload && map.payload.latestOperation) {
+    // New maps have no full map until they have enough operations.
+    const operation = map.payload.latestOperation;
+    if (!operation.p) operation.p = {};
+    operation.p[pk.lastModified] = {o: 0, n: ServerValue.TIMESTAMP};
   }
-
-  // Loop is progressing. Update "Last Seen".
-  console.log(`Janitor: Loop is healthy. Watermark moved from ${janitorLastSeenWatermark} to ${lastProcessedMid}.`);
-  await bookkeepingRef.update({ janitorLastSeenWatermark: lastProcessedMid });
-  return null;
+  // If the map is already in the database then that's the newer one. In that
+  // case also leave the file alone, since it might be in the middle of being
+  // offloaded.
+  if (await writeMapIfMissing(mid, map)) {
+    await coldFile(mid).delete({ignoreNotFound: true});
+    console.log(`Restored map ${mid}.`);
+  }
+  return {success: true};
 });
 
-// 3. Restore Function (Callable)
-exports.restoreMap = functions.https.onCall(async (data, context) => {
-  const mid = data.mid;
-  if (!mid) return { success: false, error: 'No MID provided' };
+// 4. Emergency function: moves everything in cold storage back to the database,
+// batch by batch. Unlike restoreMap, maps are restored exactly as they were.
+exports.restoreAllMaps = functions.runWith({
+  memory: '1GB',
+  timeoutSeconds: 540,
+}).tasks.taskQueue(LOOP_OPTIONS).onDispatch(async data => {
+  const {
+    RESTORE_BATCH_SIZE,
+    RESTORE_MAX_CONCURRENT_BYTES,
+    RESTORE_MAX_CONCURRENT_MAPS,
+  } = exports.config;
+  const {mode, loopId, restorePageToken} = (await readBookkeeping()) || {};
+  if (mode != MODES.restoreAll || !data || data.loopId != loopId) return;
 
-  const bucket = admin.storage().bucket();
-  const file = bucket.file(`maps/${mid}.mipui`);
-  const [exists] = await file.exists();
+  const [files, nextQuery] = await admin.storage().bucket().getFiles({
+    prefix: 'maps/',
+    maxResults: RESTORE_BATCH_SIZE,
+    pageToken: restorePageToken,
+    autoPaginate: false,
+  });
 
-  if (!exists) {
-    console.log(`Map ${mid} not found in cold storage.`);
-    return { success: false, error: 'Map not found' };
+  const failedMids = [];
+  let restored = 0;
+  const restoreFile = async file => {
+    const mid = file.name.slice('maps/'.length, -'.mipui'.length);
+    try {
+      const [content] = await file.download();
+      if (await writeMapIfMissing(mid, JSON.parse(content.toString()))) {
+        restored++;
+        await file.delete({ignoreNotFound: true});
+      }
+    } catch (error) {
+      // Someone might have opened this map just now, which also restores it.
+      if (error.code == 404) return;
+      console.error(`Failed to restore map ${mid}:`, error);
+      failedMids.push(mid);
+    }
+  };
+  let group = [];
+  let groupBytes = 0;
+  for (const file of files) {
+    const bytes = Number(file.metadata.size) || 0;
+    if (group.length >= RESTORE_MAX_CONCURRENT_MAPS ||
+        (group.length > 0 &&
+         groupBytes + bytes > RESTORE_MAX_CONCURRENT_BYTES)) {
+      await Promise.all(group);
+      group = [];
+      groupBytes = 0;
+    }
+    group.push(restoreFile(file));
+    groupBytes += bytes;
   }
+  await Promise.all(group);
 
-  // Read JSON
-  const [content] = await file.download();
-  const mapData = JSON.parse(content.toString());
-
-  // Update Metadata
-  if (!mapData.p) mapData.p = {};
-  mapData.p[pk.lastModified] = admin.database.ServerValue.TIMESTAMP;
-
-  // Write back to RTDB
-  await admin.database().ref(`maps/${mid}`).set(mapData);
-
-  // Delete from GCS
-  await file.delete();
-
-  console.log(`Restored map ${mid}.`);
-  return { success: true };
+  const pageToken = (nextQuery && nextQuery.pageToken) || null;
+  const update = {
+    'restorePageToken': pageToken,
+    'stats/restored': ServerValue.increment(restored),
+    'stats/failedToRestore': ServerValue.increment(failedMids.length),
+  };
+  for (const mid of failedMids) update[`failedToRestore/${mid}`] = true;
+  await bookkeeping().update(update);
+  if (pageToken) {
+    await enqueue('restoreAllMaps', loopId);
+    return;
+  }
+  console.log('Restored everything.');
+  await bookkeeping('stats/completedAt').set(ServerValue.TIMESTAMP);
+  await turnOffUnlessChanged(mode);
 });
+
+// 5. The switch: reacts to changes of bookkeeping/mode, so that they take effect
+// immediately rather than when the janitor happens to run.
+exports.coldStorageSwitch = functions.database.ref('bookkeeping/mode')
+    .onWrite(async change => {
+      const mode = change.after.val();
+      console.log(`Cold storage mode is now ${mode}.`);
+      if (!MODES[mode] || mode == MODES.off) return null;
+      await bookkeeping().update({
+        lastProcessedMid: null,
+        restorePageToken: null,
+        janitorLastSeen: null,
+        failedToRestore: null,
+        stats: {mode, startedAt: ServerValue.TIMESTAMP},
+      });
+      await startLoop(mode);
+      return null;
+    });

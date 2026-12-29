@@ -1,215 +1,409 @@
-const admin = require('firebase-admin');
-const assert = require('chai').assert;
+// Tests of the functions against the database and storage emulators.
+// The functions run in this process and the task queue is replaced with an
+// array, so that each step of the loops can be examined. The entire system
+// (including the real queue and the web app) is tested in test/e2e.
 
-// Set GOOGLE_APPLICATION_CREDENTIALS to default or require user to provide auth
-// For running against 'mipui-test', we need credentials.
-// Assuming the environment where verification runs has access (e.g. CI or local user login).
-// We use 'firebase-functions-test' in "Online" mode.
+const {assert} = require('chai');
+const sinon = require('sinon');
 
-// We need project config.
-// .firebaserc says "test": "mipui-test"
-// The CLI sets FIREBASE_DATABASE_EMULATOR_HOST which admin SDK picks up.
-const projectConfig = {
-  projectId: 'mipui-test',
-  databaseURL: 'http://127.0.0.1:9000?ns=mipui-test', // Emulator URL
-  storageBucket: 'test.appspot.com', 
+if (!process.env.FIREBASE_DATABASE_EMULATOR_HOST ||
+    !process.env.FIREBASE_STORAGE_EMULATOR_HOST) {
+  throw new Error('Must run with emulators, use: npm run test:integration');
+}
+
+const config = {
+  projectId: 'demo-mipui',
+  databaseURL: 'https://demo-mipui.firebaseio.com',
+  storageBucket: 'demo-mipui.appspot.com',
 };
+const test = require('firebase-functions-test')(config);
+const admin = require('firebase-admin');
+const adminFunctions = require('firebase-admin/functions');
+const {File} = require('@google-cloud/storage');
 
-// If we don't have a key file, we rely on Google Application Default Credentials.
-// const test = require('firebase-functions-test')(projectConfig, './path/to/key.json');
-// Without key, it tries to use local creds.
-const test = require('firebase-functions-test')(projectConfig);
+const DAY = 24 * 60 * 60 * 1000;
 
-describe('Integration Tests (mipui-test)', () => {
-  let myFunctions;
+describe('Cold storage functions', function() {
+  this.timeout(20000);
+
+  let fns;
+  let originalConfig;
+  let queue;
+  const db = path => admin.database().ref(path);
+  const read = async path => (await db(path).once('value')).val();
+  const file = mid => admin.storage().bucket().file(`maps/${mid}.mipui`);
+  const isCold = async mid => (await file(mid).exists())[0];
+  const restore = data => test.wrap(fns.restoreMap)(data);
+
+  // Creates a map the way that Mipui stores it.
+  function createMap({fullMapStamp, operationStamp, created = 0, ver = '2.0'}) {
+    const map = {
+      secret: 'secret',
+      metadata: {created: created || Date.now() - 1000 * DAY},
+      payload: {
+        fullMap: {
+          ver,
+          lastOpNum: 12,
+          props: {n: 'A "title" with \u05d0 \ud83d\ude00', r: 40},
+          content: {
+            '0,0': {1: {k: 1, v: 2}},
+            '0,1:0,2': {0: {k: 3, v: 0}, 1: {k: 3, v: 1}, 4: {c: '0,1'}},
+          },
+        },
+      },
+    };
+    if (fullMapStamp) map.payload.fullMap.props.m = fullMapStamp;
+    if (operationStamp) {
+      const operation = {
+        i: {n: 13, f: 5},
+        p: {m: {o: 0, n: operationStamp}, n: {o: 'x', n: 'y'}},
+      };
+      map.payload.latestOperation = operation;
+      map.payload.operations = {13: operation};
+    }
+    return map;
+  }
+  const oldMap = () => createMap({fullMapStamp: Date.now() - 91 * DAY});
+
+  // Uses the switch, like changing the value in the Firebase console would.
+  async function setMode(mode) {
+    const before = await db('bookkeeping/mode').once('value');
+    await db('bookkeeping/mode').set(mode);
+    const after = await db('bookkeeping/mode').once('value');
+    await test.wrap(fns.coldStorageSwitch)({before, after});
+  }
+
+  async function runNextTask() {
+    const {name, data} = queue.shift();
+    await test.wrap(fns[name])(data);
+  }
+
+  async function runAllTasks(max = 50) {
+    for (let i = 0; queue.length > 0; i++) {
+      assert.isBelow(i, max, 'The loop does not end');
+      await runNextTask();
+    }
+  }
 
   before(() => {
-    // Initialize the app for integration testing
-    // If running sequentially, admin might be shared?
-    // Safer to check if apps.length
-    if (!admin.apps.length) {
-      admin.initializeApp(projectConfig); // Use config from file or defaults
-    }
-    
-    // Require the functions
-    myFunctions = require('../index');
+    sinon.stub(adminFunctions, 'getFunctions').returns({
+      taskQueue: name => ({
+        enqueue: async (data, options) => { queue.push({name, data, options}); },
+      }),
+    });
+    if (!admin.apps.length) admin.initializeApp(config);
+    fns = require('../index');
+    originalConfig = Object.assign({}, fns.config);
+    sinon.stub(console, 'log');
+    sinon.stub(console, 'error');
   });
 
-  after(() => {
+  beforeEach(async () => {
+    queue = [];
+    Object.assign(fns.config, originalConfig);
+    await db('/').set(null);
+    await admin.storage().bucket().deleteFiles({prefix: 'maps/'});
+  });
+
+  after(async () => {
+    sinon.restore();
     test.cleanup();
+    await Promise.all(admin.apps.map(app => app.delete()));
   });
 
-  it('should offload and restore a real map', async () => {
-    const mid = 'integration_test_map_' + Date.now();
-    const oldTime = Date.now() - (100 * 24 * 60 * 60 * 1000);
-
-    // 1. Seed Real Data
-    const mapData = {
-      payload: { fullMap: { integration: true } },
-      p: { m: oldTime }
-    };
-    await admin.database().ref(`maps/${mid}`).set(mapData);
-
-    // 2. Trigger Offload
-    // offloadOldMaps is task queue. We can invoke the wrapped function logic directly.
-    // But checking if it hits the REAL database.
-    // The function implementation uses `admin.database()`.
-    // Since we required index.js without stubs, it uses the real admin.
-    const wrappedOffload = test.wrap(myFunctions.offloadOldMaps);
-    await wrappedOffload({});
-
-    // 3. Verify Offload
-    // Check RTDB - should be gone (or just stub replaced?)
-    const snap = await admin.database().ref(`maps/${mid}`).once('value');
-    assert.isNull(snap.val(), 'Map should be removed from RTDB');
-
-    // Check Storage
-    const file = admin.storage().bucket().file(`maps/${mid}.mipui`);
-    const [exists] = await file.exists();
-    assert.isTrue(exists, 'File should exist in Storage');
-
-    // 4. Trigger Restore
-    const wrappedRestore = test.wrap(myFunctions.restoreMap);
-    const result = await wrappedRestore({ mid });
-    assert.deepEqual(result, { success: true });
-
-    // 5. Verify Restore
-    const restoredSnap = await admin.database().ref(`maps/${mid}`).once('value');
-    const restoredVal = restoredSnap.val();
-    assert.isNotNull(restoredVal, 'Map should be back in RTDB');
-    assert.equal(restoredVal.payload.fullMap.integration, true);
-    // Timestamp should be updated
-    assert.isAbove(restoredVal.p.m, oldTime);
-
-    // 6. Cleanup
-    await admin.database().ref(`maps/${mid}`).remove();
-    // File should be deleted by restore
-    const [existsAfter] = await file.exists();
-    assert.isFalse(existsAfter, 'File should be deleted from Storage');
-  }).timeout(10000); // 10s timeout for network
-
-  it('should process a batch of 11 maps correctly (Batch Size 5)', async () => {
-    // Override Config for Test
-    myFunctions.config.BATCH_SIZE = 5;
-    myFunctions.config.SCHEDULE_DELAY = 1; // 1 second
-
-    // 1. Seed 11 maps (batch size 5, so 3 loops: 5, 5, 1)
-    const baseMid = 'batch_map_';
-    const updates = {};
-    const oldTime = Date.now() - (91 * 24 * 60 * 60 * 1000);
-    
-    for (let i = 0; i < 11; i++) {
-      // Zero-pad for correct string sorting order (batch_map_00 to batch_map_10)
-      const mid = baseMid + String(i).padStart(2, '0');
-      updates[`maps/${mid}`] = {
-        payload: { test: true },
-        p: { m: oldTime }
-      };
-    }
-    await admin.database().ref().update(updates);
-    
-    // Clear any existing watermark
-    await admin.database().ref('bookkeeping/lastProcessedMid').remove();
-    
-    // 2. Mock Task Queue -> Wait for Real Scheduler
-    // We expect the first run to handle 5, then schedule 5 more, then 1, then finish.
-    // Total wait time should cover these gaps.
-    
-    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-    const wrappedOffload = test.wrap(myFunctions.offloadOldMaps);
-
-    // Initial Trigger (Test Process)
-    // This will process 5 maps and enqueue the next run to the Emulator
-    await wrappedOffload({});
-
-    // Poll for completion
-    // We expect it to finish in ~3-5 seconds (1s delay per batch)
-    let loopCount = 0;
-    let completed = false;
-    
-    const startTime = Date.now();
-    while (loopCount < 20) {
-      await sleep(1000); // Check every second
-      loopCount++;
-
-      const watermarkSnap = await admin.database().ref('bookkeeping/lastProcessedMid').once('value');
-      
-      // Also check if maps are effectively gone to confirm progress
-      const remainingSnap = await admin.database().ref('maps').orderByKey().startAt('batch_map_00').endAt('batch_map_10').limitToFirst(1).once('value');
-      
-      console.log(`[Poll ${loopCount}] Watermark: ${watermarkSnap.val()}, Remaining: ${remainingSnap.exists()}`);
-
-      if (!watermarkSnap.exists() && !remainingSnap.exists()) {
-          completed = true;
-          break;
+  describe('switch', () => {
+    it('is off unless explicitly turned on', async () => {
+      await db('maps/old').set(oldMap());
+      await test.wrap(fns.janitor)({});
+      assert.isEmpty(queue);
+      await test.wrap(fns.offloadOldMaps)({});
+      for (const mode of ['off', 'typo', null]) {
+        await setMode(mode);
+        assert.isEmpty(queue);
       }
-      
-      if (Date.now() - startTime > 15000) break; // Timeout
-    }
-
-    assert.isTrue(completed, 'Processing did not complete via scheduler within timeout');
-    
-    // 3. Verify
-    const mapsSnap = await admin.database().ref('maps').orderByKey().startAt('batch_map_00').endAt('batch_map_10').once('value');
-    assert.isNull(mapsSnap.val(), 'All batch maps should be offloaded');
-    
-    // Verify watermark cleared
-    const watermarkRef = await admin.database().ref('bookkeeping/lastProcessedMid').once('value');
-    assert.isNull(watermarkRef.val(), 'Watermark should be cleared');
-  }).timeout(30000); // 30s timeout
-
-  it('should skip poison pill using REST Key Scan (Integration)', async () => {
-    // Override Config
-    myFunctions.config.BATCH_SIZE = 2;
-
-    // 1. Seed Data: 3 "bad" maps.
-    // We want to simulate being stuck on 'bad_A'.
-    // The previous run processed something before 'bad_A'.
-    // Let's say lastProcessedMid was 'bad_A_prev'.
-    // And we have tried to process 'bad_A' 3 times.
-    
-    // We need 'bad_A' to exist in DB.
-    // And 'bad_B' to be next.
-    
-    const updates = {
-        'maps/bad_A': { p: { m: 100 }, data: 'Start of badness' },
-        'maps/bad_B': { p: { m: 100 }, data: 'Next one' },
-        'maps/bad_C': { p: { m: 100 } }
-    };
-    await admin.database().ref().update(updates);
-
-    // 2. Set State: Retry Count 3 (Threshold), Watermark 'bad_A_prev'
-    // Watermark 'bad_A_prev' means next query starts after 'bad_A_prev'.
-    // If we assume 'bad_A' is the first key alphabetically after 'bad_A_prev'.
-    // Let's use simple keys.
-    await admin.database().ref('maps/bad_0_prev').set({ p: { m: 100 } });
-    
-    await admin.database().ref('bookkeeping').set({
-        lastProcessedMid: 'bad_0_prev',
-        retryCount: 3
+      assert.exists(await read('maps/old'));
     });
 
-    // 3. Trigger Offload
-    // This should trigger the POISON PILL logic.
-    // It calls getAllMapKeys() via REST.
-    // It finds keys: ['bad_0_prev', 'bad_A', 'bad_B', 'bad_C', ...]
-    // It searches for key > 'bad_0_prev' -> 'bad_A'.
-    // It updates watermark to 'bad_A' (skipping it).
-    // And resets retry count.
-    
-    const wrappedOffload = test.wrap(myFunctions.offloadOldMaps);
-    await wrappedOffload({});
+    it('dry run reports without changing anything', async () => {
+      await db('maps').set({
+        a: oldMap(), b: oldMap(), c: createMap({fullMapStamp: Date.now()}),
+      });
+      const before = await read('maps');
+      await setMode('dryRun');
+      await runAllTasks();
+      assert.deepEqual(await read('maps'), before);
+      assert.isFalse(await isCold('a'));
+      const stats = await read('bookkeeping/stats');
+      assert.equal(stats.scanned, 3);
+      assert.equal(stats.old, 2);
+      assert.isAbove(stats.oldBytes, 100);
+      assert.isNumber(stats.completedAt);
+      assert.equal(await read('bookkeeping/mode'), 'off');
+    });
 
-    // 4. Verify
-    // 'bad_A' should still be in DB (we skipped reading/processing it)
-    const badASnap = await admin.database().ref('maps/bad_A').once('value');
-    assert.isNotNull(badASnap.val(), 'Poison/Skipped map should still be in DB');
-    
-    // Watermark should be advanced to 'bad_A'
-    const bookkeepingSnap = await admin.database().ref('bookkeeping').once('value');
-    const val = bookkeepingSnap.val();
-    
-    assert.equal(val.lastProcessedMid, 'bad_A', 'Watermark should be advanced to the skipped map');
-    assert.equal(val.retryCount, 0, 'Retry count should be reset');
+    it('turning off takes effect in the middle of a batch', async () => {
+      await db('maps').set({a: oldMap(), b: oldMap(), c: oldMap()});
+      await setMode('on');
+      const save = sinon.stub(File.prototype, 'save')
+          .callsFake(async function(...args) {
+            await db('bookkeeping/mode').set('off');
+            return save.wrappedMethod.apply(this, args);
+          });
+      try {
+        await runNextTask();
+      } finally {
+        save.restore();
+      }
+      assert.isEmpty(queue);
+      assert.deepEqual(Object.keys(await read('maps')), ['b', 'c']);
+    });
+
+    it('stops at the offload limit', async () => {
+      await db('maps').set({a: oldMap(), b: oldMap(), c: oldMap()});
+      await db('bookkeeping/offloadLimit').set(2);
+      await setMode('on');
+      await runAllTasks();
+      assert.deepEqual(Object.keys(await read('maps')), ['c']);
+      assert.equal(await read('bookkeeping/mode'), 'off');
+    });
+
+    it('replaces the loop that is already running', async () => {
+      await db('maps/old').set(oldMap());
+      await setMode('dryRun');
+      await setMode('on');
+      const [oldLoop, newLoop] = queue;
+      queue = [oldLoop];
+      await runAllTasks();
+      assert.exists(await read('maps/old'));
+      queue = [newLoop];
+      await runAllTasks();
+      assert.notExists(await read('maps/old'));
+    });
+  });
+
+  describe('offloading', () => {
+    it('only offloads maps not modified in 90 days', async () => {
+      const old = Date.now() - 91 * DAY;
+      const recent = Date.now() - 89 * DAY;
+      await db('maps').set({
+        coldFullMap: createMap({fullMapStamp: old}),
+        coldOperation: createMap({fullMapStamp: old, operationStamp: old}),
+        coldNoStamp: createMap({ver: '1.0'}),
+        warmFullMap: createMap({fullMapStamp: recent}),
+        warmOperation: createMap({fullMapStamp: old, operationStamp: recent}),
+        warmJustCreated: {secret: 's', metadata: {created: Date.now()}},
+      });
+      await setMode('on');
+      await runAllTasks();
+      const mids = Object.keys(await read('maps'));
+      assert.sameMembers(
+          mids, ['warmFullMap', 'warmOperation', 'warmJustCreated']);
+      for (const mid of ['coldFullMap', 'coldOperation', 'coldNoStamp']) {
+        assert.isTrue(await isCold(mid), mid);
+      }
+      for (const mid of mids) assert.isFalse(await isCold(mid), mid);
+    });
+
+    it('goes over all the maps in batches', async () => {
+      fns.config.BATCH_SIZE = 5;
+      const maps = {};
+      for (let i = 0; i < 15; i++) maps[`m${i}`] = oldMap();
+      maps.m7 = createMap({fullMapStamp: Date.now()});
+      await db('maps').set(maps);
+      await setMode('on');
+      await runNextTask();
+      assert.lengthOf(Object.keys(await read('maps')), 10);
+      assert.equal(queue[0].options.scheduleDelaySeconds, 60);
+      await runAllTasks();
+      assert.deepEqual(Object.keys(await read('maps')), ['m7']);
+      const {stats, lastProcessedMid, mode} = await read('bookkeeping');
+      assert.equal(stats.scanned, 15);
+      assert.equal(stats.offloaded, 14);
+      assert.notExists(lastProcessedMid);
+      assert.equal(mode, 'on');
+    });
+
+    it('keeps maps that are modified while being offloaded', async () => {
+      await db('maps/a').set(oldMap());
+      await setMode('on');
+      const save = sinon.stub(File.prototype, 'save')
+          .callsFake(async function(...args) {
+            await save.wrappedMethod.apply(this, args);
+            await db('maps/a/payload/latestOperation').set({i: {n: 13}});
+          });
+      try {
+        await runAllTasks();
+      } finally {
+        save.restore();
+      }
+      assert.equal(await read('maps/a/payload/latestOperation/i/n'), 13);
+      assert.isFalse(await isCold('a'));
+    });
+
+    it('never removes a map that failed to upload, and skips it', async () => {
+      await db('maps').set({a: oldMap(), b: oldMap(), c: oldMap()});
+      await setMode('on');
+      const save = sinon.stub(File.prototype, 'save')
+          .callsFake(async function(...args) {
+            if (this.name == 'maps/b.mipui') throw new Error('Upload failed');
+            return save.wrappedMethod.apply(this, args);
+          });
+      try {
+        // Failed tasks are retried by the queue.
+        for (let failures = 0; queue.length > 0;) {
+          assert.isBelow(failures, 5);
+          const task = queue[0];
+          await runNextTask().catch(() => {
+            failures++;
+            queue.unshift(task);
+          });
+        }
+      } finally {
+        save.restore();
+      }
+      assert.deepEqual(Object.keys(await read('maps')), ['b']);
+      assert.equal(await read('bookkeeping/stats/lastSkippedMid'), 'b');
+    });
+  });
+
+  describe('restoreMap', () => {
+    async function makeCold(maps) {
+      await db('maps').set(maps);
+      const stored = await read('maps');
+      await setMode('on');
+      await runAllTasks();
+      assert.notExists(await read('maps'));
+      return stored;
+    }
+
+    it('restores everything but the version and the stamp', async () => {
+      const {a: expected} = await makeCold({a: createMap({ver: '1.0'})});
+      assert.deepEqual(await restore({mid: 'a'}), {success: true});
+      const actual = await read('maps/a');
+      const {fullMap} = actual.payload;
+      assert.equal(fullMap.ver, '2.0');
+      assert.closeTo(fullMap.props.m, Date.now(), 10000);
+      fullMap.ver = '1.0';
+      delete fullMap.props.m;
+      assert.deepEqual(actual, expected);
+      assert.isFalse(await isCold('a'));
+
+      // It's now a recently modified map, so it shouldn't be offloaded again.
+      await db('bookkeeping').set(null);
+      await setMode('on');
+      await runAllTasks();
+      assert.exists(await read('maps/a'));
+    });
+
+    it('restores maps that only have operations', async () => {
+      const map = createMap({operationStamp: 5});
+      delete map.payload.fullMap;
+      await makeCold({a: map});
+      await restore({mid: 'a'});
+      assert.closeTo(await read('maps/a/payload/latestOperation/p/m/n'),
+          Date.now(), 10000);
+    });
+
+    it('restores a large map', async () => {
+      const map = oldMap();
+      for (let i = 0; i < 60000; i++) {
+        map.payload.fullMap.content[`${i},0`] = {1: {k: 1, v: 2, c: 'text'}};
+      }
+      const {a: expected} = await makeCold({a: map});
+      await restore({mid: 'a'});
+      assert.deepEqual((await read('maps/a')).payload.fullMap.content,
+          expected.payload.fullMap.content);
+    });
+
+    it('works when several people open the map together', async () => {
+      await makeCold({a: oldMap()});
+      const results =
+          await Promise.all([1, 2, 3, 4].map(_ => restore({mid: 'a'})));
+      results.forEach(result => assert.deepEqual(result, {success: true}));
+      assert.exists(await read('maps/a/payload/fullMap/content'));
+    });
+
+    it('works when the switch is off', async () => {
+      await makeCold({a: oldMap()});
+      await setMode('off');
+      assert.isTrue((await restore({mid: 'a'})).success);
+    });
+
+    it('never overrides a map in the database', async () => {
+      await file('a').save(JSON.stringify(oldMap()));
+      await db('maps/a').set({secret: 'newer'});
+      assert.isTrue((await restore({mid: 'a'})).success);
+      assert.deepEqual(await read('maps/a'), {secret: 'newer'});
+    });
+
+    it('fails for nonexistent maps and invalid IDs', async () => {
+      assert.isFalse((await restore({mid: 'nonexistent'})).success);
+      for (const data of [null, {}, {mid: 'a/b'}, {mid: {}}]) {
+        assert.isFalse((await restore(data)).success);
+      }
+    });
+  });
+
+  describe('restoring all maps', () => {
+    it('brings back every map exactly as it was', async () => {
+      fns.config.RESTORE_BATCH_SIZE = 3;
+      fns.config.RESTORE_MAX_CONCURRENT_MAPS = 2;
+      const maps = {};
+      for (let i = 0; i < 8; i++) maps[`m${i}`] = oldMap();
+      maps.v1 = createMap({ver: '1.0'});
+      await db('maps').set(maps);
+      const expected = await read('maps');
+      await setMode('on');
+      await runAllTasks();
+      assert.notExists(await read('maps'));
+
+      await setMode('restoreAll');
+      await runAllTasks();
+      assert.deepEqual(await read('maps'), expected);
+      const [files] =
+          await admin.storage().bucket().getFiles({prefix: 'maps/'});
+      assert.isEmpty(files);
+      assert.equal(await read('bookkeeping/stats/restored'), 9);
+      // It must not start offloading again by itself.
+      assert.equal(await read('bookkeeping/mode'), 'off');
+    });
+
+    it('reports maps that failed and restores the rest', async () => {
+      await file('bad').save('not json');
+      await file('good').save(JSON.stringify(oldMap()));
+      await setMode('restoreAll');
+      await runAllTasks();
+      assert.exists(await read('maps/good'));
+      assert.isTrue(await isCold('bad'));
+      assert.deepEqual(
+          await read('bookkeeping/failedToRestore'), {bad: true});
+    });
+  });
+
+  describe('janitor', () => {
+    it('starts a loop only when there is none in progress', async () => {
+      await db('bookkeeping').set({mode: 'on'});
+      await test.wrap(fns.janitor)({});
+      assert.lengthOf(queue, 1);
+      queue = [];
+      await db('bookkeeping/lastProcessedMid').set('m1');
+      await test.wrap(fns.janitor)({});
+      assert.isEmpty(queue);
+      await db('bookkeeping/lastProcessedMid').set('m2');
+      await test.wrap(fns.janitor)({});
+      assert.isEmpty(queue);
+      // No progress since the last time, so it's stuck.
+      await test.wrap(fns.janitor)({});
+      assert.lengthOf(queue, 1);
+      assert.equal(await read('bookkeeping/lastProcessedMid'), 'm2');
+    });
+
+    it('resumes restoring all maps if stuck', async () => {
+      await db('bookkeeping').set({
+        mode: 'restoreAll', restorePageToken: 'x', janitorLastSeen: 'x',
+      });
+      await test.wrap(fns.janitor)({});
+      assert.equal(queue[0].name, 'restoreAllMaps');
+    });
   });
 });
