@@ -2161,15 +2161,37 @@ class Menu {
             name: 'Log in',
             type: 'button',
             presentation: 'icon',
+            id: 'logInButton',
             materialIcon: 'how_to_reg',
             enabledInReadonlyMode: true,
+            callback: () => new UserDialog().show(),
+          },
+          {
+            name: 'Log out',
+            type: 'button',
+            presentation: 'icon',
+            id: 'logOutButton',
+            materialIcon: 'exit_to_app',
+            enabledInReadonlyMode: true,
             callback: () => {
-              new UserDialog().show();
-              login();
+              logOut().catch(() => setStatus(Status.AUTH_ERROR));
             },
           },
         ],
       },
     };
+  }
+
+  // Shows only what's relevant to the current user.
+  updateUserMenu() {
+    document.getElementById('userStatus').textContent =
+        isLoggedIn() ? getUserEmail() : 'Logged out';
+    this.setItemVisibility_('logInButton', !isLoggedIn());
+    this.setItemVisibility_('logOutButton', isLoggedIn());
+  }
+
+  setItemVisibility_(id, isVisible) {
+    document.getElementById(id).parentElement.style.display =
+        isVisible ? '' : 'none';
   }
 }

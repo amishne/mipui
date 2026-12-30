@@ -467,6 +467,23 @@ class OperationCenter {
     callback(!!secret);
   }
 
+  // Should be called after a different user is signed in, for example when
+  // logging in while a map is open.
+  handleUserChanged() {
+    const mid = state.getMid();
+    const secret = state.getSecret();
+    if (!mid || !secret) return;
+    // Only users who know the secret can modify the map, so nothing can be saved
+    // until this is written.
+    firebase.database().ref(`/users/${state.user.uid}/secrets/${mid}`)
+      .set(secret).then(() => {
+        // Try again with whatever couldn't be saved meanwhile.
+        if (this.pendingLocalOperations_.length > 0) {
+          this.startSendingPendingLocalOperations_();
+        }
+      }).catch(() => { this.setStatus_(Status.AUTH_ERROR); });
+  }
+
   startListening_() {
     this.startListeningForMap();
     this.startListeningForOperations();

@@ -36,24 +36,25 @@ function wireUiElements() {
   window.onresize = resizeEvent => handleResizeEvent(resizeEvent);
 }
 
+// Called when the user is first known, and then again whenever it changes.
+function handleUserChanged(user) {
+  const previousUser = state.user;
+  const previousUid = state.user && state.user.uid;
+  state.user = user;
+  if (state.menu) state.menu.updateUserMenu();
+  if (previousUser && previousUid != user.uid) {
+    state.opCenter.handleUserChanged();
+  }
+}
+
+// Calls the callback once there's a user.
 function initializeFirebase(callback) {
-  const config = state.mode == 'prod' ? {
-    apiKey: 'AIzaSyA7tcZVmhwYyV4ygmEEuB1RKwgBZZC7HsQ',
-    authDomain: 'mipui-prod.firebaseapp.com',
-    databaseURL: 'https://mipui-prod.firebaseio.com',
-    projectId: 'mipui-prod',
-  } : {
-    apiKey: 'AIzaSyAP7CfYeh9_DWmKqTPI_-etKuhYFggaYy4',
-    authDomain: 'mipui-dev.firebaseapp.com',
-    databaseURL: 'https://mipui-dev.firebaseio.com',
-    projectId: 'mipui-dev',
-  };
-  firebase.initializeApp(config);
-  firebase.database.enableLogging(false);
-//  firebase.auth().onAuthStateChanged(user => {
-//    userChanged(user);
-//  });
-  initAuth(callback);
+  initializeFirebaseApp(state.mode);
+  initAuth(user => {
+    const isFirstUser = !state.user;
+    handleUserChanged(user);
+    if (isFirstUser) callback();
+  }, true);
 }
 
 function createMapResizeButtons() {
@@ -87,17 +88,16 @@ function initializeMenuAndStatus(includeMenu) {
   state.cursorStatusBar = new StatusBar(1);
   state.progressStatusBar = new StatusBar(2);
   state.infoStatusBar = new StatusBar(0);
-  if (includeMenu && state.mode == 'dev') {
+  if (includeMenu) {
     state.menu.addUserMenu();
-    state.menu.addDebugMenu();
+    if (state.mode == 'dev') state.menu.addDebugMenu();
+    state.menu.updateUserMenu();
   }
 }
 
 function start() {
   const params = getUrlParams();
-  state.mode =
-      window.location.href.match(/^https?:\/\/(www\.)?mipui.net\/.*/) ?
-        'prod' : 'dev';
+  state.mode = getAppMode();
   const hasUi = params.noui != 'yes';
   if (params.t != 'no' && params.tc != 'no') {
     state.tilingEnabled = true;

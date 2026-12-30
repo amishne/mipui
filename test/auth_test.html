@@ -1,118 +1,96 @@
 <html>
 <head>
-  <!-- Mock dependencies before user.js loads -->
   <script type="text/javascript">
-    // Minimal global mocks
-    var firebase = {
-        auth: function() {},
-        app: function() {}
-    };
-    // Mock static properties required by user.js
-    firebase.auth.GoogleAuthProvider = { PROVIDER_ID: 'google' };
-    firebase.auth.EmailAuthProvider = { PROVIDER_ID: 'email' };
-    
-    var firebaseui = {
-        auth: {
-            AuthUI: function() {},
-            AnonymousAuthProvider: { PROVIDER_ID: 'anon' }
-        }
-    };
-    var state = { user: null };
-    var Status = { AUTH_ERROR: 'AUTH_ERROR' };
+    // What user.js relies on.
+    var firebase = {auth: function() {}};
+    firebase.auth.EmailAuthProvider = {PROVIDER_ID: 'password'};
+    var state = {user: null};
+    var Status = {AUTH_ERROR: 'AUTH_ERROR'};
     function setStatus() {}
-    function debug() {}
   </script>
-  
+
   <script src="harness.js" type="text/javascript"></script>
   <script src="../public/app/user.js" type="text/javascript"></script>
-  
+
   <script type="text/javascript">
-    beforeSuite = () => {
-       // Setup global state mock
-       mock('state', { user: null });
-       mock('setStatus', () => {});
-       mock('debug', () => {});
-       
-       // Ensure static mocks are present if mocking firebase.auth function replaces them?
-       // harness.js mock() might replace the function.
-       // The global var definition above handles initial load.
-       // We should ensure they persist if we mock firebase.auth.
-    };
+    let changeUser = null;
+    let anonymousSignIns = 0;
 
-    beforeTest = (complete) => {
-       state.user = null;
-       complete();
-    };
-
-    function successfulPromise(value) {
-      return {
-        then: (callback) => {
-          const result = callback(value);
-          return successfulPromise(result); 
+    beforeTest = complete => {
+      state.user = null;
+      anonymousSignIns = 0;
+      const auth = {
+        onIdTokenChanged: callback => { changeUser = callback; },
+        signInAnonymously: () => {
+          anonymousSignIns++;
+          return Promise.resolve();
         },
-        catch: () => successfulPromise(value)
       };
-    }
+      firebase.auth = Object.assign(
+          () => auth, {EmailAuthProvider: {PROVIDER_ID: 'password'}});
+      complete();
+    };
 
-    addTest('signInSuccessWithAuthResult passes User object', () => {
-      const mockUser = { uid: 'uid_123' };
-      
-      // Preserve static properties when mocking
-      const authMock = () => ({
-         currentUser: { uid: 'pre_existing' }, // satisfy check in initAuth
-         signInAnonymously: () => successfulPromise({user: {uid: 'anon'}})
-      });
-      authMock.GoogleAuthProvider = { PROVIDER_ID: 'google' };
-      authMock.EmailAuthProvider = { PROVIDER_ID: 'email' };
-      
-      mock('firebase.auth', authMock);
-
-      mock('firebaseui.auth.AuthUI', function() { return { start: () => {} }; });
-      
-      // Populate uiConfig
-      initAuth(() => {});
-      
-      // Re-mock for the callback execution to see the correct user
-      const authMockSuccess = () => ({ currentUser: mockUser });
-      // Restore statics just in case
-      authMockSuccess.GoogleAuthProvider = { PROVIDER_ID: 'google' };
-      authMockSuccess.EmailAuthProvider = { PROVIDER_ID: 'email' };
-      mock('firebase.auth', authMockSuccess);
-      
-      // Execute
-      const result = uiConfig.callbacks.signInSuccessWithAuthResult({}, '');
-      
-      assert(result === false);
-      assert(state.user === mockUser);
-      assert(state.user.uid === 'uid_123');
+    addTest('an existing user is not replaced', () => {
+      const users = [];
+      initAuth(user => users.push(user), true);
+      assert(anonymousSignIns == 0);
+      const user = {uid: 'uid', isAnonymous: false};
+      changeUser(user);
+      assert(anonymousSignIns == 0);
+      assert(users.length == 1 && users[0] === user);
       testCompleted();
     });
 
-    addTest('signInAnonymously handles UserCredential (v8)', () => {
-      const mockUser = { uid: 'anon_v8' };
-      const mockCredential = { user: mockUser };
-      
-      const authMock = () => ({
-         signInAnonymously: () => successfulPromise(mockCredential),
-         currentUser: null
-      });
-      authMock.GoogleAuthProvider = { PROVIDER_ID: 'google' };
-      authMock.EmailAuthProvider = { PROVIDER_ID: 'email' };
-      
-      mock('firebase.auth', authMock);
-      
-      let callbackCalled = false;
-      
-      initAuth(() => {
-         callbackCalled = true;
-         assert(state.user === mockUser);
-         assert(state.user.uid === 'anon_v8');
-         testCompleted();
-      });
-      
-      assert(callbackCalled);
+    addTest('without any user an anonymous one is created', () => {
+      const users = [];
+      initAuth(user => users.push(user), true);
+      changeUser(null);
+      assert(anonymousSignIns == 1);
+      assert(users.length == 0);
+      testCompleted();
     });
-    
+
+    addTest('anonymous users are only created when asked to', () => {
+      const users = [];
+      initAuth(user => users.push(user), false);
+      changeUser(null);
+      assert(anonymousSignIns == 0);
+      assert(users.length == 1 && users[0] === null);
+      testCompleted();
+    });
+
+    addTest('anonymous users are not logged in', () => {
+      assert(!isLoggedIn());
+      state.user = {isAnonymous: true};
+      assert(!isLoggedIn());
+      state.user = {isAnonymous: false};
+      assert(isLoggedIn());
+      testCompleted();
+    });
+
+    addTest('the email can come from the provider', () => {
+      state.user = {
+        email: null,
+        providerData: [{providerId: 'google.com', email: 'a@example.com'}],
+      };
+      assert(getUserEmail() == 'a@example.com');
+      assert(!hasPassword());
+      state.user = {
+        email: 'b@example.com', providerData: [{providerId: 'password'}],
+      };
+      assert(getUserEmail() == 'b@example.com');
+      assert(hasPassword());
+      testCompleted();
+    });
+
+    addTest('closing the log-in window is not an error', () => {
+      assert(getAuthErrorMessage({code: 'auth/popup-closed-by-user'}) === null);
+      assert(getAuthErrorMessage({code: 'auth/wrong-password'}) ==
+          getAuthErrorMessage({code: 'auth/user-not-found'}));
+      assert(getAuthErrorMessage(new Error('Custom')) == 'Custom');
+      testCompleted();
+    });
   </script>
 </head>
 <body></body>
