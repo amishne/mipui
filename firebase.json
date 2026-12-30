@@ -6,7 +6,17 @@
     "rules": "firebase/storage.rules.json"
   },
   "hosting": {
-    "public": "public"
+    "public": "public",
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css)",
+        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+      },
+      {
+        "source": "**/",
+        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+      }
+    ]
   },
   "functions": {
     "source": "functions",
