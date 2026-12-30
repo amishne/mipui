@@ -39,6 +39,7 @@
       This is why cells contain the "setImage", "setText" etc. methods, instead of those being a part of the image or text gestures.</li>
       <li>Map synchronization is guaranteed by serializing the operations, so all clients agree on the order of all operations. Never break that invariant.</li>
       <li>Two important global variables are content (from content.js) and state (from state.js). Go over these if you plan on doing any changes to content saved on the map.</li>
+      <li>Everyone has a Firebase user, which is anonymous until they log in. See user.js for that, and stars.js for starred maps. The list of starred maps is a separate page, user.html, which shares only a few files with the app.</li>
       <li>Methods and fields which are intended to only be used inside the declaring class are marked with trailing underscore_ (but I occasionally break this convention myself).</li>
     </ol>
     <h3>Firebase Servers</h3>
