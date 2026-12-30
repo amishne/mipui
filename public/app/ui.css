@@ -26,6 +26,8 @@ themes, and must not use these. */
   --ui-text-warning: #f0b8a8;
   /* Surfaces, from the back to the front. */
   --ui-backdrop: #8f8f8c;
+  /* Parts of the map that aren't drawn yet, for example after zooming out. */
+  --ui-loading: #b9b9b5;
   --ui-panel: #434342;
   --ui-panel-hover: #4d4d4c;
   --ui-panel-raised: #575756;

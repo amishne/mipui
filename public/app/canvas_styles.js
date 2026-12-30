@@ -56,6 +56,12 @@ class CanvasStyles {
     });
   }
 
+  // The color of what isn't drawn yet.
+  getLoadingColor() {
+    return this.getCached_('loading', () =>
+      getComputedStyle(this.root_).getPropertyValue('--ui-loading').trim());
+  }
+
   getLayer(layer, isEditor) {
     return this.getCached_(`layer ${layer.name} ${isEditor}`, () => {
       const {container, element} = this.getProbe_(layer, isEditor);

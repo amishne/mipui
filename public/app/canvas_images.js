@@ -4,7 +4,7 @@
 // but drawing is synchronous. So images are requested while drawing, and if one
 // isn't loaded yet then it's skipped, and everything is drawn again later.
 class CanvasImages {
-  // The callback is called whenever another image is ready.
+  // The callback is called whenever another image is ready, with its key.
   constructor(callback) {
     this.callback_ = callback;
     // Key -> {image, isLoaded, isSavable}. If loading failed then the image is
@@ -15,6 +15,9 @@ class CanvasImages {
     // to resetMissing.
     this.isMissingImages = false;
     this.isMissingRequiredImages = false;
+    // Where images that weren't ready should have been, as objects with the key
+    // of the image and its area.
+    this.missingAreas = [];
     // Whether to pretend that some images don't exist: those from other sites
     // that don't allow using them in pictures.
     this.skipUnsavable = false;
@@ -23,6 +26,7 @@ class CanvasImages {
   resetMissing() {
     this.isMissingImages = false;
     this.isMissingRequiredImages = false;
+    this.missingAreas = [];
   }
 
   hasPending() {
@@ -94,9 +98,11 @@ class CanvasImages {
   }
 
   // Returns an image which is a part of the map itself, such as an icon, or
-  // null if it isn't ready. SVGs get the given color.
-  getContentImage(url, color, width, height) {
-    if (!url.endsWith('.svg')) return this.get_(url, () => url, false);
+  // null if it isn't ready. SVGs get the given color. The area is where it's
+  // going to be, in pixels of the map.
+  getContentImage(url, color, area) {
+    const {width, height} = area;
+    if (!url.endsWith('.svg')) return this.get_(url, () => url, false, area);
     return this.get_(`${width},${height},${color},${url}`, async () => {
       const response = await fetch(url);
       if (!response.ok) throw new Error(response.status);
@@ -108,7 +114,7 @@ class CanvasImages {
       root.setAttribute('height', height);
       root.style.fill = color;
       return CanvasImages.svgToUrl_(root);
-    }, false);
+    }, false, area);
   }
 
   static svgToUrl_(root) {
@@ -120,7 +126,7 @@ class CanvasImages {
   // function creates its URL, and can be asynchronous.
   // It's better to wait a moment for required images than to draw without them.
   // They're only those used by the CSS, which are nearly always ready at once.
-  get_(key, createUrl, isRequired) {
+  get_(key, createUrl, isRequired, area = null) {
     let entry = this.entries_.get(key);
     if (!entry) {
       entry = {image: null, isLoaded: false, isSavable: true};
@@ -133,13 +139,14 @@ class CanvasImages {
       }).then(() => {
         entry.isLoaded = true;
         this.pending_.delete(promise);
-        this.callback_();
+        this.callback_(key);
       });
       this.pending_.add(promise);
     }
     if (!entry.isLoaded) {
       this.isMissingImages = true;
       if (isRequired) this.isMissingRequiredImages = true;
+      if (area) this.missingAreas.push({key, area});
     }
     return this.skipUnsavable && !entry.isSavable ? null : entry.image;
   }

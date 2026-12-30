@@ -1,5 +1,6 @@
 #app {
   background-color: rgb(48, 48, 56);
+  --ui-loading: rgb(78, 78, 88);
 }
 
 .the-map {

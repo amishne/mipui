@@ -2,6 +2,10 @@
 // than the distance they can reach, in pixels of the map.
 const VIEW_MARGIN = 50;
 
+// How long to draw in each frame, in milliseconds. This leaves some time for
+// everything else, so that movement remains smooth.
+const MAX_DRAW_DURATION = 12;
+
 // Renders the map to a canvas instead of to DOM elements.
 //
 // Used by default everywhere but in production. Adding "canvas=yes" or
@@ -38,8 +42,8 @@ class CanvasRenderer {
         [document.createElement('canvas'), document.createElement('canvas')];
 
     this.redrawRequested_ = false;
-    this.images_ = new CanvasImages(() => {
-      this.forEachPicture_(picture => { picture.stopWaiting(); });
+    this.images_ = new CanvasImages(key => {
+      this.forEachPicture_(picture => { picture.stopWaiting(key); });
       this.requestRedraw();
     });
     this.styles_ = new CanvasStyles(mapContainer.parentElement);
@@ -225,6 +229,7 @@ class CanvasRenderer {
   // and draws what has changed. When everything has to be drawn, such as after
   // zooming, that can take longer than a frame. So it's done in the background,
   // and until it's complete the previous picture is shown in the new size.
+  // Whatever isn't drawn yet is gray; see showPicture_.
   redraw_() {
     const view = this.getView_();
     if (!view) return;
@@ -242,7 +247,8 @@ class CanvasRenderer {
       // the current one has changed. Otherwise it would never be complete while
       // the user keeps zooming.
       const hasEnded =
-          this.updatePicture_(this.nextPicture_, isBlank ? Infinity : 12);
+          this.updatePicture_(
+              this.nextPicture_, isBlank ? Infinity : MAX_DRAW_DURATION);
       if (hasEnded) {
         this.sparePicture_ = this.picture_;
         this.picture_ = this.nextPicture_;
@@ -251,15 +257,16 @@ class CanvasRenderer {
         // the same then it starts again in the next frame.
         if (this.picture_.canMoveTo(view)) {
           this.picture_.moveTo(view);
-          this.updatePicture_(this.picture_);
+          this.updatePicture_(this.picture_, MAX_DRAW_DURATION);
         }
       }
     } else {
-      this.updatePicture_(this.picture_);
+      this.updatePicture_(this.picture_, MAX_DRAW_DURATION);
     }
     if (this.picture_.scale == 0) return;
     this.showPicture_(this.picture_, view);
-    if (this.nextPicture_ && !this.isWaitingForImages_ ||
+    const isComplete = !this.nextPicture_ && this.picture_.isComplete();
+    if (!isComplete && !this.isWaitingForImages_ ||
         !this.picture_.matches(view)) {
       this.requestRedraw();
     }
@@ -301,7 +308,8 @@ class CanvasRenderer {
   updatePicture_(picture, maxDuration = Infinity) {
     const start = performance.now();
     this.isWaitingForImages_ = false;
-    // Up to two frames are better than having to show a blurry picture first.
+    // Up to two frames are better than first having to show a blurry picture,
+    // or gray areas.
     if (picture.getInvalidArea() * this.durationPerPixel_ < 2 * maxDuration) {
       maxDuration = Infinity;
     }
@@ -329,7 +337,17 @@ class CanvasRenderer {
     const isReady = this.drawMap_(this.buffer_.getContext('2d'),
         picture.left - x, picture.top - y, picture.scale, true);
     if (!isReady) return false;
-    if (this.images_.isMissingImages) picture.addWaiting(rect);
+    this.images_.missingAreas.forEach(({key, area}) => {
+      // Images can be rotated and have shadows, which are outside of the area.
+      const margin = Math.max(area.width, area.height) / 4 + 10;
+      picture.addWaiting({
+        key,
+        x: picture.left + (area.x - margin) * picture.scale,
+        y: picture.top + (area.y - margin) * picture.scale,
+        width: (area.width + 2 * margin) * picture.scale,
+        height: (area.height + 2 * margin) * picture.scale,
+      });
+    });
     const context = picture.canvas.getContext('2d');
     context.clearRect(x, y, width, height);
     context.drawImage(this.buffer_, x, y);
@@ -341,22 +359,16 @@ class CanvasRenderer {
     prepareCanvas(this.canvas_, width, height);
     this.resizeCanvas_(view);
     const context = this.canvas_.getContext('2d');
-    if (picture.matches(view)) {
-      context.drawImage(picture.canvas, 0, 0);
-      return;
+    if (!picture.matches(view) || !picture.isComplete()) {
+      // Some of what's visible might not be in the picture yet. A part of the
+      // map that only has a floor would have looked as if it's really empty.
+      context.fillStyle = this.styles_.getLoadingColor();
+      context.fillRect(left, top,
+          state.theMap.mapWidth * scale, state.theMap.mapHeight * scale);
     }
-    // Some of what's visible might not be in the picture.
-    context.save();
-    context.translate(left, top);
-    context.scale(scale, scale);
-    this.drawFloor_(context);
-    context.restore();
     const ratio = scale / picture.scale;
-    const pictureLeft = left - picture.left * ratio;
-    const pictureTop = top - picture.top * ratio;
-    context.clearRect(pictureLeft, pictureTop,
-        picture.width * ratio, picture.height * ratio);
-    context.drawImage(picture.canvas, pictureLeft, pictureTop,
+    context.drawImage(picture.canvas,
+        left - picture.left * ratio, top - picture.top * ratio,
         picture.width * ratio, picture.height * ratio);
   }
 
