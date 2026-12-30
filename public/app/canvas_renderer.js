@@ -1,12 +1,17 @@
+// Some things are drawn outside of their cell, especially shadows. This is more
+// than the distance they can reach, in pixels of the map.
+const VIEW_MARGIN = 50;
+
 // Renders the map to a canvas instead of to DOM elements.
 //
-// Enabled by adding "canvas=yes" to the URL. Cells then don't have any elements.
-// The canvas is behind #theMap, which only has what the canvas doesn't draw,
-// such as widgets; see MapOverlay.
+// Used by default everywhere but in production. Adding "canvas=yes" or
+// "canvas=no" to the URL overrides that. When it's used, cells don't have any
+// elements. The canvas is behind #theMap, which only has what the canvas
+// doesn't draw, such as widgets; see MapOverlay.
 //
 // The canvas always has the size of the viewport, no matter how large the map
-// is. It never moves; instead, the visible part of the map is drawn again
-// whenever anything changes, including the position and the zoom level.
+// is. It never moves; instead, what's drawn in it is updated whenever anything
+// changes, including the position and the zoom level.
 class CanvasRenderer {
   constructor(mapContainer) {
     this.canvas_ = document.createElement('canvas');
@@ -16,20 +21,31 @@ class CanvasRenderer {
     mapElement.classList.add('canvas-rendering');
     mapContainer.classList.add('canvas-rendering-container');
 
-    // What's drawn next, and only copied to the visible canvas when complete.
+    // What's on the screen, and what's going to replace it once complete, if
+    // anything. The spare one is to not create them again each time.
+    this.picture_ = new CanvasPicture();
+    this.nextPicture_ = null;
+    this.sparePicture_ = new CanvasPicture();
+    // For the part of the picture that's currently being drawn.
     this.buffer_ = document.createElement('canvas');
+    // A guess of how long it takes, according to the last time.
+    this.durationPerPixel_ = 0;
+    this.isWaitingForImages_ = false;
     // For layers that have shadows, which apply to the entire layer at once.
     this.layerCanvases_ =
         [document.createElement('canvas'), document.createElement('canvas')];
 
     this.redrawRequested_ = false;
-    this.images_ = new CanvasImages(() => { this.requestRedraw(); });
+    this.images_ = new CanvasImages(() => {
+      this.forEachPicture_(picture => { picture.stopWaiting(); });
+      this.requestRedraw();
+    });
     this.styles_ = new CanvasStyles(mapContainer.parentElement);
     this.painter_ = new CanvasCellPainter(this.styles_, this.images_);
     this.resetCells();
 
     // Whether it's an editor affects what's visible.
-    new MutationObserver(() => { this.requestRedraw(); })
+    new MutationObserver(() => { this.updateIsEditor_(); })
         .observe(mapElement, {attributes: true, attributeFilter: ['class']});
   }
 
@@ -47,13 +63,14 @@ class CanvasRenderer {
     // checked separately, since they can be visible even if the cell isn't.
     this.largeViews_ = new Map(ct.children.map(layer => [layer, new Set()]));
     this.selectedCells_ = new Set();
-    this.requestRedraw();
+    this.redrawAll();
   }
 
   // Sets what's shown in a cell. This isn't always its actual content, since
   // tools also show what's about to change.
   setContent(cell, layer, content) {
     const index = this.getIndex_(cell.row, cell.column);
+    this.invalidateView_(this.views_.get(layer)[index]);
     // Whatever has a start cell is a part of what's shown in that cell.
     if (content && !content[ck.startCell]) {
       this.views_.get(layer)[index] = {cell, layer, content, actions: []};
@@ -65,7 +82,7 @@ class CanvasRenderer {
     } else {
       this.largeViews_.get(layer).delete(index);
     }
-    this.requestRedraw();
+    this.invalidateView_(this.views_.get(layer)[index]);
   }
 
   // Sets whether a tool is about to change what's shown in a cell: 'adding',
@@ -76,7 +93,7 @@ class CanvasRenderer {
     if (!view) return;
     if (!view.actions.includes(action)) view.actions.push(action);
     view.className = null;
-    this.requestRedraw();
+    this.invalidateView_(view);
   }
 
   hasView(cell, layer) {
@@ -86,7 +103,7 @@ class CanvasRenderer {
   setSelected(cell, isSelected) {
     if (isSelected) this.selectedCells_.add(cell);
     else this.selectedCells_.delete(cell);
-    this.requestRedraw();
+    this.invalidateArea_(cell, cell);
   }
 
   // See Cell.getContentSize.
@@ -116,6 +133,51 @@ class CanvasRenderer {
         content && {cell, layer, content, actions: []};
   }
 
+  // Redraws where a view is, if there is one.
+  invalidateView_(view) {
+    if (!view) return;
+    this.invalidateArea_(view.cell, this.getEndCell_(view));
+  }
+
+  getEndCell_({cell, content}) {
+    return state.theMap.cells.get(content[ck.endCell]) || cell;
+  }
+
+  // Redraws what's around cells, from the given one to another that isn't above
+  // it or to its left.
+  invalidateArea_(startCell, endCell) {
+    const {offsetLeft, offsetTop} = startCell;
+    const right = endCell.offsetLeft + endCell.width;
+    const bottom = endCell.offsetTop + endCell.height;
+    this.forEachPicture_(picture => {
+      const {scale} = picture;
+      picture.invalidate({
+        x: picture.left + (offsetLeft - VIEW_MARGIN) * scale,
+        y: picture.top + (offsetTop - VIEW_MARGIN) * scale,
+        width: (right - offsetLeft + 2 * VIEW_MARGIN) * scale,
+        height: (bottom - offsetTop + 2 * VIEW_MARGIN) * scale,
+      });
+    });
+    this.requestRedraw();
+  }
+
+  redrawAll() {
+    this.forEachPicture_(picture => { picture.invalidateAll(); });
+    this.requestRedraw();
+  }
+
+  forEachPicture_(callback) {
+    callback(this.picture_);
+    if (this.nextPicture_) callback(this.nextPicture_);
+  }
+
+  // Other classes of the map don't affect the canvas.
+  updateIsEditor_() {
+    if (this.wasEditor_ == this.isEditor_()) return;
+    this.wasEditor_ = this.isEditor_();
+    this.redrawAll();
+  }
+
   isEditor_() {
     return document.getElementById('theMap').classList.contains('editor-view');
   }
@@ -131,7 +193,7 @@ class CanvasRenderer {
   reloadTheme() {
     this.styles_.reset();
     this.images_.clear();
-    this.requestRedraw();
+    this.redrawAll();
   }
 
   // -------------------------------------------------------------------------
@@ -157,35 +219,129 @@ class CanvasRenderer {
     }
   }
 
+  // Updates the visible canvas. Usually this only moves the previous picture,
+  // and draws what has changed. When everything has to be drawn, such as after
+  // zooming, that can take longer than a frame. So it's done in the background,
+  // and until it's complete the previous picture is shown in the new size.
   redraw_() {
-    const canvas = this.canvas_;
-    const {mapViewport} = state;
-    if (!mapViewport || !state.theMap.mapWidth) return;
-    const pixelRatio = mapViewport.getPixelRatio();
-    const width = Math.round(canvas.offsetWidth * pixelRatio);
-    const height = Math.round(canvas.offsetHeight * pixelRatio);
-    if (width == 0 || height == 0) return;
-    const {left, top} = mapViewport.getMapPosition();
-    const buffer = this.buffer_.getContext('2d');
-    this.prepareCanvas_(this.buffer_, width, height);
-    const isComplete = this.drawMap_(
-        buffer, Math.round(left * pixelRatio), Math.round(top * pixelRatio),
-        state.navigation.scale * pixelRatio, true);
-    // Avoids flickering. There will be another redraw in a moment.
-    if (!isComplete) return;
-    this.prepareCanvas_(canvas, width, height);
-    canvas.getContext('2d').drawImage(this.buffer_, 0, 0);
+    const view = this.getView_();
+    if (!view) return;
+    if (!this.nextPicture_) {
+      if (this.picture_.canMoveTo(view)) {
+        this.picture_.moveTo(view);
+      } else {
+        this.nextPicture_ = this.sparePicture_;
+        this.nextPicture_.reset(view);
+      }
+    }
+    const isBlank = this.picture_.scale == 0;
+    if (this.nextPicture_) {
+      // This always continues with the same view that it started with, even if
+      // the current one has changed. Otherwise it would never be complete while
+      // the user keeps zooming.
+      const hasEnded =
+          this.updatePicture_(this.nextPicture_, isBlank ? Infinity : 12);
+      if (hasEnded) {
+        this.sparePicture_ = this.picture_;
+        this.picture_ = this.nextPicture_;
+        this.nextPicture_ = null;
+        // Finishes what has happened in the meantime. If the zoom level isn't
+        // the same then it starts again in the next frame.
+        if (this.picture_.canMoveTo(view)) {
+          this.picture_.moveTo(view);
+          this.updatePicture_(this.picture_);
+        }
+      }
+    } else {
+      this.updatePicture_(this.picture_);
+    }
+    if (this.picture_.scale == 0) return;
+    this.showPicture_(this.picture_, view);
+    if (this.nextPicture_ && !this.isWaitingForImages_ ||
+        !this.picture_.matches(view)) {
+      this.requestRedraw();
+    }
   }
 
-  // Makes a canvas empty, and with the given size.
-  prepareCanvas_(canvas, width, height) {
-    if (canvas.width != width || canvas.height != height) {
-      // This also clears it.
-      canvas.width = width;
-      canvas.height = height;
-    } else {
-      canvas.getContext('2d').clearRect(0, 0, width, height);
+  // Returns what should be on the screen, in pixels of the canvas.
+  getView_() {
+    const {mapViewport} = state;
+    if (!mapViewport || !state.theMap.mapWidth) return null;
+    const pixelRatio = mapViewport.getPixelRatio();
+    const width = Math.round(this.canvas_.offsetWidth * pixelRatio);
+    const height = Math.round(this.canvas_.offsetHeight * pixelRatio);
+    if (width == 0 || height == 0) return null;
+    const {left, top} = mapViewport.getMapPosition();
+    return {
+      left: Math.round(left * pixelRatio),
+      top: Math.round(top * pixelRatio),
+      scale: state.navigation.scale * pixelRatio,
+      width,
+      height,
+    };
+  }
+
+  // Draws what's missing in a picture. If that seems to take longer than the
+  // given number of milliseconds, does only some of it and returns false.
+  updatePicture_(picture, maxDuration = Infinity) {
+    const start = performance.now();
+    this.isWaitingForImages_ = false;
+    // Up to two frames are better than having to show a blurry picture first.
+    if (picture.getInvalidArea() * this.durationPerPixel_ < 2 * maxDuration) {
+      maxDuration = Infinity;
     }
+    const notReady = [];
+    let area = 0;
+    while (!picture.isComplete() && performance.now() - start < maxDuration) {
+      const rect = picture.takeInvalid();
+      area += rect.width * rect.height;
+      if (!this.drawRect_(picture, rect)) notReady.push(rect);
+    }
+    if (area > 100000) {
+      this.durationPerPixel_ = (performance.now() - start) / area;
+    }
+    // Drawing without them would have flickered. They're requested again when
+    // more images are loaded.
+    notReady.forEach(rect => { picture.invalidate(rect); });
+    this.isWaitingForImages_ = notReady.length > 0;
+    return picture.isComplete();
+  }
+
+  // Draws a part of a picture. Returns false if it's better to do that later.
+  drawRect_(picture, rect) {
+    const {x, y, width, height} = rect;
+    prepareCanvas(this.buffer_, width, height);
+    const isReady = this.drawMap_(this.buffer_.getContext('2d'),
+        picture.left - x, picture.top - y, picture.scale, true);
+    if (!isReady) return false;
+    if (this.images_.isMissingImages) picture.addWaiting(rect);
+    const context = picture.canvas.getContext('2d');
+    context.clearRect(x, y, width, height);
+    context.drawImage(this.buffer_, x, y);
+    return true;
+  }
+
+  showPicture_(picture, view) {
+    const {left, top, scale, width, height} = view;
+    prepareCanvas(this.canvas_, width, height);
+    const context = this.canvas_.getContext('2d');
+    if (picture.matches(view)) {
+      context.drawImage(picture.canvas, 0, 0);
+      return;
+    }
+    // Some of what's visible might not be in the picture.
+    context.save();
+    context.translate(left, top);
+    context.scale(scale, scale);
+    this.drawFloor_(context);
+    context.restore();
+    const ratio = scale / picture.scale;
+    const pictureLeft = left - picture.left * ratio;
+    const pictureTop = top - picture.top * ratio;
+    context.clearRect(pictureLeft, pictureTop,
+        picture.width * ratio, picture.height * ratio);
+    context.drawImage(picture.canvas, pictureLeft, pictureTop,
+        picture.width * ratio, picture.height * ratio);
   }
 
   // Returns a new canvas with a picture of the map, once everything in it is
@@ -212,7 +368,7 @@ class CanvasRenderer {
         const height = Math.min(partSize, canvas.height - top);
         do {
           await this.images_.whenLoaded();
-          this.prepareCanvas_(part, width, height);
+          prepareCanvas(part, width, height);
           this.images_.skipUnsavable = isExport;
           this.drawMap_(part.getContext('2d'),
               -crop * scale - left, -crop * scale - top, scale,
@@ -331,7 +487,7 @@ class CanvasRenderer {
     const width = context.canvas.width + 2 * margin;
     const height = context.canvas.height + 2 * margin;
     let [current, next] = this.layerCanvases_;
-    this.prepareCanvas_(current, width, height);
+    prepareCanvas(current, width, height);
     const layerContext = current.getContext('2d');
     layerContext.save();
     layerContext.setTransform(
@@ -339,7 +495,7 @@ class CanvasRenderer {
     draw(layerContext);
     layerContext.restore();
     shadows.forEach(({color, x, y, blur}) => {
-      this.prepareCanvas_(next, width, height);
+      prepareCanvas(next, width, height);
       const nextContext = next.getContext('2d');
       nextContext.save();
       nextContext.shadowColor = color;
@@ -373,8 +529,7 @@ class CanvasRenderer {
       dividerWidth, dividerHeight,
     } = state.theMap;
     const {left, top, right, bottom} = this.getVisibleArea_(context);
-    // Some things are drawn outside of their cell, especially shadows.
-    const margin = 50;
+    const margin = VIEW_MARGIN;
     const getFirst = (position, size, min) => Math.max(
         min, min + Math.floor((position - margin) / size));
     const getLast = (position, size, min, max) => Math.min(
@@ -387,7 +542,14 @@ class CanvasRenderer {
 
     const views = this.views_.get(layer);
     const largeViews = this.largeViews_.get(layer);
-    const result = Array.from(largeViews, index => views[index]);
+    const result = Array.from(largeViews, index => views[index])
+        .filter(view => {
+          const {offsetLeft, offsetTop} = view.cell;
+          const endCell = this.getEndCell_(view);
+          return offsetLeft - margin < right && offsetTop - margin < bottom &&
+              endCell.offsetLeft + endCell.width + margin > left &&
+              endCell.offsetTop + endCell.height + margin > top;
+        });
     for (let row = firstRow; row <= lastRow; row += 0.5) {
       const rowStart = this.getIndex_(row, firstColumn);
       const rowEnd = rowStart + 2 * (lastColumn - firstColumn);

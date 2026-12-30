@@ -232,7 +232,9 @@ describe('users', () => {
       assert(stars.every(lastModified => lastModified));
     });
 
-    for (const [test, params] of [['', ''], [' in a canvas', '&canvas=yes']]) {
+    for (const [test, params] of [
+      [' in a canvas', '&canvas=yes'], [' without a canvas', '&canvas=no'],
+    ]) {
       it(`minimaps show the map as it appears to the user${test}`, async () => {
         const cover = (client, key) => client.page.evaluate(key => {
           state.theMap.cells.get(key).setLayerContent(ct.mask, {

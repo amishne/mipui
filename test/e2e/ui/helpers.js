@@ -520,7 +520,7 @@ class App {
     // Without a canvas, disables tiling.
     await app.page.goto(
         `http://127.0.0.1:${server.address().port}/app/index.html?` +
-        (useCanvas ? 'canvas=yes' : 'tc=no'));
+        (useCanvas ? 'canvas=yes' : 'canvas=no&tc=no'));
     await app.page.addStyleTag({content: FONT_FACE});
     await app.page.waitForFunction(
         () => state.user && state.gesture &&

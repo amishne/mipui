@@ -324,6 +324,133 @@ describe('canvas', () => {
     }
   });
 
+  describe('partial redraws', () => {
+    // What's in the canvas, and what would have been there after drawing
+    // everything again.
+    async function assertIsUpToDate(app, description) {
+      await app.settle();
+      const [actual, expected] = await app.page.evaluate(async () => {
+        const {canvasRenderer: renderer} = state;
+        const actual = renderer.canvas_.toDataURL();
+        renderer.redrawAll();
+        await renderer.whenReady();
+        return [actual, renderer.canvas_.toDataURL()];
+      });
+      // Browsers smooth edges slightly differently at the borders of what's
+      // drawn separately. Something that's actually missing is more different.
+      const difference =
+          await compareImages(expected, actual, {color: 48, pixels: 1e-5});
+      if (difference) assert.fail(`${description}: ${difference.message}`);
+    }
+
+    // Cross Hatch has the largest shadows, and Cutout has the wall covers.
+    for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
+      it(`have the same result, ${theme}`, async () => {
+        const {propertyIndex} = themes.find(({name}) => name == theme);
+        const app = await App.open({
+          map: {base: FEATURE_MAP, props: {theme: propertyIndex}},
+          useCanvas: true,
+        });
+        for (const zoom of [0.4, 1, 2.3]) {
+          await zoomTo(zoom)(app);
+          await assertIsUpToDate(app, `x${zoom}`);
+          for (const [x, y] of [[31, 0], [0, -17], [-90, 45], [700, 500]]) {
+            await scrollBy(x, y)(app);
+            await assertIsUpToDate(app, `x${zoom}, moved by ${x},${y}`);
+          }
+          await zoomTo(zoom)(app);
+          await app.page.evaluate(async () => {
+            // Both a change and a movement, without a frame between them.
+            const wall = {
+              [ck.kind]: ct.walls.smooth.id,
+              [ck.variation]: ct.walls.smooth.square.id,
+            };
+            const change = key => {
+              const cell = state.theMap.cells.get(key);
+              cell.setLayerContent(ct.walls,
+                  cell.hasLayerContent(ct.walls) ? null : wall, true);
+            };
+            ['1,1', '1,2', '4,6', '5,5'].forEach(change);
+            pan(13, -9);
+            ['2,2', '6,3'].forEach(change);
+          });
+          await assertIsUpToDate(app, `x${zoom}, after changes`);
+          await app.page.evaluate(() => { state.opCenter.undo(); });
+          await assertIsUpToDate(app, `x${zoom}, after an undo`);
+        }
+        assert.deepStrictEqual(app.errors, []);
+        await app.close();
+      });
+    }
+
+    addAppTest('only draw what has changed',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          const getDrawnRatio = async callback => {
+            await app.page.evaluate(() => {
+              const {canvasRenderer: renderer} = state;
+              window.drawnArea = 0;
+              renderer.drawRect_ = (picture, rect) => {
+                drawnArea += rect.width * rect.height;
+                return CanvasRenderer.prototype.drawRect_
+                    .call(renderer, picture, rect);
+              };
+            });
+            await app.page.evaluate(callback);
+            await app.settle();
+            return app.page.evaluate(() =>
+              drawnArea / (innerWidth * innerHeight));
+          };
+          assert(await getDrawnRatio(() => { pan(10, 10); }) < 0.05);
+          assert(await getDrawnRatio(() => {
+            state.theMap.cells.get('4,4').setLayerContent(ct.walls, null, true);
+            state.theMap.cells.get('3,3').setLayerContent(ct.floors, null);
+          }) < 0.05);
+          assert(await getDrawnRatio(() => {
+            state.navigation.scale = 2;
+            updateMapTransform(true);
+          }) >= 1);
+        });
+
+    addAppTest('take several frames when they are slow',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          await app.page.evaluate(() => {
+            const {canvasRenderer: renderer} = state;
+            window.shownScales = [];
+            renderer.drawRect_ = (picture, rect) => {
+              const end = performance.now() + 15;
+              while (performance.now() < end);
+              return CanvasRenderer.prototype.drawRect_
+                  .call(renderer, picture, rect);
+            };
+            renderer.showPicture_ = (picture, view) => {
+              shownScales.push([picture.scale, view.scale]);
+              CanvasRenderer.prototype.showPicture_
+                  .call(renderer, picture, view);
+            };
+            renderer.redrawAll();
+          });
+          await app.settle();
+          // Zooming all the time, faster than it's possible to draw.
+          await app.page.evaluate(async () => {
+            shownScales = [];
+            for (let i = 0; i < 20; i++) {
+              state.navigation.scale = 1 + i / 20;
+              updateMapTransform(true);
+              pan(3, 2);
+              await new Promise(resolve => requestAnimationFrame(resolve));
+            }
+          });
+          const scales = await app.page.evaluate(() => shownScales);
+          // The previous picture is shown in the meantime, and it's replaced
+          // even if the user doesn't stop.
+          assert(scales.length > 10, JSON.stringify(scales));
+          assert(scales.some(([picture, view]) => picture != view));
+          assert(new Set(scales.map(([picture]) => picture)).size > 1);
+          await app.settle();
+          await assertIsUpToDate(app, 'after zooming');
+        });
+  });
+
   describe('pictures', () => {
     // Without a canvas, pictures only have fonts that are installed.
     const addFont = app => app.page.evaluate(fontFace => {

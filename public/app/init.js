@@ -107,7 +107,8 @@ function start() {
     state.tilingCachingEnabled = true;
   }
   mapContainer = document.getElementById('mapContainer');
-  if (params.canvas == 'yes') {
+  state.isCanvasDefault = state.mode != 'prod';
+  if (params.canvas ? params.canvas == 'yes' : state.isCanvasDefault) {
     // The canvas replaces tiles, which would also have hidden it.
     state.tilingEnabled = false;
     state.tilingCachingEnabled = false;

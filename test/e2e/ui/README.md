@@ -49,9 +49,11 @@ edges a bit differently; `TOLERANCE` in `helpers.js` is for that.
 
 ## Rendering to a canvas
 
-The app is gradually moving from DOM elements to a canvas, which for now is only
-used when adding `canvas=yes` to the URL. Users shouldn't notice any difference,
-so all of the tests can also run with it, using the same screenshots:
+The app is moving from DOM elements to a canvas. It's already the default when
+not in production, and adding `canvas=yes` or `canvas=no` to the URL overrides
+that. Users shouldn't notice any difference, so tests run without a canvas unless
+asked otherwise, and all of them can also run with it, using the same
+screenshots:
 
 ```bash
 npm run test:ui:canvas
