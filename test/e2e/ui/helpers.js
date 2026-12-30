@@ -809,6 +809,7 @@ class App {
   }
 
   joinFrames() {
+    assert(this.frames.length > 0, 'Nothing was captured');
     return comparisonPage.evaluate(joinImagesInPage, this.frames);
   }
 }

@@ -123,6 +123,8 @@ class SeparatorGesture extends Gesture {
   continueGesture(cell) {
     // Can only continue separator-creation gestures.
     if (this.mode != 'adding') return;
+    // The gesture might have started in an ineligible cell.
+    if (!this.startCell_) return;
     // Only enable for eligible, non-separator cells.
     if (!this.isCellEligible_(cell) || cell.hasLayerContent(ct.separators)) {
       return;
@@ -163,7 +165,8 @@ class SeparatorGesture extends Gesture {
 
   stopGesture() {
     super.stopGesture();
-    if (this.shouldPaintWall_()) {
+    // There's no wall gesture if no eligible cell was hovered yet.
+    if (this.makeWallGesture && this.shouldPaintWall_()) {
       this.makeWallGesture.stopGesture();
     }
     state.opCenter.recordOperationComplete();

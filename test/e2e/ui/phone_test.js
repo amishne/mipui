@@ -100,7 +100,7 @@ describe('phone', () => {
         const {contents} = describeState(await app.state());
         assert.deepStrictEqual(
             contents, {'1,1.5': {separators: 'door.single'}});
-      }, 'separator tools stop working after tapping a cell');
+      });
 
   addToolTest('adds a token', {context, tool: ['Tokens', 'Black', 'Upright']},
       async app => {

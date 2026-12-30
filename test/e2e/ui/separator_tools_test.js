@@ -146,7 +146,15 @@ describe('separators', () => {
         await app.click('1,1');
         await app.leave();
         await app.assertUnchanged();
-      }, 'there is an error, though it does nothing else');
+      });
+
+  addToolTest('ignores drags that start from cells at the edge', {tool},
+      async app => {
+        await app.drag('0,0', '0,0.5');
+        await app.leave();
+        await app.capture();
+        await app.assertUnchanged();
+      });
 
   const map = {
     walls: `
