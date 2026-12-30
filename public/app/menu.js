@@ -2204,7 +2204,7 @@ class Menu {
   updateUserMenu() {
     this.updateUserIcon_();
     document.getElementById('userStatus').textContent =
-        isLoggedIn() ? getUserEmail() : 'Logged out';
+        isLoggedIn() ? 'Logged in' : 'Logged out';
     this.setItemVisibility_('logInButton', !isLoggedIn());
     this.setItemVisibility_('logOutButton', isLoggedIn());
     this.setItemVisibility_('starButton', isLoggedIn());

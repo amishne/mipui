@@ -39,7 +39,10 @@ describe('users', () => {
       await client.reload();
       assert(await client.isLoggedIn());
       assert.equal(await client.uid(), uid);
-      assert.equal(await client.page.textContent('#userStatus'), email);
+      assert.equal(
+          await client.page.textContent('#userStatus'), 'Logged in');
+      assert.equal(
+          await client.page.evaluate(() => getUserEmail()), email);
     });
 
     it('new accounts keep the ID and the maps of the user', async () => {
@@ -163,7 +166,10 @@ describe('users', () => {
       const uid = await client.uid();
       await logIn(client);
       assert.equal(await client.uid(), uid);
-      assert.equal(await client.page.textContent('#userStatus'), email);
+      assert.equal(
+          await client.page.textContent('#userStatus'), 'Logged in');
+      assert.equal(
+          await client.page.evaluate(() => getUserEmail()), email);
       assert(!(await client.page.evaluate(() => hasPassword())));
 
       const other = await open();
