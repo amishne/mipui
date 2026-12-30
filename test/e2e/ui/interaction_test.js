@@ -2,7 +2,7 @@
 // each tool.
 
 const assert = require('assert');
-const {addAppTest, emptyWalls, setUp} = require('./helpers');
+const {PHONE, addAppTest, emptyWalls, setUp} = require('./helpers');
 
 const map = {walls: emptyWalls(12, 15)};
 const ZOOM_LEVELS = [0.4, 1, 3];
@@ -10,10 +10,6 @@ const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 6;
 
 const CENTER = {x: 500, y: 400};
-
-const PHONE = {
-  viewport: {width: 400, height: 800}, isMobile: true, hasTouch: true,
-};
 const PHONE_CENTER = {x: 200, y: 400};
 
 // Browsers might round scroll positions to whole pixels.
@@ -91,7 +87,8 @@ describe('interactions', () => {
             assert.equal(await app.zoom(), zoom);
           });
 
-      addInteractionTest(`stops when the map ends at the center, zoom x${zoom}`, {map},
+      addInteractionTest(
+          `stops when the map ends at the center, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
             await app.page.mouse.move(CENTER.x, CENTER.y);
@@ -120,7 +117,8 @@ describe('interactions', () => {
             await app.assertUnchanged();
           });
 
-      addInteractionTest(`stops when the map ends at the center, zoom x${zoom}`, {map},
+      addInteractionTest(
+          `stops when the map ends at the center, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
             for (let i = 0; i < 4; i++) {
@@ -162,7 +160,7 @@ describe('interactions', () => {
   });
 
   describe('zooming', () => {
-    addInteractionTest('the wheel zooms in and out in steps', {map}, async app => {
+    addInteractionTest('the wheel zooms in steps', {map}, async app => {
       await app.page.mouse.move(CENTER.x, CENTER.y);
       const zooms = [];
       for (const direction of [-1, -1, 1, 1, 1]) {
@@ -173,7 +171,8 @@ describe('interactions', () => {
     });
 
     for (const [name, direction] of [['in', -1], ['out', 1]]) {
-      addInteractionTest(`zooming ${name} keeps the point under the mouse`, {map},
+      addInteractionTest(
+          `zooming ${name} keeps the point under the mouse`, {map},
           async app => {
             await app.setZoom(2);
             const point = add(CENTER, 70, -40);
@@ -210,7 +209,7 @@ describe('interactions', () => {
           assert(min > 0.2 && min <= 0.3, `Minimum is ${min}`);
         });
 
-    addInteractionTest('the menu zooms and resets the view', {map}, async app => {
+    addInteractionTest('the menu zooms and resets', {map}, async app => {
       const original = await app.mapRect();
       await app.choose('Map', 'Zoom in');
       assert(await app.zoom() > 1);
@@ -233,8 +232,8 @@ describe('interactions', () => {
     const options = {map, context: PHONE};
 
     for (const zoom of [1, 2]) {
-      const addPinchTest = (name, to) => addInteractionTest(`${name}, zoom x${zoom}`,
-          options, async app => {
+      const addPinchTest = (name, to) => addInteractionTest(
+          `${name}, zoom x${zoom}`, options, async app => {
             await app.setZoom(zoom);
             await pinch(app, [left, right], to);
             const distance = to[1].x - to[0].x;
@@ -243,14 +242,17 @@ describe('interactions', () => {
           }, BUG);
       addPinchTest('spreading fingers zooms in',
           [add(left, -40, 0), add(right, 40, 0)]);
-      addPinchTest('closing fingers zooms out', [add(left, 20, 0), add(right, -20, 0)]);
-      addPinchTest('moving both fingers pans', [add(left, 30, 50), add(right, 30, 50)]);
+      addPinchTest('closing fingers zooms out',
+          [add(left, 20, 0), add(right, -20, 0)]);
+      addPinchTest('moving both fingers pans',
+          [add(left, 30, 50), add(right, 30, 50)]);
       addPinchTest('zooms and pans at once',
           [add(left, -10, 40), add(right, 50, 40)]);
     }
 
-    addInteractionTest('stops at the minimum and maximum', options, async app => {
-      const [near1, near2] = [add(PHONE_CENTER, -8, 0), add(PHONE_CENTER, 8, 0)];
+    addInteractionTest('stops at the limits', options, async app => {
+      const [near1, near2] =
+          [add(PHONE_CENTER, -8, 0), add(PHONE_CENTER, 8, 0)];
       const [far1, far2] =
           [add(PHONE_CENTER, -160, 0), add(PHONE_CENTER, 160, 0)];
       await app.touch([line(near1, far1, 10), line(near2, far2, 10)]);
@@ -261,7 +263,7 @@ describe('interactions', () => {
       assertNear({zoom: await app.zoom()}, {zoom: MIN_ZOOM}, 'Minimum', 0.1);
     }, 'pinching has no limits');
 
-    addInteractionTest('fingers can be lifted at any time', options, async app => {
+    addInteractionTest('fingers can be lifted anytime', options, async app => {
       const cdp = await app.page.context().newCDPSession(app.page);
       const send = (type, points) =>
         cdp.send('Input.dispatchTouchEvent', {type, touchPoints: points.map(

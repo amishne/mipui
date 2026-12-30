@@ -90,6 +90,11 @@ function serveApp() {
   });
 }
 
+// The app has a separate mode for phones.
+const PHONE = {
+  viewport: {width: 400, height: 800}, isMobile: true, hasTouch: true,
+};
+
 let server = null;
 let browser = null;
 // Compares screenshots.
@@ -295,6 +300,10 @@ async function takeScreenshotInPage({scale, fontFace}) {
   }
   imager.styleString_ += window.interactionStyles;
   const map = document.getElementById('theMap');
+  // What's typed isn't part of the element otherwise.
+  map.querySelectorAll('textarea').forEach(textarea => {
+    textarea.textContent = textarea.value;
+  });
   const {clientWidth, clientHeight} = map;
   const mapCanvas = await imager.node2canvas(map, clientWidth, clientHeight);
   // Some themes are partially transparent.
@@ -545,7 +554,8 @@ class App {
     await this.page.evaluate(({menuName, itemNames}) => {
       const find = (items, name) => {
         const item = items.find(
-            item => item.name && item.name.replace('&', '') == name);
+            item => item.name &&
+                (item.name == name || item.name.replace('&', '') == name));
         if (!item) throw new Error(`Not found in menu: ${name}`);
         return item;
       };
@@ -575,10 +585,58 @@ class App {
     }, toKey(cell));
   }
 
+  // Where a corner of a cell is in the page. Used for the handles that appear
+  // when hovering over larger objects.
+  async cornerPosition(cell, corner) {
+    const {x, y} = await this.position(cell);
+    const {width, height} = await this.page.evaluate(key => {
+      const {width, height} = state.theMap.cells.get(key);
+      const scale = state.navigation.scale;
+      return {width: width * scale, height: height * scale};
+    }, toKey(cell));
+    return {
+      x: x + (corner.includes('right') ? 1 : -1) * width / 2,
+      y: y + (corner.includes('bottom') ? 1 : -1) * height / 2,
+    };
+  }
+
+  // Moves the mouse to a corner of a cell, through the cell itself.
+  async hoverCorner(cell, corner) {
+    await this.hover(cell);
+    const {x, y} = await this.cornerPosition(cell, corner);
+    await this.page.mouse.move(x, y, {steps: 5});
+    await this.settle();
+  }
+
   async hover(cell) {
     const {x, y} = await this.position(cell);
     await this.page.mouse.move(x, y);
     await this.settle();
+  }
+
+  // For phones, where what's in the middle of the screen is what's hovered.
+  // Scrolls the map until it's the given cell.
+  async moveToCenter(cell) {
+    const {x, y} = await this.position(cell);
+    await this.page.evaluate(({x, y}) => {
+      const rect = mapContainer.getBoundingClientRect();
+      const scale = rect.width / mapContainer.offsetWidth;
+      mapContainer.scrollLeft += (x - rect.left - rect.width / 2) / scale;
+      mapContainer.scrollTop += (y - rect.top - rect.height / 2) / scale;
+    }, {x, y});
+    await this.settle();
+  }
+
+  // For phones. Holds the button that applies the tool, while moving the map
+  // through all of the given cells.
+  async holdApply(...cells) {
+    const {x, y, width, height} =
+        await this.page.locator('.action-pane').boundingBox();
+    const point = {x: x + width / 2, y: y + height / 2};
+    await this.moveToCenter(cells[0]);
+    await this.touch([cells.map(() => point)], async i => {
+      if (i > 0) await this.moveToCenter(cells[i]);
+    });
   }
 
   // Moves the mouse out of the map.
@@ -655,9 +713,13 @@ class App {
 
   // Asserts that everything done so far can be undone and redone, and that the
   // map appears the same as it would to someone who opens it now.
-  async assertConsistent() {
+  async assertConsistent({canRedo = true} = {}) {
     await this.leave();
-    await this.page.evaluate(() => { state.gesture = null; });
+    await this.page.evaluate(() => {
+      // There's nowhere to leave to in phones.
+      if (isTouchDevice && state.gesture) state.gesture.stopHover();
+      state.gesture = null;
+    });
     await this.settle();
     const [finalState, finalImage] =
         [normalize(await this.state()), await this.takeScreenshot()];
@@ -674,6 +736,7 @@ class App {
     for (let i = 0; i < count; i++) await this.pressKey('Control+z');
     assert.deepStrictEqual(normalize(await this.state()),
         normalize(this.initialState), 'Undoing did not restore the map');
+    if (!canRedo) return;
     for (let i = 0; i < count; i++) await this.pressKey('Control+y');
     assert.deepStrictEqual(normalize(await this.state()), finalState,
         'Redoing did not restore the changes');
@@ -721,10 +784,11 @@ function addAppTest(name, options, callback, bug) {
   });
 }
 
-// Defines a test of a tool. Whatever is captured during the test is compared, as
-// a single image, to a stored screenshot. Also checks that what was done can be
+// Defines a test of a tool. Whatever is captured during the test is compared to
+// a stored screenshot, as a single image. Also checks that what was done can be
 // undone. Options are the same as when opening the app, and also:
 //   tool: the names of the menu and the items to choose, if any.
+//   canRedo: false if redoing should not be checked.
 function addToolTest(name, options, callback, bug) {
   it(bug ? `${name} [known bug: ${bug}]` : name, async function() {
     const titles = this.test.titlePath().slice(0, -1).concat(name);
@@ -733,13 +797,13 @@ function addToolTest(name, options, callback, bug) {
     await runAppTest(this, options, async app => {
       if (options.tool) await app.choose(...options.tool);
       await callback(app);
-      await app.assertConsistent();
+      await app.assertConsistent(options);
       await assertScreenshot(fileName, await app.joinFrames());
     }, bug);
   });
 }
 
 module.exports = {
-  App, addAppTest, addToolTest, assertScreenshot, compareImages, createState, describeState,
-  emptyWalls, setUp, shouldUpdateScreenshots, wait,
+  App, PHONE, addAppTest, addToolTest, assertScreenshot, compareImages,
+  createState, describeState, emptyWalls, setUp, shouldUpdateScreenshots, wait,
 };
