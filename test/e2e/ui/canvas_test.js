@@ -211,11 +211,12 @@ describe('canvas', () => {
           const target = document.elementFromPoint(x, y);
           if (!target || !target.closest('#theMap')) continue;
           if (state.mapPointer) {
-            // The edges of cells are often between pixels, and browsers round
-            // them, so anything that's a pixel away is also fine.
+            // Browsers round the edges of cells to whole pixels, and the canvas
+            // does so for the position of the entire map. Together that can be
+            // up to two pixels.
             keys[`${x},${y}`] = [];
-            for (const offsetX of [-1, 0, 1]) {
-              for (const offsetY of [-1, 0, 1]) {
+            for (const offsetX of [-2, -1, 0, 1, 2]) {
+              for (const offsetY of [-2, -1, 0, 1, 2]) {
                 state.mapPointer.update_({
                   clientX: x + offsetX, clientY: y + offsetY, buttons: 0,
                   target,
