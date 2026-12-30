@@ -10,9 +10,12 @@ class Dialog {
     state.dialog = this;
     this.dialogElement_ =
         createAndAppendDivWithClass(this.overlay_, 'modal-dialog');
+    const title =
+        createAndAppendDivWithClass(this.dialogElement_, 'modal-dialog-title');
+    title.textContent = this.getTitle_();
     this.showDialogContent_();
     const dialogButtons =
-      createAndAppendDivWithClass(this.dialogElement_, 'modal-dialog-line');
+      createAndAppendDivWithClass(this.dialogElement_, 'modal-dialog-buttons');
     const acceptButtonText = this.getAcceptButtonText_();
     if (acceptButtonText) {
       this.acceptButton_ = document.createElement('button');
@@ -45,6 +48,9 @@ class Dialog {
     state.dialog = null;
   }
 
+  getTitle_() {
+    throw new Error('Missing title.');
+  }
   getAcceptButtonText_() {
     throw new Error('Missing accept button text.');
   }

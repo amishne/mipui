@@ -4,6 +4,7 @@ class ImportDialog extends Dialog {
     this.importButtons_ = [];
   }
 
+  getTitle_() { return 'Import map'; }
   getAcceptButtonText_() { return 'Import'; }
   getActivatedAcceptButtonText_() { return 'Importing...'; }
 
@@ -33,7 +34,8 @@ class ImportDialog extends Dialog {
     addRadioButton('One Page Dungeon', 'Import a JSON file exported by ' +
         '<a href="https://watabou.itch.io/one-page-dungeon" ' +
         'target="_blank">One Page Dungeon</a>.');
-    addRadioButton('Image', '<span style="color: yellow">Experimental</span>:' +
+    addRadioButton('Image',
+        '<span class="menu-radio-warning">Experimental</span>:' +
         ' Convert an image of a map into a new map.');
   }
 

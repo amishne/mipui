@@ -4,6 +4,7 @@ class ExportDialog extends Dialog {
     this.exportButtons_ = [];
   }
 
+  getTitle_() { return 'Export image'; }
   getAcceptButtonText_() { return 'Export'; }
   getActivatedAcceptButtonText_() { return 'Exporting...'; }
 
@@ -30,8 +31,8 @@ class ExportDialog extends Dialog {
       const lines = [`${size} pixels per cell (final size ${x}x${y}).`]
           .concat(descriptions);
       if (x > 14000 || y > 14000) {
-        lines.push('<span style="color: yellow">Warning: Depending on the ' +
-            'browser, images with a dimension over 14,000 might not be ' +
+        lines.push('<span class="menu-radio-warning">Warning: Depending on ' +
+            'the browser, images with a dimension over 14,000 might not be ' +
             'properly generated.</span>');
       }
       label.innerHTML = `<b>${name}</b><br />` +

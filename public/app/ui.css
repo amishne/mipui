@@ -169,7 +169,8 @@ body {
   width: 100%;
   height: 100%;
   position: fixed;
-  background-color: rgba(50, 50, 50, 0.5);
+  background-color: rgba(0, 0, 0, 0.55);
+  overflow: auto;
   z-index: 100;
   top: 0;
   left: 0;
@@ -186,17 +187,41 @@ body {
 }
 
 .modal-dialog {
-  color: white;
-  width: calc(100% - 100px);
-  height: calc(100% - 100px);
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  max-width: 540px;
+  max-height: calc(100% - 24px);
   overflow: auto;
-  margin: 50px;
+  margin: 12px auto;
+  border: 1px solid var(--ui-edge);
+  border-radius: 4px;
+  padding: 16px 20px;
+  background-color: var(--ui-panel);
+  color: var(--ui-text);
+  color-scheme: dark;
+  font-family: var(--ui-font);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+@media (min-height: 700px) {
+  .modal-dialog {
+    margin-top: 9vh;
+    max-height: calc(91vh - 12px);
+  }
+}
+
+.modal-dialog-title {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
 }
 
 .modal-dialog-line {
   text-align: center;
-  font-size: 18pt;
-  line-height: 18pt;
+  font-size: 15px;
+  line-height: 20px;
   margin: 8px 0;
 }
 
@@ -205,42 +230,94 @@ body {
 }
 
 .modal-dialog-line input {
-  margin: 0 8px;
-  font-size: 18pt;
-  line-height: 18pt;
-  width: 3em;
+  box-sizing: border-box;
+  width: 64px;
+  height: 34px;
+  margin: 0 6px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 4px 6px;
+  background-color: var(--ui-field);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 15px;
+}
+
+.modal-dialog-line input:focus {
+  outline: 1px solid var(--ui-selected);
+  border-color: var(--ui-selected);
 }
 
 .modal-dialog-anchorbox {
+  margin: 12px 0;
   text-align: center;
 }
 
-modal-dialog-anchorbox-line {
-  text-align: center;
+.modal-dialog-anchorbox-line {
+  line-height: 0;
 }
 
 .anchor-button {
-  height: 26px;
-  width: 26px;
+  height: 34px;
+  width: 34px;
   margin: 1px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 0;
+  background-color: var(--ui-button);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  vertical-align: top;
+  cursor: pointer;
 }
 
 .anchor-button-selected {
-  border-style: inset;
+  border-color: var(--ui-selected);
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
 }
 
 .modal-dialog-warning {
-  color: gold;
-  font-size: 12pt;
+  color: var(--ui-text-warning);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.modal-dialog-buttons {
+  margin: 16px 0 0;
+  text-align: right;
 }
 
 .modal-dialog-button {
-  font-size: 18pt;
-  margin: 8px;
+  min-width: 84px;
+  height: 34px;
+  margin: 0 0 0 8px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 0 16px;
+  background-color: var(--ui-button);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .modal-dialog-accept-button {
-  font-weight: bold;
+  border-color: var(--ui-selected);
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.modal-dialog-accept-button:disabled {
+  opacity: 0.6;
+  cursor: auto;
+}
+
+.modal-dialog-button:focus-visible, .anchor-button:focus-visible {
+  outline: 2px solid var(--ui-selected);
+  outline-offset: 2px;
 }
 
 .grid-imager-image-container {
@@ -281,6 +358,12 @@ modal-dialog-anchorbox-line {
   white-space: nowrap;
 }
 
+/* Keep messages above the action pane, which only exists on touch devices. Its
+80px are shorter here because the app is scaled, see switchToMobileMode(). */
+body:has(> .action-pane) .status-bar {
+  margin-bottom: 50px;
+}
+
 .status-bar-progress {
   display: inline-block;
   height: 2px;
@@ -291,18 +374,35 @@ modal-dialog-anchorbox-line {
 }
 
 .menu-radio-group {
-  background: rgba(0, 0, 0, 0.5);
-  padding: 16px;
+  position: relative;
+  border-bottom: 1px solid var(--ui-divider);
+}
+
+.menu-radio-group input {
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  margin: 0;
+  accent-color: var(--ui-selected);
+}
+
+/* The label spans the entire row, so that all of it is clickable. */
+.menu-radio-group label {
+  display: block;
+  padding: 8px 8px 8px 32px;
+  cursor: pointer;
 }
 
 .menu-radio-details {
-  margin-left: 32px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
 }
 
 .menu-radio-details a {
-  color: cyan;
+  color: var(--ui-text);
 }
 
-.menu-radio-details a:visited {
-  color: darkseagreen;
+.menu-radio-warning {
+  color: var(--ui-text-warning);
 }
