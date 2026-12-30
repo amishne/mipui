@@ -96,6 +96,9 @@ npx playwright install chromium
 npm test
 ```
 
+Tests of rendering and of the tools don't need emulators, see
+[test/e2e/ui](../test/e2e/ui/README.md).
+
 ### Troubleshooting Tests
 
 If the tests fail to start the emulators:
