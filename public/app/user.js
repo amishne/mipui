@@ -8,7 +8,7 @@
 // only accessible to that user:
 // * secrets/<mid>: the secrets of maps that the user can edit. The database
 //   rules rely on it whenever a map is written.
-// * starred/<mid>: see stars.js.
+// * starred/<mid> and minimaps/<mid>: see stars.js.
 
 // Called whenever the user changes, or logs in while remaining the same user.
 let onUserChanged = null;
@@ -63,6 +63,13 @@ function getUserEmail() {
   return state.user.email ||
       state.user.providerData.map(provider => provider.email)
           .find(email => email) || '';
+}
+
+// The URL of the user's picture, or null. Only Google accounts have one.
+function getUserPhoto() {
+  return state.user.photoURL ||
+      state.user.providerData.map(provider => provider.photoURL)
+          .find(url => url) || null;
 }
 
 // Whether the current user logs in with a password (and not with Google).

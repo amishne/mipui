@@ -4,6 +4,10 @@
 // Each one is stored under /users/<uid>/starred/<mid>, along with a copy of the
 // details shown in the list. The copy is required since old maps are moved to
 // cold storage, where their details can't be read from without restoring them.
+//
+// A minimap of each is stored separately under /users/<uid>/minimaps/<mid>, so
+// that it's only downloaded when it's shown. It's only accessible to the user
+// that created it, and shows the map as that user sees it.
 
 function getStarredRef(mid) {
   return firebase.database().ref(
@@ -18,7 +22,22 @@ function starMap(mid, details) {
 }
 
 function unstarMap(mid) {
-  return getStarredRef(mid).remove();
+  return firebase.database().ref(`/users/${state.user.uid}`).update({
+    [`starred/${mid}`]: null,
+    [`minimaps/${mid}`]: null,
+  });
+}
+
+function saveMinimap(mid, dataUrl) {
+  return firebase.database().ref(`/users/${state.user.uid}`).update({
+    [`minimaps/${mid}`]: dataUrl,
+    [`starred/${mid}/minimapAt`]: firebase.database.ServerValue.TIMESTAMP,
+  });
+}
+
+async function readMinimap(mid) {
+  return (await firebase.database()
+      .ref(`/users/${state.user.uid}/minimaps/${mid}`).once('value')).val();
 }
 
 // Database values can't be undefined.
@@ -54,7 +73,7 @@ async function readMapDetails(mid) {
 }
 
 // Tracks whether the map that's open in the app is starred, and keeps the copy
-// of its details up to date.
+// of its details and its minimap up to date.
 class CurrentMapStar {
   constructor() {
     this.ref_ = null;
@@ -63,6 +82,14 @@ class CurrentMapStar {
     // When the map was last modified from here, which isn't otherwise known.
     this.lastSaved_ = 0;
     this.updateTimerId_ = null;
+
+    this.minimapIsOld_ = false;
+    this.minimapTimerId_ = null;
+    this.isRenderingMinimap_ = false;
+    // Leaving to another tab, perhaps the list of maps, or closing this one.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.updateMinimap_();
+    });
   }
 
   isStarred() {
@@ -78,39 +105,55 @@ class CurrentMapStar {
     this.ref_ = ref;
     this.star_ = null;
     this.lastSaved_ = 0;
+    this.minimapIsOld_ = false;
     if (ref) {
       // This also notices changes made by the same user elsewhere.
       ref.on('value', data => {
+        const wasStarred = this.isStarred();
         this.star_ = data.val();
-        this.starChanged_();
+        if (state.menu) state.menu.updateUserMenu();
+        // Never update the details just because they changed. If the same map
+        // is open in several tabs, they would forever override each other.
+        if (!wasStarred) this.mapLoaded();
       }, error => console.error(error));
     }
-    this.starChanged_();
-  }
-
-  starChanged_() {
     if (state.menu) state.menu.updateUserMenu();
-    if (this.star_) this.scheduleUpdate();
   }
 
   star() {
     return starMap(state.getMid(), this.getDetails_());
   }
 
+  // Should be called whenever the map, or anything about it, is loaded.
+  mapLoaded() {
+    if (!this.star_) return;
+    this.scheduleUpdate_();
+    const {minimapAt} = this.star_;
+    if (!minimapAt || state.getProperty(pk.lastModified) > minimapAt) {
+      this.scheduleMinimap_();
+    }
+  }
+
   // Should be called whenever the map is modified by this user.
   mapSaved() {
     this.lastSaved_ = Date.now();
-    this.scheduleUpdate();
+    if (!this.star_) return;
+    this.scheduleUpdate_();
+    this.scheduleMinimap_();
+  }
+
+  isMapLoaded_() {
+    return !!this.star_ && !!state.getLastOpNum() && !!state.metadata;
   }
 
   // Updates the stored details soon, unless they are the same. Waits a bit to
   // avoid writing them after every single change.
-  scheduleUpdate() {
-    if (!this.star_ || this.updateTimerId_) return;
+  scheduleUpdate_() {
+    if (this.updateTimerId_) return;
     this.updateTimerId_ = setTimeout(() => {
       this.updateTimerId_ = null;
-      // The map isn't loaded yet, and this is called again once it is.
-      if (!this.star_ || !state.getLastOpNum() || !state.metadata) return;
+      // If it's not loaded yet, this is called again once it is.
+      if (!this.isMapLoaded_()) return;
       const details = this.getDetails_();
       const isSame = Object.keys(details)
           .every(key => details[key] == (this.star_[key] || null));
@@ -124,6 +167,44 @@ class CurrentMapStar {
     return createMapDetails(
         state.getTitle(), state.getProperty(pk.longDescription),
         (state.metadata || {}).created,
-        Math.max(state.getProperty(pk.lastModified) || 0, this.lastSaved_));
+        // Not always known here, so never go back to an earlier time.
+        Math.max(state.getProperty(pk.lastModified) || 0, this.lastSaved_,
+            (this.star_ || {}).lastModified || 0));
+  }
+
+  // Minimaps are larger and slower to create than the rest of the details, so
+  // they are updated less often.
+  scheduleMinimap_() {
+    this.minimapIsOld_ = true;
+    if (this.minimapTimerId_) return;
+    this.minimapTimerId_ = setTimeout(() => {
+      this.minimapTimerId_ = null;
+      this.updateMinimap_();
+    }, this.star_.minimapAt ? 30000 : 8000);
+  }
+
+  async updateMinimap_() {
+    if (!this.minimapIsOld_ || this.isRenderingMinimap_ ||
+        !this.isMapLoaded_()) {
+      return;
+    }
+    const ref = this.ref_;
+    this.isRenderingMinimap_ = true;
+    this.minimapIsOld_ = false;
+    try {
+      const minimap = await renderMinimap();
+      // It might have been unstarred, or replaced by another map, meanwhile.
+      if (!this.star_ || this.ref_ != ref) return;
+      if (minimap) {
+        await saveMinimap(state.getMid(), minimap);
+      } else {
+        this.scheduleMinimap_();
+      }
+    } catch (error) {
+      // It's not important enough to bother the user or to try again.
+      console.error(error);
+    } finally {
+      this.isRenderingMinimap_ = false;
+    }
   }
 }

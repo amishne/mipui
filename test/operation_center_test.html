@@ -78,7 +78,7 @@
       mock('state.currentMapStar', {
         star: () => Promise.resolve(),
         mapSaved: () => { },
-        scheduleUpdate: () => { },
+        mapLoaded: () => { },
       });
       mock('isLoggedIn', () => false);
       mock('state.menu.descChanged', () => { });

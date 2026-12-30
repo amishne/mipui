@@ -137,13 +137,47 @@ a {
 }
 
 /* The dates. */
-#mapList td:nth-child(n + 3) {
+#mapList td[data-label] {
   width: 110px;
   white-space: nowrap;
 }
 
-#mapList td a {
+#mapList .map-name {
   font-weight: 500;
+}
+
+#mapList td:nth-child(2) {
+  width: 160px;
+}
+
+.minimap {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  min-height: 90px;
+  border-radius: var(--ui-radius);
+  padding: 0 16px;
+  background-color: var(--ui-panel);
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Minimaps can have any proportions. */
+.minimap:has(img) {
+  min-height: 0;
+  padding: 0;
+}
+
+.minimap img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: var(--ui-radius);
 }
 
 .map-description {
@@ -153,6 +187,7 @@ a {
 }
 
 .map-read-only {
+  white-space: nowrap;
   margin-left: 8px;
   color: var(--ui-text-muted);
   font-size: 13px;
@@ -167,7 +202,7 @@ a {
   border: 0;
   border-radius: var(--ui-radius);
   padding: 0;
-  background: url("assets/ic_star_white_24px.svg") no-repeat center;
+  background: url("assets/ic_star_gold_24px.svg") no-repeat center;
   cursor: pointer;
 }
 
@@ -193,34 +228,45 @@ a {
 
   #mapList tr {
     display: grid;
-    grid-template-columns: 40px 1fr 1fr;
+    grid-template-columns: 38px 112px 1fr;
+    grid-template-rows: auto auto 1fr;
     border-top: 1px solid var(--ui-divider);
     padding: 10px 0;
   }
 
-  #mapList td, #mapList td:nth-child(n + 3) {
+  #mapList td, #mapList td:nth-child(2), #mapList td[data-label] {
     width: auto;
     border: 0;
     padding: 0;
   }
 
-  #mapList td:nth-child(2) {
-    grid-column: 2 / 4;
+  #mapList td:nth-child(-n + 2) {
+    grid-row: 1 / 4;
   }
 
   #mapList td:nth-child(n + 3) {
+    grid-column: 3;
+    padding-left: 12px;
+  }
+
+  #mapList td[data-label] {
     margin-top: 4px;
     font-size: 13px;
     line-height: 17px;
   }
 
-  #mapList td:nth-child(3) {
-    grid-column: 2;
+  #mapList td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--ui-text-muted);
   }
 
-  #mapList td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    color: var(--ui-text-muted);
+  .minimap {
+    width: 112px;
+    min-height: 72px;
+    padding: 0 8px;
+  }
+
+  .minimap img {
+    max-height: 112px;
   }
 }

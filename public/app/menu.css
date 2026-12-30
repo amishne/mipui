@@ -480,6 +480,15 @@ edge, like the ones that use menu_icons.png. */
   }
 }
 
+/* Fills the entire button. */
+.menu-item .user-photo {
+  display: block;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
 .menu-item.user-menu {
   border-radius: 50%;
 }

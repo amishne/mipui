@@ -2202,6 +2202,7 @@ class Menu {
 
   // Shows only what's relevant to the current user.
   updateUserMenu() {
+    this.updateUserIcon_();
     document.getElementById('userStatus').textContent =
         isLoggedIn() ? getUserEmail() : 'Logged out';
     this.setItemVisibility_('logInButton', !isLoggedIn());
@@ -2210,8 +2211,8 @@ class Menu {
     this.setItemVisibility_('myMapsButton', isLoggedIn());
     const isStarred = state.currentMapStar.isStarred();
     const starButton = document.getElementById('starButton');
-    starButton.firstElementChild.src =
-        `assets/ic_star${isStarred ? '' : '_border'}_white_24px.svg`;
+    starButton.firstElementChild.src = isStarred ?
+      'assets/ic_star_gold_24px.svg' : 'assets/ic_star_border_white_24px.svg';
     starButton.parentElement.querySelector('.menu-item-label').textContent =
         isStarred ? 'Unstar map' : 'Star map';
     this.userMenuItem_.submenu.element.querySelector('.menu-tip').textContent =
@@ -2233,6 +2234,28 @@ class Menu {
       state.currentMapStar.star()
           .catch(() => setStatus(Status.AUTH_ERROR));
     }
+  }
+
+  // Logged in users have their picture as the icon, or else a green person.
+  updateUserIcon_() {
+    const image = this.userMenuItem_.element.firstElementChild;
+    const photo = isLoggedIn() ? getUserPhoto() : null;
+    const icon = isLoggedIn() ?
+      'assets/ic_person_green_24px.svg' :
+      'assets/ic_person_outline_white_24px.svg';
+    const src = photo || icon;
+    // This is called often, so avoid loading the picture again.
+    if (image.dataset.src == src) return;
+    image.dataset.src = src;
+    image.className = photo ? 'user-photo' : '';
+    // Google might refuse to serve pictures to other sites otherwise.
+    image.referrerPolicy = 'no-referrer';
+    image.onerror = () => {
+      image.onerror = null;
+      image.className = '';
+      image.src = icon;
+    };
+    image.src = src;
   }
 
   setItemVisibility_(id, isVisible) {
