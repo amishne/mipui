@@ -368,7 +368,7 @@ async function takeScreenshotInPage({scale, fontFace}) {
       getComputedStyle(document.getElementById('app')).backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
   if (state.canvasRenderer) {
-    context.drawImage(await state.canvasRenderer.renderEntireMap(scale), 0, 0);
+    context.drawImage(await state.canvasRenderer.renderPicture({scale}), 0, 0);
   }
   context.drawImage(mapCanvas, 0, 0);
   return canvas.toDataURL();
@@ -919,7 +919,7 @@ function addToolTest(name, options, callback, bug) {
 }
 
 module.exports = {
-  App, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
   compareImages, createState, describeState, emptyWalls, getCanvasTolerance,
   setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };

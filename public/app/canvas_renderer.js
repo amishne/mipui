@@ -152,17 +152,39 @@ class CanvasRenderer {
     }
   }
 
-  // Returns a new canvas with the entire map, once everything in it is loaded.
-  // Scale is the number of canvas pixels in each pixel of the map.
-  async renderEntireMap(scale) {
+  // Returns a new canvas with a picture of the map, once everything in it is
+  // loaded. Options:
+  //   scale: the number of canvas pixels in each pixel of the map.
+  //   crop: how much to remove from each of the sides, in pixels of the map.
+  //   isExport: whether the picture is going to be saved. Browsers don't allow
+  //     that if it includes images from other sites, so those are left out.
+  async renderPicture({scale = 1, crop = 0, isExport = false} = {}) {
     const {mapWidth, mapHeight} = state.theMap;
     const canvas = document.createElement('canvas');
-    do {
-      await this.images_.whenLoaded();
-      this.prepareCanvas_(canvas, Math.round(mapWidth * scale),
-          Math.round(mapHeight * scale));
-      this.drawMap_(canvas.getContext('2d'), 0, 0, scale);
-    } while (this.images_.isMissingImages);
+    canvas.width = Math.max(1, Math.floor((mapWidth - 2 * crop) * scale));
+    canvas.height = Math.max(1, Math.floor((mapHeight - 2 * crop) * scale));
+    const context = canvas.getContext('2d');
+    // Drawn in parts, since the shadows need several more canvases of the same
+    // size. That's too much memory for large pictures.
+    const partSize = 1024;
+    const part = document.createElement('canvas');
+    for (let top = 0; top < canvas.height; top += partSize) {
+      for (let left = 0; left < canvas.width; left += partSize) {
+        const width = Math.min(partSize, canvas.width - left);
+        const height = Math.min(partSize, canvas.height - top);
+        do {
+          await this.images_.whenLoaded();
+          this.prepareCanvas_(part, width, height);
+          this.images_.skipUnsavable = isExport;
+          this.drawMap_(part.getContext('2d'),
+              -crop * scale - left, -crop * scale - top, scale);
+          this.images_.skipUnsavable = false;
+        } while (this.images_.isMissingImages);
+        context.drawImage(part, left, top);
+      }
+      // Lets the page react to the user in the middle of large pictures.
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
     return canvas;
   }
 

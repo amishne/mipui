@@ -3,8 +3,8 @@
 
 const assert = require('assert');
 const {
-  App, PHONE, TOUCH_LAPTOP, addAppTest, compareImages, getCanvasTolerance,
-  setUp, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
+  getCanvasTolerance, setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -45,6 +45,22 @@ async function assertLooksTheSame(options, ...steps) {
   }
 }
 
+// Adds a test for something that's different in the canvas on purpose, or that
+// isn't worth the effort. It's reported as pending, unless that changes.
+function addKnownDifference(name, difference, callback) {
+  it(`${name} [known difference: ${difference}]`, async function() {
+    let isSame = true;
+    try {
+      await callback();
+    } catch (error) {
+      if (!error.message.includes('pixels are different')) throw error;
+      isSame = false;
+    }
+    if (!isSame) this.skip();
+    assert.fail('This is no longer a known difference.');
+  });
+}
+
 const zoomTo = zoom => app => app.setZoom(zoom);
 const scrollBy = (x, y) => app =>
   app.page.evaluate(({x, y}) => mapView.scrollBy(x, y), {x, y});
@@ -69,18 +85,9 @@ describe('canvas', () => {
     it(test, () => assertLooksTheSame(options, ...ZOOM_LEVELS
         .filter(zoom => !zoomsWithLines.includes(zoom)).map(zoomTo)));
     for (const zoom of zoomsWithLines) {
-      it(`${test}, x${zoom} [known difference: no lines between cells]`,
-          async function() {
-            let isSame = true;
-            try {
-              await assertLooksTheSame(options, zoomTo(zoom));
-            } catch (error) {
-              if (!error.message.includes('pixels are different')) throw error;
-              isSame = false;
-            }
-            if (!isSame) this.skip();
-            assert.fail('This is no longer a known difference.');
-          });
+      addKnownDifference(
+          `${test}, x${zoom}`, 'no lines between cells',
+          () => assertLooksTheSame(options, zoomTo(zoom)));
     }
   }
 
@@ -189,4 +196,99 @@ describe('canvas', () => {
         const {right, bottom} = await app.mapRect();
         assert(Math.abs(right - 500) <= 1 && Math.abs(bottom - 400) <= 1);
       });
+
+  describe('pictures', () => {
+    // Without a canvas, pictures only have fonts that are installed.
+    const addFont = app => app.page.evaluate(fontFace => {
+      state.tileGridImager.styleString_ += `<style>${fontFace}</style>`;
+    }, FONT_FACE);
+
+    async function assertExportsTheSame(theme, scale, crop) {
+      const {propertyIndex} = themes.find(({name}) => name == theme);
+      const pictures = [];
+      for (const useCanvas of [false, true]) {
+        const app = await App.open({
+          map: {base: FEATURE_MAP, props: {theme: propertyIndex}}, useCanvas,
+        });
+        await addFont(app);
+        pictures.push(await app.page.evaluate(async args => {
+          let result = null;
+          saveAs = blob => { result = blob; };
+          await downloadPng(...args);
+          return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(result);
+          });
+        }, [scale, crop, crop]));
+        assert.deepStrictEqual(app.errors, []);
+        await app.close();
+      }
+      const difference =
+          await compareImages(...pictures, getCanvasTolerance(scale));
+      if (difference) assert.fail(difference.message);
+    }
+
+    for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
+      const test = `exports the same picture, ${theme}`;
+      for (const [scale, crop] of [[1, 0], [2, 0], [2, 4], [300 / 32, 0]]) {
+        it(`${test}, x${scale}, cropped by ${crop}`,
+            () => assertExportsTheSame(theme, scale, crop));
+      }
+      // The map then starts between pixels, which never happens on the screen.
+      addKnownDifference(`${test}, for other apps`,
+          'smoothed edges', () => assertExportsTheSame(theme, 70 / 32, 4));
+    }
+
+    // Not compared to the minimap without a canvas, since that one leaves out
+    // the first row and column of pixels.
+    it('creates minimaps that look like the map', async () => {
+      const app = await App.open({map: {base: FEATURE_MAP}, useCanvas: true});
+      const minimap = await app.page.evaluate(() => renderMinimap());
+      const screenshot = await app.takeScreenshot();
+      const expected = await app.page.evaluate(async url => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        return shrinkCanvas_(canvas, 320).toDataURL('image/jpeg', 0.8);
+      }, screenshot);
+      await app.close();
+      const difference = await compareImages(expected, minimap);
+      if (difference) assert.fail(difference.message);
+    });
+
+    // Browsers refuse to save pictures that include such images.
+    addAppTest('exports maps that have images from other sites',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          await app.page.context().route('https://example.com/**', route =>
+            (route.request().headers()['sec-fetch-mode'] == 'cors' ?
+              route.abort() : route.fulfill({
+                contentType: 'image/svg+xml',
+                body: '<svg xmlns="http://www.w3.org/2000/svg" ' +
+                    'width="9" height="9"><rect width="9" height="9"/></svg>',
+              })));
+          await app.page.evaluate(() => {
+            state.theMap.cells.get('3,3').setLayerContent(ct.images, {
+              [ck.kind]: ct.images.image.id,
+              [ck.variation]: ct.images.image.black.id,
+              [ck.image]: 'https://example.com/image.png',
+            }, true);
+          });
+          await app.settle();
+          const [isShown, size] = await app.page.evaluate(async () => {
+            let blob = null;
+            saveAs = result => { blob = result; };
+            await downloadPng(1, 0, 0);
+            const {images_: images} = state.canvasRenderer;
+            const entry = images.entries_.get('https://example.com/image.png');
+            return [!!entry.image, blob.size];
+          });
+          assert(isShown);
+          assert(size > 0);
+        });
+  });
 });

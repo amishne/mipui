@@ -7,13 +7,17 @@ class CanvasImages {
   // The callback is called whenever another image is ready.
   constructor(callback) {
     this.callback_ = callback;
-    // Key -> {image, isLoaded}. If loading failed then the image is null.
+    // Key -> {image, isLoaded, isSavable}. If loading failed then the image is
+    // null.
     this.entries_ = new Map();
     this.pending_ = new Set();
     // Whether anything was requested before it was ready, since the last call
     // to resetMissing.
     this.isMissingImages = false;
     this.isMissingRequiredImages = false;
+    // Whether to pretend that some images don't exist: those from other sites
+    // that don't allow using them in pictures.
+    this.skipUnsavable = false;
   }
 
   resetMissing() {
@@ -119,10 +123,11 @@ class CanvasImages {
   get_(key, createUrl, isRequired) {
     let entry = this.entries_.get(key);
     if (!entry) {
-      entry = {image: null, isLoaded: false};
+      entry = {image: null, isLoaded: false, isSavable: true};
       this.entries_.set(key, entry);
-      const promise = this.load_(createUrl).then(image => {
+      const promise = this.load_(createUrl).then(({image, isSavable}) => {
         entry.image = image;
+        entry.isSavable = isSavable;
       }).catch(error => {
         debug(`Failed loading an image: ${key.substr(0, 200)}`);
       }).then(() => {
@@ -136,13 +141,24 @@ class CanvasImages {
       this.isMissingImages = true;
       if (isRequired) this.isMissingRequiredImages = true;
     }
-    return entry.image;
+    return this.skipUnsavable && !entry.isSavable ? null : entry.image;
   }
 
   async load_(createUrl) {
-    const image = new Image();
-    image.src = await createUrl();
-    await image.decode();
-    return image;
+    const url = await createUrl();
+    const load = async isSavable => {
+      const image = new Image();
+      if (isSavable) image.crossOrigin = 'anonymous';
+      image.src = url;
+      await image.decode();
+      return {image, isSavable};
+    };
+    try {
+      return await load(true);
+    } catch (error) {
+      // Perhaps it's from a site that only allows showing it.
+      if (new URL(url, location.href).origin == location.origin) throw error;
+      return await load(false);
+    }
   }
 }
