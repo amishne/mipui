@@ -131,6 +131,10 @@ function updateMapTransform(shouldRefreshMapResizeButtonLocations) {
   }
 }
 
+// Zoom limits.
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 6;
+
 let useWheelForZooming = true;
 function handleWheelEvent(wheelEvent) {
   wheelEvent.preventDefault();
@@ -246,6 +250,12 @@ function calcCenter(x1, y1, x2, y2) {
   return {x: (x1 + x2) / 2, y: (y1 + y2) / 2};
 }
 
+// The pinch in progress, if any:
+// - touches: The latest known touches.
+// - initialDistance: The distance between the fingers when it started.
+// - initialScale: The scale of the map when it started.
+// - mapPoint: The point of the map that was between the fingers when it started,
+//   and should remain there. In screen pixels, as if the scale was 1.
 let currentPinch = null;
 let prevSingleTouchPos = null;
 function handleTouchStartEvent(touchEvent) {
@@ -254,21 +264,7 @@ function handleTouchStartEvent(touchEvent) {
         touchEvent.touches[1].target.classList.contains('action-pane')) {
       return;
     }
-    currentPinch = {
-      initialDistance:
-          calcDistance(
-              touchEvent.touches[0].pageX,
-              touchEvent.touches[0].pageY,
-              touchEvent.touches[1].pageX,
-              touchEvent.touches[1].pageY),
-      center:
-          calcCenter(
-              touchEvent.touches[0].pageX,
-              touchEvent.touches[0].pageY,
-              touchEvent.touches[1].pageX,
-              touchEvent.touches[1].pageY),
-      initialScale: state.navigation.scale,
-    };
+    startPinch(touchEvent.touches);
   } else {
     const mapContainerTouches = getMapContainerTouches(touchEvent.touches);
     if (touchEvent.touches.length > 1 && mapContainerTouches.length == 1) {
@@ -280,58 +276,70 @@ function handleTouchStartEvent(touchEvent) {
   }
 }
 
+function calcTouchDistance(touches) {
+  return calcDistance(
+      touches[0].clientX, touches[0].clientY,
+      touches[1].clientX, touches[1].clientY);
+}
+
+function calcTouchCenter(touches) {
+  return calcCenter(
+      touches[0].clientX, touches[0].clientY,
+      touches[1].clientX, touches[1].clientY);
+}
+
+function startPinch(touches) {
+  const scale = state.navigation.scale;
+  const center = calcTouchCenter(touches);
+  const mapRect = document.getElementById('theMap').getBoundingClientRect();
+  currentPinch = {
+    touches,
+    // Avoid dividing by 0.
+    initialDistance: Math.max(1, calcTouchDistance(touches)),
+    initialScale: scale,
+    mapPoint: {
+      x: (center.x - mapRect.left) / scale,
+      y: (center.y - mapRect.top) / scale,
+    },
+  };
+}
+
+// Zooms and scrolls such that the map remains under the fingers.
+// This is always relative to where the pinch started, rather than to the
+// previous movement, so that inaccuracies don't accumulate, and so that it
+// doesn't matter if the browser has also scrolled in the meantime.
+function applyPinch() {
+  const {touches, initialDistance, initialScale, mapPoint} = currentPinch;
+  const nav = state.navigation;
+  nav.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE,
+      initialScale * calcTouchDistance(touches) / initialDistance));
+  updateMapTransform(true);
+
+  const center = calcTouchCenter(touches);
+  const mapRect = document.getElementById('theMap').getBoundingClientRect();
+  // In mobile mode the entire app is scaled, so a pixel of scrolling isn't a
+  // pixel of the screen.
+  const appScale =
+      mapContainer.getBoundingClientRect().width / mapContainer.offsetWidth;
+  pan(
+      (center.x - (mapRect.left + mapPoint.x * nav.scale)) / appScale,
+      (center.y - (mapRect.top + mapPoint.y * nav.scale)) / appScale);
+}
+
 let pinchCallRequested = false;
 let panRequested = false;
 function handleTouchMoveEvent(touchEvent) {
-  if (currentPinch && touchEvent.touches.length == 2 && !pinchCallRequested) {
+  if (currentPinch && touchEvent.touches.length == 2) {
+    // Prevent the browser from also scrolling or zooming by itself. That's not
+    // possible if it has already started scrolling.
+    if (touchEvent.cancelable) touchEvent.preventDefault();
+    currentPinch.touches = touchEvent.touches;
+    if (pinchCallRequested) return;
     pinchCallRequested = true;
     window.requestAnimationFrame(() => {
       pinchCallRequested = false;
-      const center =
-          calcCenter(
-              touchEvent.touches[0].pageX,
-              touchEvent.touches[0].pageY,
-              touchEvent.touches[1].pageX,
-              touchEvent.touches[1].pageY);
-      const distance =
-          calcDistance(
-              touchEvent.touches[0].pageX,
-              touchEvent.touches[0].pageY,
-              touchEvent.touches[1].pageX,
-              touchEvent.touches[1].pageY);
-
-      // First, scroll to 0,0
-      const oldScroll = {
-        x: getCached(mapContainer, 'scrollLeft'),
-        y: getCached(mapContainer, 'scrollTop'),
-      };
-      setAndCache(mapContainer, 'scrollLeft', 0);
-      setAndCache(mapContainer, 'scrollTop', 0);
-      console.log(oldScroll);
-
-      // Apply zoom.
-      const newScale =
-          currentPinch.initialScale * (distance / currentPinch.initialDistance);
-      //const scaleDiff = newScale - state.navigation.scale;
-      //const growth = scaleDiff / state.navigation.scale;
-      //const scaleFactor = newScale / state.navigation.scale;
-      state.navigation.scale = newScale;
-      updateMapTransform(false);
-
-      // Finally, scroll back.
-      const centerDiff = {
-        x: center.x - currentPinch.center.x,
-        y: center.y - currentPinch.center.y,
-      };
-      setAndCache(
-          mapContainer, 'scrollLeft',
-          oldScroll.x + centerDiff.x * newScale);
-      setAndCache(
-          mapContainer, 'scrollTop',
-          oldScroll.y + centerDiff.y * newScale);
-
-      currentPinch.center = center;
-      updateMapTransform(true);
+      // The fingers might have been lifted since.
+      if (currentPinch) applyPinch();
     });
   } else {
     if (!panRequested) {

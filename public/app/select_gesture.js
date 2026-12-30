@@ -78,14 +78,10 @@ class SelectGesture extends Gesture {
       ct.children.forEach(layer => {
         const affectedCells = [cell];
         const content = cell.getLayerContent(layer);
-        if (content && content[ck.endCell]) {
-          this.forEachCellWithStartCell_(layer, cell, affectedCell =>
-            affectedCells.push(affectedCell));
-        }
-        if (content && content[ck.startCell]) {
-          const startCell = state.theMap.cells.get(content[ck.startCell]);
-          this.forEachCellWithStartCell_(layer, startCell, affectedCell =>
-            affectedCells.push(affectedCell));
+        if (content && (content[ck.endCell] || content[ck.startCell])) {
+          // This cell is part of a multi-cell object; remove all of it.
+          affectedCells.push(...this.getAllCellsOfObject_(
+              layer, content[ck.startCell] || cell.key));
         }
         affectedCells.forEach(
             affectedCell => affectedCell.setLayerContent(layer, null, true));
@@ -96,9 +92,14 @@ class SelectGesture extends Gesture {
     this.anchorCell_ = null;
   }
 
-  forEachCellWithStartCell_(layer, startCell, callback) {
-    state.theMap.cells.forEach(cell => {
-      if (cell == startCell) callback(cell);
+  // Returns the start cell and all the cells pointing to it. This goes over the
+  // entire map, rather than the square between the start and end cells, because
+  // separators are made of divider cells.
+  getAllCellsOfObject_(layer, startCellKey) {
+    return Array.from(state.theMap.cells.values()).filter(cell => {
+      if (cell.key == startCellKey) return true;
+      const content = cell.getLayerContent(layer);
+      return !!content && content[ck.startCell] == startCellKey;
     });
   }
 

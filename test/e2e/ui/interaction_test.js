@@ -244,7 +244,7 @@ describe('interactions', () => {
           line(add(CENTER, 40, 0), add(CENTER, 120, 0), 10),
         ]);
         assert.equal(await app.page.evaluate(() => visualViewport.scale), 1);
-      }, 'the browser zooms the page in addition to the map');
+      });
 });
 
 function addPinchTests(options, center) {
@@ -260,7 +260,7 @@ function addPinchTests(options, center) {
           const distance = to[1].x - to[0].x;
           assertNear({zoom: await app.zoom()}, {zoom: zoom * distance / 80},
               'Zoom', 0.1);
-        }, 'pinching does not keep the map under the fingers');
+        });
     addPinchTest('spreading fingers zooms in',
         [add(left, -40, 0), add(right, 40, 0)]);
     addPinchTest('closing fingers zooms out',
@@ -280,7 +280,7 @@ function addPinchTests(options, center) {
       await app.touch([line(far1, near1, 10), line(far2, near2, 10)]);
     }
     assertNear({zoom: await app.zoom()}, {zoom: MIN_ZOOM}, 'Minimum', 0.1);
-  }, 'pinching has no limits');
+  });
 
   // The browser has its own way of panning with two fingers, which might happen
   // in addition to ours.
@@ -314,7 +314,7 @@ function addPinchTests(options, center) {
           await app.sendTouch('touchEnd', []);
           await app.settle();
         });
-      }, 'the map jumps back repeatedly while panning with two fingers');
+      });
 
   addInteractionTest('the second finger can join later', options, async app => {
     // Enough for the browser to start panning.
@@ -336,7 +336,7 @@ function addPinchTests(options, center) {
       await app.settle();
       // The browser might still be panning a bit.
     }, 10);
-  }, 'pinching does not keep the map under the fingers');
+  });
 
   for (const [name, remaining] of [
     ['both fingers', []], ['one finger and then the other', [left]],
@@ -355,6 +355,6 @@ function addPinchTests(options, center) {
           await app.settle();
           // It doesn't matter whether the last movement was applied.
           assertNear(await app.mapPointAt(center), before, 'The map', 10);
-        }, 'the map jumps to its top-left corner');
+        });
   }
 }

@@ -166,7 +166,8 @@ describe('boxes', () => {
         await app.settle();
         await mouse.move(point.x, point.y, {steps: 20});
         await assertHandles();
-      }, 'no handles when returning to the same cell');
+        await app.capture();
+      });
 
       addToolTest('removes it', {tool, map}, async app => {
         await app.hoverCorner('1,2', 'top right');

@@ -185,7 +185,6 @@ describe('select', () => {
       ['a token', 'images', 'image.black', 'imageHash=-663071863'],
       ['stairs', 'elevation', 'horizontal.generic', ''],
     ];
-    const BUG = 'the other cells still point to the object that was removed';
     const createObject = (layer, type, value) => {
       const contents = {};
       for (const cell of ['1,2', '1,3', '2,1', '2,2', '2,3']) {
@@ -206,7 +205,7 @@ describe('select', () => {
               await app.leave();
               await app.capture();
               await app.assertMap({contents: {}});
-            }, BUG);
+            });
       }
     }
 
@@ -223,7 +222,7 @@ describe('select', () => {
       await app.leave();
       await app.capture();
       await app.assertMap({contents: {}});
-    }, BUG);
+    });
 
     const tokenMap = createObject(...OBJECTS[1].slice(1));
 
@@ -234,7 +233,7 @@ describe('select', () => {
           await app.leave();
           await app.capture();
           await app.assertMap({contents: {}});
-        }, BUG);
+        });
 
     addToolTest('allows adding where an object was partially deleted',
         {tool, map: tokenMap}, async app => {
@@ -247,7 +246,7 @@ describe('select', () => {
           const {contents} = describeState(await app.state());
           assert.equal((contents['2,2'] || {}).images,
               'image.black imageHash=-663071863');
-        }, 'nothing can be added to the cells that remained');
+        });
   });
 
   describe('copy and paste', () => {
@@ -386,11 +385,7 @@ describe('select', () => {
       assert.deepStrictEqual(contents, without(MAP.contents, '3,1', '3,3'));
     };
 
-    addToolTest('changes the size of the map',
-        Object.assign({canRedo: false}, options), crop);
-
-    addToolTest('can be redone', options, crop,
-        'what was outside is not removed again, though it is not shown');
+    addToolTest('changes the size of the map', options, crop);
 
     addToolTest('what was removed does not return when enlarging the map',
         Object.assign({canRedo: false}, options), async app => {
@@ -402,7 +397,7 @@ describe('select', () => {
           await app.capture();
           const {contents} = describeState(await app.state());
           assert.deepStrictEqual(contents, without(MAP.contents, '3,1', '3,3'));
-        }, 'what was outside returns after undoing and redoing');
+        });
 
     addToolTest('is the same for others who have the map open',
         Object.assign({canRedo: false}, options), async app => {
@@ -428,7 +423,7 @@ describe('select', () => {
           } finally {
             await other.close();
           }
-        }, 'what was outside is not removed for others');
+        });
   });
 
   describe('eraser', () => {

@@ -3,6 +3,9 @@ class BoxGesture extends Gesture {
     super();
     // The cell currently being hovered.
     this.hoveredCell_ = null;
+    // Whether hoveredCell_ is still being hovered; hoveredCell_ itself is kept
+    // when the hover stops, since it's needed until the gesture stops.
+    this.isHovering_ = false;
     // The cell we are targeting; either equal to hoveredCell or adjacent to it
     // if the hovered cell is not a primary cell.
     this.targetCell_ = null;
@@ -56,8 +59,9 @@ class BoxGesture extends Gesture {
 
     if (this.mode_ != 'removing' && this.mode_ != 'resizing' &&
         this.mode_ != 'moving') {
-      if (this.hoveredCell_ == cell) return;
+      if (this.isHovering_ && this.hoveredCell_ == cell) return;
       this.stopHover();
+      this.isHovering_ = true;
       this.hoveredCell_ = cell;
       this.calculateTargetCell_();
       if (!this.targetCell_) return;
@@ -90,6 +94,7 @@ class BoxGesture extends Gesture {
       return;
     }
 
+    this.isHovering_ = false;
     if (this.startCell_) {
       this.hideHighlight_();
     }
