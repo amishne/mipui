@@ -16,7 +16,8 @@ class CanvasPicture {
     this.scale = 0;
     // Rectangles that have to be drawn again, as {x, y, width, height}.
     this.invalid_ = [];
-    // Same, but they first have to wait until more images are loaded.
+    // Where images that aren't loaded yet should be, as {key, x, y, width,
+    // height}. The key is of the image.
     this.waiting_ = [];
   }
 
@@ -70,7 +71,7 @@ class CanvasPicture {
     this.waiting_ = [];
     invalid.forEach(rect => { this.invalidate(rect); });
     waiting.forEach(rect => { this.addWaiting(rect); });
-    // What has just become visible.
+    // What has just become visible. It's transparent until it's drawn.
     if (x != 0) {
       this.invalidate(
           {x: x > 0 ? 0 : width + x, y: 0, width: Math.abs(x), height});
@@ -98,13 +99,25 @@ class CanvasPicture {
   }
 
   invalidate(rect) { this.addRect_(this.invalid_, rect); }
-  addWaiting(rect) { this.addRect_(this.waiting_, rect); }
 
-  // Should be called when another image is loaded.
-  stopWaiting() {
+  addWaiting(rect) {
+    const {key, x, y, width, height} = rect;
+    if (x >= this.width || y >= this.height ||
+        x + width <= 0 || y + height <= 0) {
+      return;
+    }
+    // Each image is usually drawn in several parts.
+    const isKnown = this.waiting_.some(other => other.key == key &&
+        Math.abs(other.x - x) < 1 && Math.abs(other.y - y) < 1);
+    if (!isKnown) this.waiting_.push(rect);
+  }
+
+  // Should be called when an image is loaded.
+  stopWaiting(key) {
     const waiting = this.waiting_;
-    this.waiting_ = [];
-    waiting.forEach(rect => { this.invalidate(rect); });
+    this.waiting_ = waiting.filter(rect => rect.key != key);
+    waiting.filter(rect => rect.key == key)
+        .forEach(rect => { this.invalidate(rect); });
   }
 
   // Returns the next rectangle that should be drawn, and considers it as valid.

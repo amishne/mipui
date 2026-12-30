@@ -19,6 +19,8 @@ class CanvasStyles {
     this.cache_ = new Map();
     this.probes_ = new Map();
     this.textLayouts_ = new Map();
+    // Changes whenever the rest does, for whatever is cached elsewhere.
+    this.version = (this.version || 0) + 1;
   }
 
   getCached_(key, create) {
@@ -54,6 +56,12 @@ class CanvasStyles {
         position: style.backgroundPosition.split(' ').map(parseFloat),
       };
     });
+  }
+
+  // The color of what isn't drawn yet.
+  getLoadingColor() {
+    return this.getCached_('loading', () =>
+      getComputedStyle(this.root_).getPropertyValue('--ui-loading').trim());
   }
 
   getLayer(layer, isEditor) {

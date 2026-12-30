@@ -68,8 +68,8 @@ function addKnownDifference(name, difference, callback) {
 }
 
 // Compares the screen to how the map should look, after each step. Those are
-// functions that get the app. The map is drawn by the same code that creates the
-// pictures that other tests compare to the stored screenshots.
+// functions that get the app. The map is drawn by the same code that creates
+// the pictures that other tests compare to the stored screenshots.
 async function assertScreenIsCorrect(options, ...steps) {
   const app = await App.open(Object.assign({useCanvas: true}, options));
   try {
@@ -407,14 +407,55 @@ describe('canvas', () => {
       if (difference) assert.fail(`${description}: ${difference.message}`);
     }
 
-    // Cross Hatch has the largest shadows, and Cutout has the wall covers.
-    for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
+    // How far everything reaches is different in each theme.
+    for (const {name: theme, propertyIndex} of themes) {
       it(`have the same result, ${theme}`, async () => {
-        const {propertyIndex} = themes.find(({name}) => name == theme);
         const app = await App.open({
           map: {base: FEATURE_MAP, props: {theme: propertyIndex}},
           useCanvas: true,
         });
+        // One of each kind of content disappears, and then comes back.
+        const count = await app.page.evaluate(() => {
+          window.examples = new Map();
+          state.canvasRenderer.views_.forEach((views, layer) => {
+            views.forEach(({cell, content}) => {
+              const key = `${layer.name} ${content[ck.kind]} ` +
+                  `${content[ck.variation]} ${!!content[ck.endCell]}`;
+              examples.set(key, {cell, layer, content});
+            });
+          });
+          return examples.size;
+        });
+        assert(count > 20);
+        await zoomTo(1.5)(app);
+        for (const isRemoving of [true, false]) {
+          await app.page.evaluate(isRemoving => {
+            examples.forEach(({cell, layer, content}) => {
+              state.canvasRenderer.setContent(
+                  cell, layer, isRemoving ? null : content);
+            });
+          }, isRemoving);
+          await assertIsUpToDate(
+              app, isRemoving ? 'after removing' : 'after adding');
+        }
+        // While a tool shows what it's about to do.
+        for (const action of ['editing', 'removing', 'adding']) {
+          await app.page.evaluate(action => {
+            examples.forEach(({cell, layer}) => {
+              state.canvasRenderer.setAction(cell, layer, action);
+            });
+          }, action);
+          await assertIsUpToDate(app, action);
+        }
+        // Separators depend on the walls below them.
+        await app.page.evaluate(() => {
+          state.canvasRenderer.views_.get(ct.separators).forEach(({cell}) => {
+            state.canvasRenderer.setContent(cell, ct.walls, null);
+          });
+        });
+        await assertIsUpToDate(app, 'after removing walls below separators');
+        await app.page.evaluate(() => { state.theMap.updateAllCells(); });
+        await assertIsUpToDate(app, 'after adding them back');
         for (const zoom of [0.4, 1, 2.3]) {
           await zoomTo(zoom)(app);
           await assertIsUpToDate(app, `x${zoom}`);
@@ -475,13 +516,41 @@ describe('canvas', () => {
           }) >= 1);
         });
 
+    // Copying from a canvas takes longer the larger it is, even if only a part
+    // of it is needed.
+    addAppTest('use small canvases for curved walls',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          const [count, areas] = await app.page.evaluate(async () => {
+            const {canvasRenderer: renderer} = state;
+            const {painter_: painter} = renderer;
+            // As if there was already something large.
+            painter.getGroupContext_(1000, 1000);
+            const areas = [];
+            painter.getGroupContext_ = (width, height) => {
+              const context = CanvasCellPainter.prototype.getGroupContext_
+                  .call(painter, width, height);
+              const {canvas} = context;
+              areas.push(
+                  canvas.width * canvas.height / Math.max(256, width * height));
+              return context;
+            };
+            renderer.redrawAll();
+            await renderer.whenReady();
+            return [areas.length, areas];
+          });
+          assert(count > 50);
+          const average = areas.reduce((sum, area) => sum + area, 0) / count;
+          assert(average < 4, `${average} times larger than needed`);
+        });
+
     addAppTest('take several frames when they are slow',
         {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           await app.page.evaluate(() => {
             const {canvasRenderer: renderer} = state;
             window.shownScales = [];
             renderer.drawRect_ = (picture, rect) => {
-              const end = performance.now() + 15;
+              const end = performance.now() +
+                  15 * rect.width * rect.height / (512 * 512);
               while (performance.now() < end);
               return CanvasRenderer.prototype.drawRect_
                   .call(renderer, picture, rect);
@@ -513,13 +582,126 @@ describe('canvas', () => {
           await app.settle();
           await assertIsUpToDate(app, 'after zooming');
         });
+
+    addAppTest('show gray where the map is not drawn yet',
+        {map: {walls: emptyWalls(60, 60)}, useCanvas: true}, async app => {
+          await app.setZoom(3);
+          // Moves the map as if there's never enough time to draw, and returns
+          // the color near one of the sides, both then and once it's drawn.
+          const getColors = (move, x) => app.page.evaluate(`(async () => {
+            const {canvasRenderer: renderer} = state;
+            const getColor = () => renderer.canvas_.getContext('2d')
+                .getImageData(${x}, 400, 1, 1)
+                .data.join();
+            renderer.updatePicture_ = () => false;
+            ${move};
+            await new Promise(resolve => requestAnimationFrame(
+                () => requestAnimationFrame(resolve)));
+            const before = getColor();
+            delete renderer.updatePicture_;
+            await renderer.whenReady();
+            return [before, getColor()];
+          })()`);
+          const loading = '185,185,181,255';
+          for (const move of [
+            'state.navigation.scale = 2; updateMapTransform(true)',
+            'pan(100, 0)', 'pan(700, 0)',
+          ]) {
+            const [before, after] = await getColors(
+                move, move.startsWith('pan') ? 10 : 990);
+            assert.equal(before, loading, move);
+            assert.notEqual(after, loading, move);
+          }
+          await assertIsUpToDate(app, 'after moving');
+        });
+
+    // Runs code in the page, which can call addTokens to have a token in each
+    // cell. Returns how many times icons were drawn, and how many times larger
+    // than the map was everything that was drawn, since resetting the counts.
+    const countWithTokens = (app, code) => app.page.evaluate(`(async () => {
+      const {canvasRenderer: renderer} = state;
+      const {painter_: painter} = renderer;
+      const nextFrame = () => new Promise(requestAnimationFrame);
+      const addTokens = getIcon => {
+        let index = 0;
+        state.theMap.cells.forEach(cell => {
+          if (cell.role != 'primary') return;
+          cell.setLayerContent(ct.images, {
+            [ck.kind]: ct.images.image.id,
+            [ck.variation]: ct.images.image.black.id,
+            [ck.imageHash]: getIcon(index++).hash,
+          }, true);
+        });
+      };
+      const counts = {icons: 0, area: 0};
+      painter.drawTransformedImage_ = (...args) => {
+        counts.icons++;
+        CanvasCellPainter.prototype.drawTransformedImage_
+            .call(painter, ...args);
+      };
+      renderer.drawRect_ = (picture, rect) => {
+        counts.area += rect.width * rect.height;
+        return CanvasRenderer.prototype.drawRect_.call(renderer, picture, rect);
+      };
+      ${code}
+      await renderer.whenReady();
+      const {scale} = renderer.getView_();
+      const {mapWidth, mapHeight} = state.theMap;
+      counts.area /= mapWidth * mapHeight * scale * scale;
+      return counts;
+    })()`);
+
+    addAppTest('only create an icon once while moving',
+        {map: {walls: emptyWalls(40, 40)}, useCanvas: true}, async app => {
+          const {icons} = await countWithTokens(app, `
+              addTokens(() => gameIcons[0]);
+              for (let i = 0; i < 30; i++) {
+                pan(i < 15 ? -20 : 20, 7);
+                await nextFrame();
+              }`);
+          assert.equal(icons, 1);
+          await assertIsUpToDate(app, 'after panning');
+        });
+
+    addAppTest('only draw what is around an icon when it is loaded',
+        {map: {walls: emptyWalls(10, 10)}, useCanvas: true}, async app => {
+          const {area} = await countWithTokens(app, `
+              await renderer.whenReady();
+              const {fetch} = window;
+              let requests = 0;
+              window.fetch = async url => {
+                const delay = 100 + 30 * (requests++ % 10);
+                const response = await fetch(url);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                return response;
+              };
+              addTokens(index => gameIcons[index]);
+              await nextFrame();
+              await nextFrame();
+              counts.area = 0;`);
+          // More than once, because of the margins.
+          assert(area < 6, `Drew ${area} times the map`);
+          await assertIsUpToDate(app, 'after loading');
+        });
   });
 
   describe('pictures', () => {
-    // Without a canvas, pictures only have fonts that are installed.
-    const addFont = app => app.page.evaluate(fontFace => {
-      state.tileGridImager.styleString_ += `<style>${fontFace}</style>`;
-    }, FONT_FACE);
+    // Without a canvas, pictures only have fonts that are installed. They also
+    // don't wait for the theme.
+    async function prepareToExport(app, themeIndex) {
+      await app.page.waitForFunction(themeIndex => {
+        const {currentTheme, tileGridImager} = state;
+        return currentTheme.propertyIndex == themeIndex &&
+            currentTheme.files.every(file => tileGridImager.cssFiles_.some(
+                cssFile => cssFile && cssFile.path.endsWith(file)));
+      }, themeIndex);
+      await app.page.evaluate(fontFace => {
+        const {tileGridImager} = state;
+        // Together with the rest, so that it isn't lost when they're reloaded.
+        tileGridImager.cssFiles_.push({path: 'test font', content: fontFace});
+        tileGridImager.recalculateStyleString();
+      }, FONT_FACE);
+    }
 
     async function assertExportsTheSame(theme, scale, crop) {
       const {propertyIndex} = themes.find(({name}) => name == theme);
@@ -528,7 +710,7 @@ describe('canvas', () => {
         const app = await App.open({
           map: {base: FEATURE_MAP, props: {theme: propertyIndex}}, useCanvas,
         });
-        await addFont(app);
+        await prepareToExport(app, propertyIndex);
         pictures.push(await app.page.evaluate(async args => {
           let result = null;
           saveAs = blob => { result = blob; };

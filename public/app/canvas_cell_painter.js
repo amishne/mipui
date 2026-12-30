@@ -1,3 +1,12 @@
+// How many pixels of icons to keep, in total and for a single icon. Each pixel
+// uses 4 bytes.
+const MAX_ICONS_AREA = 8e6;
+const MAX_ICON_AREA = 1e6;
+
+// The width and height, in pixels of the canvas, up to which there are separate
+// temporary canvases for each size. See getGroupContext_.
+const MAX_SMALL_GROUP = 256;
+
 // Draws what's in cells to a canvas, the way browsers would have drawn elements
 // with the same CSS.
 //
@@ -9,9 +18,15 @@ class CanvasCellPainter {
     this.images_ = images;
     // Image -> canvas.
     this.scaledTiles_ = new WeakMap();
-    // Temporary canvases, by how deeply they're nested.
-    this.groupCanvases_ = [];
+    // Temporary canvases, by how deeply they're nested and by their size.
+    this.groupCanvases_ = new Map();
     this.groupDepth_ = 0;
+    // Key -> SVG image that was already drawn to a canvas, from the least
+    // recently used to the most recent.
+    this.icons_ = new Map();
+    this.iconsArea_ = 0;
+    // Hash -> game icon.
+    this.gameIcons_ = null;
   }
 
   // Finds everything that has to be drawn for a view, which is an object with
@@ -130,6 +145,35 @@ class CanvasCellPainter {
       clientWidth: width - left - right,
       clientHeight: height - top - bottom,
     };
+  }
+
+  // Returns how far outside of its cells a view can be drawn, in pixels of the
+  // map. Most are much closer than the maximum, which is given.
+  getReach(view, isEditor, maxReach) {
+    const {layer} = view;
+    // Text and images can be larger than their cells, and the covers of walls
+    // have large shadows.
+    if (layer == ct.text || layer == ct.images ||
+        layer == ct.walls && state.shouldApplyCoverEffect()) {
+      return maxReach;
+    }
+    const className = this.getClassName_(view);
+    const key = `${this.styles_.version},${isEditor},${className}`;
+    if (view.reachKey != key) {
+      const style = this.styles_.getElement(layer, isEditor, className);
+      const getShadowReach = ({x, y, blur, spread = 0}) =>
+        Math.max(Math.abs(x), Math.abs(y)) + 3 * blur + spread;
+      const reach =
+          // For whatever is between pixels.
+          2 +
+          Math.max(0, ...style.margins.map(margin => -margin)) +
+          Math.max(0, ...style.boxShadows.map(getShadowReach)) +
+          this.styles_.getLayer(layer, isEditor).shadows
+              .reduce((sum, shadow) => sum + getShadowReach(shadow), 0);
+      view.reach = style.rotation ? maxReach : Math.min(maxReach, reach);
+      view.reachKey = key;
+    }
+    return view.reach;
   }
 
   drawSelectedCell(context, {role, offsetLeft, offsetTop, width, height}) {
@@ -617,18 +661,90 @@ class CanvasCellPainter {
         layer.children[content[ck.kind]].children[content[ck.variation]];
     let url = content[ck.image];
     if (content[ck.imageHash]) {
-      const icon =
-          gameIcons.find(gameIcon => gameIcon.hash == content[ck.imageHash]);
+      const icon = this.getGameIcon_(content[ck.imageHash]);
       if (icon) url = icon.path.replace('public/app/', '');
     }
     url = variation.imagePath || url;
     if (!url) return;
     const style = this.styles_.getElement(layer, isEditor, className,
         `image ${(variation.classNames || []).join(' ')}`);
-    const image =
-        this.images_.getContentImage(url, style.fill, width, height);
+    const image = this.images_.getContentImage(url, style.fill, element);
     if (!image) return;
     const transform = content[ck.transform] || '';
+    const draw = target => {
+      this.drawTransformedImage_(
+          target, image, transform, width, height, style.isPixelated);
+    };
+    if (url.endsWith('.svg')) {
+      const key = [url, style.fill, transform, width, height].join();
+      this.drawIcon_(context, key, width, height, draw);
+    } else {
+      draw(context);
+    }
+  }
+
+  // There are thousands of icons, so it's slow to search in all of them. In
+  // some maps the hash is a string and not a number.
+  getGameIcon_(hash) {
+    if (!this.gameIcons_) {
+      this.gameIcons_ = new Map(
+          gameIcons.map(icon => [String(icon.hash), icon]));
+    }
+    return this.gameIcons_.get(String(hash));
+  }
+
+  // Draws an SVG image. Browsers draw all of its shapes again each time, which
+  // is slow, and while moving the map the same icon is drawn many times: once
+  // for each narrow part of it that becomes visible. So this keeps the result.
+  // The key should be different for each different result of the function.
+  drawIcon_(context, key, width, height, draw) {
+    const {a: scale, b, c, d, e: x, f: y} = context.getTransform();
+    // When it's rotated, it might be outside of its area.
+    const margin = Math.ceil(Math.max(width, height) * scale / 4) + 2;
+    const pixelWidth = Math.ceil(width * scale) + 2 * margin;
+    const pixelHeight = Math.ceil(height * scale) + 2 * margin;
+    const area = pixelWidth * pixelHeight;
+    if (b != 0 || c != 0 || scale != d || area > MAX_ICON_AREA) {
+      draw(context);
+      return;
+    }
+    // It has to be copied to a whole pixel, or else it becomes blurry. So the
+    // position inside of the pixel is a part of what's kept. It's rounded, so
+    // that different cells can use the same one.
+    const roundedX = Math.round(x * 16) / 16;
+    const roundedY = Math.round(y * 16) / 16;
+    const left = Math.floor(roundedX);
+    const top = Math.floor(roundedY);
+    const offsetX = roundedX - left;
+    const offsetY = roundedY - top;
+    const fullKey = [key, scale, offsetX, offsetY].join();
+    let icon = this.icons_.get(fullKey);
+    if (icon) {
+      this.icons_.delete(fullKey);
+    } else {
+      icon = document.createElement('canvas');
+      icon.width = pixelWidth;
+      icon.height = pixelHeight;
+      const iconContext = icon.getContext('2d');
+      iconContext.setTransform(
+          scale, 0, 0, scale, margin + offsetX, margin + offsetY);
+      draw(iconContext);
+      this.iconsArea_ += area;
+    }
+    this.icons_.set(fullKey, icon);
+    while (this.iconsArea_ > MAX_ICONS_AREA) {
+      const [oldKey, {width, height}] = this.icons_.entries().next().value;
+      this.icons_.delete(oldKey);
+      this.iconsArea_ -= width * height;
+    }
+    context.save();
+    context.resetTransform();
+    context.drawImage(icon, left - margin, top - margin);
+    context.restore();
+  }
+
+  drawTransformedImage_(
+      context, image, transform, width, height, isPixelated) {
     context.save();
     if (transform.startsWith('r')) {
       this.rotate_(context, width, height,
@@ -637,7 +753,7 @@ class CanvasCellPainter {
       context.translate(width, 0);
       context.scale(-1, 1);
     }
-    context.imageSmoothingEnabled = !style.isPixelated;
+    context.imageSmoothingEnabled = !isPixelated;
     context.drawImage(image, 0, 0, width, height);
     context.restore();
   }
@@ -710,11 +826,22 @@ class CanvasCellPainter {
   }
 
   // Returns an empty canvas, which is at least as large as requested.
+  // It isn't much larger if it's small, since browsers often copy all of a
+  // canvas when a part of it is drawn to another one. That's very slow when
+  // done for each of the many cells that are groups, such as curved walls.
+  // But browsers smooth edges differently in the tiniest canvases.
   getGroupContext_(width, height) {
-    if (!this.groupCanvases_[this.groupDepth_]) {
-      this.groupCanvases_[this.groupDepth_] = document.createElement('canvas');
+    const isSmall = width <= MAX_SMALL_GROUP && height <= MAX_SMALL_GROUP;
+    const roundUp = size => 2 ** Math.ceil(Math.log2(Math.max(32, size)));
+    const key = this.groupDepth_ +
+        (isSmall ? `,${roundUp(width)},${roundUp(height)}` : '');
+    if (!this.groupCanvases_.has(key)) {
+      const canvas = document.createElement('canvas');
+      canvas.width = isSmall ? roundUp(width) : width;
+      canvas.height = isSmall ? roundUp(height) : height;
+      this.groupCanvases_.set(key, canvas);
     }
-    const canvas = this.groupCanvases_[this.groupDepth_];
+    const canvas = this.groupCanvases_.get(key);
     const context = canvas.getContext('2d');
     if (canvas.width < width || canvas.height < height) {
       canvas.width = Math.max(canvas.width, width);
