@@ -196,12 +196,6 @@ up with everything else in the row. */
   line-height: 34px;
 }
 
-/* Emails can be long. */
-#userStatus {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .menu-item input, .menu-item textarea, .menu-item select {
   display: block;
   box-sizing: border-box;
