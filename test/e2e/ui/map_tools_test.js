@@ -385,11 +385,7 @@ describe('select', () => {
       assert.deepStrictEqual(contents, without(MAP.contents, '3,1', '3,3'));
     };
 
-    addToolTest('changes the size of the map',
-        Object.assign({canRedo: false}, options), crop);
-
-    addToolTest('can be redone', options, crop,
-        'what was outside is not removed again, though it is not shown');
+    addToolTest('changes the size of the map', options, crop);
 
     addToolTest('what was removed does not return when enlarging the map',
         Object.assign({canRedo: false}, options), async app => {
@@ -401,7 +397,7 @@ describe('select', () => {
           await app.capture();
           const {contents} = describeState(await app.state());
           assert.deepStrictEqual(contents, without(MAP.contents, '3,1', '3,3'));
-        }, 'what was outside returns after undoing and redoing');
+        });
 
     addToolTest('is the same for others who have the map open',
         Object.assign({canRedo: false}, options), async app => {
@@ -427,7 +423,7 @@ describe('select', () => {
           } finally {
             await other.close();
           }
-        }, 'what was outside is not removed for others');
+        });
   });
 
   describe('eraser', () => {

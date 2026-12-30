@@ -118,11 +118,20 @@ class Operation {
     if (this.data.c) {
       Object.keys(this.data.c).forEach(key => {
         const cell = state.theMap.cells.get(key);
+        const cellChange = this.data.c[key];
         if (!cell) {
-          debug('Operation includes obsolete changes.');
+          // The cell is outside the map, possibly because this very operation
+          // made the map smaller. Its content still has to be removed, or it
+          // will return when the map is enlarged.
+          Object.keys(cellChange).forEach(layerId => {
+            if (cellChange[layerId][contentToUse]) {
+              debug('Operation includes obsolete changes.');
+              return;
+            }
+            state.setLayerContent(key, ct.children[layerId], null);
+          });
           return;
         }
-        const cellChange = this.data.c[key];
         Object.keys(cellChange).forEach(layerId => {
           const cellLayerChange = cellChange[layerId];
           const layer = ct.children[layerId];
