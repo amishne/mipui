@@ -2,12 +2,8 @@
 // than the distance they can reach, in pixels of the map.
 const VIEW_MARGIN = 50;
 
-// Renders the map to a canvas instead of to DOM elements.
-//
-// Used by default everywhere but in production. Adding "canvas=yes" or
-// "canvas=no" to the URL overrides that. When it's used, cells don't have any
-// elements. The canvas is behind #theMap, which only has what the canvas
-// doesn't draw, such as widgets; see MapOverlay.
+// Draws the map to a canvas. It's behind #theMap, which only has what the
+// canvas doesn't draw, such as widgets; see MapOverlay.
 //
 // The canvas always has the size of the viewport, no matter how large the map
 // is. It never moves; instead, what's drawn in it is updated whenever anything
@@ -19,9 +15,6 @@ class CanvasRenderer {
     this.canvas_.className = 'map-canvas';
     mapContainer.parentElement.insertBefore(this.canvas_, mapContainer);
     const mapElement = document.getElementById('theMap');
-    mapElement.classList.add('canvas-rendering');
-    mapContainer.classList.add('canvas-rendering-container');
-    mapContainer.parentElement.classList.add('canvas-rendering-app');
 
     // What's on the screen, and what's going to replace it once complete, if
     // anything. The spare one is to not create them again each time.
@@ -108,13 +101,16 @@ class CanvasRenderer {
     this.invalidateArea_(cell, cell);
   }
 
-  // See Cell.getContentSize.
+  // Returns the size of what a cell shows in a layer, or of how the given
+  // content would have been shown if there's nothing there yet. The names are
+  // the same as those of elements.
   getContentSize(cell, layer, initialContent) {
     return this.painter_.getSize(
         this.getViewOrCreate_(cell, layer, initialContent), this.isEditor_());
   }
 
-  // See Cell.getTextGeometry.
+  // Returns the size of the font and of the text in a layer, and of what it's
+  // in. Returns null if there isn't any text.
   getTextGeometry(cell, layer, initialContent) {
     const view = this.getViewOrCreate_(cell, layer, initialContent);
     if (!view) return null;

@@ -84,13 +84,13 @@
       mock('state.menu.descChanged', () => { });
       mock('state.setupNewMid', (cb) => cb());
       mock('createTheMapAndUpdateElements', () => { });
+      mock('state.mapOverlay.showChanged', () => { });
       mock('updateMapTransform', () => { });
       mock('state.theMap', {
         cells: {
           get: () => ({
             getLayerContent: () => null,
             setLayerContent: () => { },
-            gridElement: { classList: { add: () => { }, remove: () => { } } },
             hasLayerContent: () => false,
             contentIsVariation_: () => false,
           }),
@@ -264,7 +264,6 @@
           return {
             getLayerContent: _ => cells[key],
             setLayerContent: (_1, content, _2) => { cells[key] = content; },
-            gridElement: { classList: { add: _ => { }, remove: _ => { } } },
           };
         });
 
@@ -347,7 +346,6 @@
           return {
             getLayerContent: _ => cells[key],
             setLayerContent: (_1, content, _2) => { cells[key] = content; },
-            gridElement: { classList: { add: _ => { }, remove: _ => { } } },
           };
         });
 
@@ -425,7 +423,6 @@
           return {
             getLayerContent: _ => cell,
             setLayerContent: (_1, content, _2) => { cell = content; },
-            gridElement: { classList: { add: _ => { }, remove: _ => { } } },
             hasLayerContent: () => false,
             contentIsVariation_: () => false,
           };

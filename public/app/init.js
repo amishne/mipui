@@ -87,7 +87,6 @@ function initializeMenuAndStatus(includeMenu) {
     setStatus(Status.INITIALIZING);
   }
   state.cursorStatusBar = new StatusBar(1);
-  state.progressStatusBar = new StatusBar(2);
   state.infoStatusBar = new StatusBar(0);
   if (includeMenu) {
     state.menu.addUserMenu();
@@ -100,23 +99,11 @@ function start() {
   const params = getUrlParams();
   state.mode = getAppMode();
   const hasUi = params.noui != 'yes';
-  if (params.t != 'no' && params.tc != 'no') {
-    state.tilingEnabled = true;
-  }
-  if (params.tc != 'no') {
-    state.tilingCachingEnabled = true;
-  }
   mapContainer = document.getElementById('mapContainer');
-  state.isCanvasDefault = state.mode != 'prod';
-  if (params.canvas ? params.canvas == 'yes' : state.isCanvasDefault) {
-    // The canvas replaces tiles, which would also have hidden it.
-    state.tilingEnabled = false;
-    state.tilingCachingEnabled = false;
-    state.canvasRenderer = new CanvasRenderer(mapContainer);
-    state.mapViewport = new MapViewport(mapContainer, handleMapMoved);
-    state.touchPanning = new TouchPanning(state.mapViewport);
-    state.mapPointer = new MapPointer(document.getElementById('theMap'));
-  }
+  state.canvasRenderer = new CanvasRenderer(mapContainer);
+  state.mapViewport = new MapViewport(mapContainer, handleMapMoved);
+  state.touchPanning = new TouchPanning(state.mapViewport);
+  state.mapPointer = new MapPointer(document.getElementById('theMap'));
   initializeMenuAndStatus(hasUi);
   createTheMapAndUpdateElements();
   if (hasUi) createMapResizeButtons();
@@ -147,18 +134,6 @@ function start() {
   if (isTouchDevice) {
     switchToMobileMode();
   }
-
-  let gridStyleSheet = null;
-  for (let i = 0; i < document.styleSheets.length; i++) {
-    const styleSheet = document.styleSheets[i];
-    if (styleSheet.href && styleSheet.href.endsWith('app/grid.css')) {
-      gridStyleSheet = styleSheet;
-      break;
-    }
-  }
-  state.tileGridImager.addCssStyleSheet(0, gridStyleSheet).then(() => {
-    state.tileGridImager.recalculateStyleString();
-  });
 }
 
 const state = new State();

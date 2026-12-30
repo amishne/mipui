@@ -92,15 +92,13 @@ class TextGesture extends BoxGesture {
       const halfOffset = Number.parseFloat(offset) / 2;
       inputElement.style.transformOrigin = `${halfOffset}px ${halfOffset}px`;
     }
-    const geometry =
-        startCell.getTextGeometry(this.getLayer_(), initialContent);
+    const geometry = state.canvasRenderer.getTextGeometry(
+        startCell, this.getLayer_(), initialContent);
     if (!geometry) return;
     const {fontSize, textHeight, width, height} = geometry;
     inputElement.style.fontSize = fontSize;
-    if (textHeight) {
-      const whitespace = (rotationAngle ? width : height) - textHeight;
-      inputElement.style.paddingTop = (whitespace / 2 + 1) + 'px';
-    }
+    const whitespace = (rotationAngle ? width : height) - textHeight;
+    inputElement.style.paddingTop = (whitespace / 2 + 1) + 'px';
   }
 
   createStartCellContent_() {

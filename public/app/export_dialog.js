@@ -46,10 +46,6 @@ class ExportDialog extends Dialog {
     addRadioButton('2:1', 64, true,
         'This looks like the app looks at default zoom level ' +
         'on high-DPI displays.');
-    if (state.tilingCachingEnabled) {
-      addRadioButton('Quick', 192, true,
-          'This is generated faster than the other options.');
-    }
     addRadioButton('Battlemap', 300, true,
         'When printing in 300 DPI, this will result in 1 inch per cell.');
     addRadioButton('Cropped', 70, false,
@@ -59,54 +55,29 @@ class ExportDialog extends Dialog {
   }
 
   async act_() {
-    state.theMap.lockTiles();
     const selectedButton = this.exportButtons_.find(button => button.checked);
     switch (selectedButton.value) {
       case '1:1':
-        await downloadPng(1, 0, 0);
+        await downloadPng(1, 0);
         break;
       case '2:1':
-        await downloadPng(2, 0, 0);
-        break;
-      case 'Quick':
-        await downloadPng(192 / 32, 0, 0, true);
+        await downloadPng(2, 0);
         break;
       case 'Battlemap':
-        await downloadPng(300 / 32, 0, 0);
+        await downloadPng(300 / 32, 0);
         break;
       case 'Cropped':
-        await downloadPng(70 / 32, 4, 4);
+        await downloadPng(70 / 32, 4);
         break;
     }
-    state.theMap.unlockTiles();
   }
 }
 
-async function downloadPng(
-    scale, startOffset, endOffset, useCachedTiles, name) {
-  const fileName = name || state.getTitle() || 'mipui.png';
-  if (state.canvasRenderer) {
-    const canvas = await state.canvasRenderer.renderPicture(
-        {scale, crop: startOffset, isExport: true});
-    const blob = await new Promise(resolve => canvas.toBlob(resolve));
-    if (!blob) throw new Error('The image is too large for this browser.');
-    saveAs(blob, fileName);
-    return;
-  }
-  const gridImager = state.tileGridImager.clone({
-    scale,
-    cropLeft: startOffset,
-    cropTop: startOffset,
-    cropRight: endOffset,
-    cropBottom: endOffset,
-    margins: 0,
-    disableSmoothing: true,
-  });
-  if (!useCachedTiles) {
-    state.theMap.invalidateTiles();
-  }
-  const theMapElement = document.getElementById('theMap');
-  const blob = await gridImager.node2blob(theMapElement,
-      theMapElement.clientWidth, theMapElement.clientHeight);
-  saveAs(blob, fileName);
+// Crop is how much to remove from each of the sides, in pixels of the map.
+async function downloadPng(scale, crop, name) {
+  const canvas = await state.canvasRenderer.renderPicture(
+      {scale, crop, isExport: true});
+  const blob = await new Promise(resolve => canvas.toBlob(resolve));
+  if (!blob) throw new Error('The image is too large for this browser.');
+  saveAs(blob, name || state.getTitle() || 'mipui.png');
 }

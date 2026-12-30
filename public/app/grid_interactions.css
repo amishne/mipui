@@ -1,5 +1,5 @@
-/* If a style would not be needed for exporting the map to an image, put it
-here. */
+/* What only appears while using the app, rather than when exporting the map to an
+image. Includes both what's drawn to the canvas and what's above it. */
 
 .wall-cell-adding, .wall-cell-editing {
   background-color: rgb(215, 215, 190);
@@ -217,12 +217,7 @@ here. */
   transition: unset;
 }
 
-/* When rendering to a canvas, which already draws the background. */
-.the-map.canvas-rendering {
-  background: none;
-}
-
-/* The margin is the same as around tiles. */
+/* The same margin as what the canvas has around cells. */
 .map-overlay {
   position: absolute;
   left: 1px;

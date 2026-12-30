@@ -40,7 +40,6 @@ class ImportDialog extends Dialog {
   }
 
   async act_() {
-    state.theMap.lockTiles();
     const selectedButton = this.importButtons_.find(button => button.checked);
     switch (selectedButton.value) {
       case 'donjon':
@@ -53,8 +52,6 @@ class ImportDialog extends Dialog {
         await this.importFromImage_();
         break;
     }
-    // Complete
-    state.theMap.unlockTiles();
   }
 
   importDonjonMap_() {

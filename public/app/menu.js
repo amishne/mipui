@@ -2063,45 +2063,6 @@ class Menu {
             callback: () => { window.open('.', '_self'); },
           },
           {
-            name: 'Image for tile (1,1)',
-            type: 'button',
-            presentation: 'label',
-            text: '(1,1) tile img',
-            enabledInReadonlyMode: true,
-            callback: () => {
-              const dataUrl = state.theMap.tiles.get('1,1').imageElement_.src;
-              window.open().document.write('<img src="' + dataUrl + '"/>');
-            },
-          },
-          {
-            name: 'Disable tiling',
-            type: 'button',
-            presentation: 'label',
-            text: 'No tiles',
-            enabledInReadonlyMode: true,
-            callback: () => {
-              state.tilingCachingEnabled = false;
-              const thisItem = this.debugMenuItem_.submenu.items.find(
-                  item => item.name == 'Disable tiling');
-              thisItem.text = 'Done';
-              this.updateItem_(thisItem);
-            },
-          },
-          {
-            name: 'Greyed cached tiles',
-            type: 'button',
-            presentation: 'label',
-            text: 'Grey tiles',
-            enabledInReadonlyMode: true,
-            callback: () => {
-              state.cachedTilesGreyedOut = true;
-              const thisItem = this.debugMenuItem_.submenu.items.find(
-                  item => item.name == 'Greyed cached tiles');
-              thisItem.text = 'Done';
-              this.updateItem_(thisItem);
-            },
-          },
-          {
             name: 'Force editor view',
             type: 'button',
             presentation: 'label',
@@ -2119,18 +2080,16 @@ class Menu {
             enabledInReadonlyMode: true,
             callback: () => {
               new Promise(async() => {
-                state.theMap.lockTiles();
                 const currentThemeNum = state.getProperty(pk.theme);
                 for (let i = 0; i < themes.length; i++) {
                   const theme = themes[i];
                   state.setProperty(pk.theme, theme.propertyIndex, false);
                   await state.reloadTheme();
-                  await downloadPng(2, 0, 0, false,
+                  await downloadPng(2, 0,
                       `menu_icons(${theme.name}).png`);
                 }
                 state.setProperty(pk.theme, currentThemeNum, false);
                 await state.reloadTheme();
-                state.theMap.unlockTiles();
               });
             },
           },

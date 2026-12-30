@@ -396,15 +396,14 @@ class BoxGesture extends Gesture {
   createHoverWidget_() {
     if (this.hoverWidget_) return;
     this.hoverWidget_ = createAndAppendDivWithClass(
-        this.startCell_.getWidgetContainer(),
+        state.mapOverlay.getElement(this.startCell_),
         this.getHoverWidgetCssClassName_());
-    if (this.startCell_.tile) this.startCell_.tile.boostZindex();
     this.hoverWidget_.style.left =
         (this.startCell_.offsetLeft - this.startCell_.offsetLeft) + 'px';
     this.hoverWidget_.style.top =
         (this.startCell_.offsetTop - this.startCell_.offsetTop) + 'px';
-    const size = this.startCell_.getContentSize(
-        this.getLayer_(), this.createStartCellContent_());
+    const size = state.canvasRenderer.getContentSize(
+        this.startCell_, this.getLayer_(), this.createStartCellContent_());
     this.hoverWidget_.style.width = (size.clientWidth - 1) + 'px';
     this.hoverWidget_.style.height = (size.clientHeight - 1) + 'px';
     this.hoverWidget_.onmousedown = e => {
@@ -422,17 +421,16 @@ class BoxGesture extends Gesture {
     if (this.hoverWidget_) {
       this.hoverWidget_.parentElement.removeChild(this.hoverWidget_);
       this.hoverWidget_ = null;
-      if (this.startCell_.tile) this.startCell_.tile.unboostZindex();
     }
   }
 
   createDeleteWidget_() {
     if (this.deleteWidget_) return;
     this.deleteWidget_ = createAndAppendDivWithClass(
-        this.startCell_.getWidgetContainer(),
+        state.mapOverlay.getElement(this.startCell_),
         this.getDeleteWidgetCssClassName_());
-    const size = this.startCell_.getContentSize(
-        this.getLayer_(), this.createStartCellContent_());
+    const size = state.canvasRenderer.getContentSize(
+        this.startCell_, this.getLayer_(), this.createStartCellContent_());
     this.deleteWidget_.style.left = size.offsetWidth + 'px';
     const deleteGesture = this.createNewGesture_();
     deleteGesture.mode_ = 'removing';
@@ -483,10 +481,10 @@ class BoxGesture extends Gesture {
   createResizeWidget_() {
     if (this.resizeWidget_) return;
     this.resizeWidget_ = createAndAppendDivWithClass(
-        this.startCell_.getWidgetContainer(),
+        state.mapOverlay.getElement(this.startCell_),
         this.getResizeWidgetCssClassName_());
-    const size = this.startCell_.getContentSize(
-        this.getLayer_(), this.createStartCellContent_());
+    const size = state.canvasRenderer.getContentSize(
+        this.startCell_, this.getLayer_(), this.createStartCellContent_());
     this.resizeWidget_.style.left = size.offsetWidth + 'px';
     this.resizeWidget_.style.top = size.offsetHeight + 'px';
     this.resizeWidget_.onmousedown = e => {
@@ -514,7 +512,8 @@ class BoxGesture extends Gesture {
   createMoveWidget_() {
     if (this.moveWidget_) return;
     this.moveWidget_ = createAndAppendDivWithClass(
-        this.startCell_.getWidgetContainer(), this.getMoveWidgetCssClassName_());
+        state.mapOverlay.getElement(this.startCell_),
+        this.getMoveWidgetCssClassName_());
     this.moveWidget_.onmousedown = e => {
       this.removeHoverWidget_();
       this.removeDeleteWidget_();
@@ -551,13 +550,12 @@ class BoxGesture extends Gesture {
   startEditing_() {
     if (!this.isEditable_()) return;
     this.finishEditing_();
-    state.theMap.lockTiles();
     this.createDeleteWidget_();
     this.originalValue_ =
         this.startCell_.getVal(this.getLayer_(), this.getValueKey_());
     const initialContent = this.createStartCellContent_();
-    const size =
-        this.startCell_.getContentSize(this.getLayer_(), initialContent);
+    const size = state.canvasRenderer.getContentSize(
+        this.startCell_, this.getLayer_(), initialContent);
     this.inputElement_ = this.createInputElement_();
     this.inputElement_.style.width = (size.offsetWidth + 2) + 'px';
     this.inputElement_.style.height = (size.offsetHeight + 2) + 'px';
@@ -566,7 +564,8 @@ class BoxGesture extends Gesture {
           this.startCell_.getVal(this.getLayer_(), this.getValueKey_()) :
           this.getDefaultInputElementValue_();
     this.inputElement_.select();
-    this.startCell_.getWidgetContainer().appendChild(this.inputElement_);
+    state.mapOverlay.getElement(this.startCell_)
+        .appendChild(this.inputElement_);
     this.inputElement_.onkeydown = e => {
       e.stopPropagation();
       if (this.isInputFinishingEvent_(e)) {
@@ -596,7 +595,6 @@ class BoxGesture extends Gesture {
   }
 
   finishEditing_(keyboardEvent) {
-    state.theMap.unlockTiles();
     let editWasInProgress = false;
     if (this.inputElement_) {
       this.inputElement_.parentElement.removeChild(this.inputElement_);

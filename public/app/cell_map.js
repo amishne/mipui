@@ -1,7 +1,6 @@
 class CellMap {
   constructor() {
     this.cells = new Map();
-    this.tiles = new Map();
 
     // Used during construction.
     this.cellHeight = null;
@@ -18,11 +17,6 @@ class CellMap {
     // For later use.
     this.mapWidth = null;
     this.mapHeight = null;
-
-    // Tile state
-    this.globalTileLock_ = false;
-    this.tileLockListeners_ = new Map();
-    this.concurrentTileCachingOperations = 0;
   }
 
   static dividerCellKey(previousRow, previousColumn, nextRow, nextColumn) {
@@ -56,7 +50,7 @@ class CellMap {
       cell.numNeighboringWalls_ = 0;
     });
     this.cells.forEach(cell => {
-      cell.updateAllElementsToCurrentContent();
+      cell.updateAllViewsToCurrentContent();
     });
   }
 
@@ -68,20 +62,18 @@ class CellMap {
     this.maxRow = maxY - 0.5;
     this.currX = 0;
     this.currY = 0;
-    this.tileIndex = 0;
-    if (state.canvasRenderer) this.measureCells_(mapElement);
+    this.measureCells_(mapElement);
     for (let i = minY; i < maxY; i++) {
-      this.createDividerRow_(mapElement, minX, maxX, i - 1, i);
+      this.createDividerRow_(minX, maxX, i - 1, i);
       this.currX = 0;
       this.currY += this.dividerHeight;
-      this.createCellRow_(mapElement, minX, maxX, i);
+      this.createCellRow_(minX, maxX, i);
       this.currX = 0;
       this.currY += this.cellHeight;
     }
-    this.createDividerRow_(mapElement, minX, maxX, maxY - 1, maxY);
+    this.createDividerRow_(minX, maxX, maxY - 1, maxY);
     this.currY += this.dividerHeight;
     this.setMapSize_(mapElement, this.currX + 1, this.currY + 1);
-    this.tiles.forEach(tile => { tile.finalizeDimensions(); });
   }
 
   setMapSize_(container, width, height) {
@@ -97,23 +89,16 @@ class CellMap {
 
   clearMap_() {
     this.cells = new Map();
-    this.tiles = new Map();
-    this.globalTileLock_ = false;
-    this.tileLockListeners_ = new Map();
-    this.concurrentTileCachingOperations = 0;
-    if (state.canvasRenderer) state.canvasRenderer.resetCells();
+    state.canvasRenderer.resetCells();
     const mapElement = document.getElementById('theMap');
     mapElement.innerHTML = '';
-    if (state.canvasRenderer) {
-      state.mapOverlay = new MapOverlay(mapElement);
-      state.mapPointer.resetCells();
-    }
+    state.mapOverlay = new MapOverlay(mapElement);
+    state.mapPointer.resetCells();
   }
 
-  // Finds the sizes of cells according to the CSS. Only required when rendering
-  // to a canvas, since otherwise the cells themselves are measured.
+  // Finds the sizes of cells according to the CSS.
   measureCells_(mapElement) {
-    const parent = createAndAppendDivWithClass(mapElement, 'tile-map');
+    const parent = createAndAppendDivWithClass(mapElement, 'map-content');
     const primary =
         createAndAppendDivWithClass(parent, 'grid-cell primary-cell');
     const corner = createAndAppendDivWithClass(parent, 'grid-cell corner-cell');
@@ -140,83 +125,67 @@ class CellMap {
         find(x, this.dividerWidth, this.cellWidth, this.minColumn)) || null;
   }
 
-  createDividerRow_(parent, minX, maxX, previousRow, nextRow) {
+  createDividerRow_(minX, maxX, previousRow, nextRow) {
     for (let i = minX; i < maxX; i++) {
-      this.createCornerCell_(parent, previousRow, i - 1, nextRow, i);
+      this.createCornerCell_(previousRow, i - 1, nextRow, i);
       this.currX += this.dividerWidth;
-      this.createHorizontalCell_(parent, previousRow, nextRow, i);
+      this.createHorizontalCell_(previousRow, nextRow, i);
       this.currX += this.cellWidth;
     }
-    this.createCornerCell_(parent, previousRow, maxX - 1, nextRow, maxX);
+    this.createCornerCell_(previousRow, maxX - 1, nextRow, maxX);
     this.currX += this.dividerWidth;
   }
 
-  createCellRow_(parent, minX, maxX, row) {
+  createCellRow_(minX, maxX, row) {
     for (let i = minX; i < maxX; i++) {
-      this.createVerticalCell_(parent, row, i - 1, i);
+      this.createVerticalCell_(row, i - 1, i);
       this.currX += this.dividerWidth;
-      this.createPrimaryCell_(parent, row, i);
+      this.createPrimaryCell_(row, i);
       this.currX += this.cellWidth;
     }
-    this.createVerticalCell_(parent, row, maxX - 1, maxX);
+    this.createVerticalCell_(row, maxX - 1, maxX);
     this.currX += this.dividerWidth;
   }
 
-  createCornerCell_(
-      parent, previousRow, previousColumn, nextRow, nextColumn) {
+  createCornerCell_(previousRow, previousColumn, nextRow, nextColumn) {
     const row = previousRow + 0.5;
     const column = previousColumn + 0.5;
     const key = CellMap.dividerCellKey(
         previousRow, previousColumn, nextRow, nextColumn);
-    const cell =
-        this.createCell_(parent, 'corner', key, row, column);
+    const cell = this.createCell_('corner', key, row, column);
     this.setCornerCellNeighborKeys_(
         cell, previousRow, previousColumn, nextRow, nextColumn);
-    if (!this.dividerHeight) {
-      this.dividerHeight = cell.gridElement.offsetHeight;
-    }
-    if (!this.dividerWidth) {
-      this.dividerWidth = cell.gridElement.offsetWidth;
-    }
     cell.height = this.dividerHeight;
     cell.width = this.dividerWidth;
     cell.row = row;
     cell.column = column;
   }
 
-  createHorizontalCell_(parent, previousRow, nextRow, column) {
+  createHorizontalCell_(previousRow, nextRow, column) {
     const row = previousRow + 0.5;
     const key = CellMap.dividerCellKey(previousRow, column, nextRow, column);
-    const cell =
-        this.createCell_(parent, 'horizontal', key, row, column);
+    const cell = this.createCell_('horizontal', key, row, column);
     this.setHorizontalCellNeighborKeys_(cell, previousRow, nextRow, column);
-    if (!this.cellWidth) {
-      this.cellWidth = cell.gridElement.offsetWidth;
-    }
     cell.height = this.dividerHeight;
     cell.width = this.cellWidth;
     cell.row = row;
     cell.column = column;
   }
 
-  createVerticalCell_(parent, row, previousColumn, nextColumn) {
+  createVerticalCell_(row, previousColumn, nextColumn) {
     const column = previousColumn + 0.5;
     const key = CellMap.dividerCellKey(row, previousColumn, row, nextColumn);
-    const cell =
-        this.createCell_(parent, 'vertical', key, row, column);
+    const cell = this.createCell_('vertical', key, row, column);
     this.setVerticalCellNeighborKeys_(cell, row, previousColumn, nextColumn);
-    if (!this.cellHeight) {
-      this.cellHeight = cell.gridElement.offsetHeight;
-    }
     cell.height = this.cellHeight;
     cell.width = this.dividerWidth;
     cell.row = row;
     cell.column = column;
   }
 
-  createPrimaryCell_(parent, row, column) {
+  createPrimaryCell_(row, column) {
     const key = CellMap.primaryCellKey(row, column);
-    const cell = this.createCell_(parent, 'primary', key, row, column);
+    const cell = this.createCell_('primary', key, row, column);
     this.setPrimaryCellNeighborKeys_(cell, row, column);
     cell.height = this.cellHeight;
     cell.width = this.cellWidth;
@@ -224,26 +193,12 @@ class CellMap {
     cell.column = column;
   }
 
-  createCell_(parent, role, key, row, column) {
-    const cell = state.canvasRenderer ? new Cell(key, role) :
-      this.createCellInTile_(parent, role, key, row, column);
+  createCell_(role, key, row, column) {
+    const cell = new Cell(key, role);
     cell.offsetLeft = this.currX;
     cell.offsetTop = this.currY;
     cell.maxNumNeighboringWalls = this.calcNumNeighboringCells_(row, column);
     this.cells.set(key, cell);
-    if (cell.tile) this.updateTileFirstAndLastCells_(cell.tile, cell);
-    return cell;
-  }
-
-  createCellInTile_(parent, role, key, row, column) {
-    const tile = this.getOrCreateTile(parent, column, row);
-    tile.initializeDimensions(this.currX, this.currY);
-    const element =
-        createAndAppendDivWithClass(tile.gridLayer, `grid-cell ${role}-cell`);
-    element.style.left = (this.currX - tile.left) + 'px';
-    element.style.top = (this.currY - tile.top) + 'px';
-    const cell = new Cell(key, role, element, tile);
-    tile.cells.push(cell);
     return cell;
   }
 
@@ -270,19 +225,6 @@ class CellMap {
       }
     }
     return result;
-  }
-
-  updateTileFirstAndLastCells_(tile, cell) {
-    if (!tile.firstCell ||
-        tile.firstCell.offsetLeft > cell.offsetLeft ||
-        tile.firstCell.offsetTop > cell.offsetTop) {
-      tile.firstCell = cell;
-    }
-    if (!tile.lastCell ||
-        tile.lastCell.offsetLeft < cell.offsetLeft ||
-        tile.lastCell.offsetTop < cell.offsetTop) {
-      tile.lastCell = cell;
-    }
   }
 
   setPrimaryCellNeighborKeys_(cell, row, column) {
@@ -434,59 +376,5 @@ class CellMap {
     cell.addNeighborKey('top-left', null, [
       CellMap.primaryCellKey(previousRow, previousColumn),
     ]);
-  }
-
-  getOrCreateTile(parent, cellColumn, cellRow) {
-    const tileX = state.tilingEnabled ?
-      Math.floor((cellColumn + 1) / constants.tileSize) : 0;
-    const tileY = state.tilingEnabled ?
-      Math.floor((cellRow + 1) / constants.tileSize) : 0;
-    const tileKey = tileX + ',' + tileY;
-    let tile = this.tiles.get(tileKey);
-    if (!tile) {
-      tile = this.createTile(parent, tileKey, tileX, tileY);
-      this.tiles.set(tileKey, tile);
-    }
-    return tile;
-  }
-
-  createTile(parent, key, x, y) {
-    const tile = new Tile(parent, key, x, y, this.tileIndex++);
-    ct.children.forEach(layer => {
-      const layerContainer =
-          createAndAppendDivWithClass(tile.mapElement, 'layer-container ' +
-              layer.name + '-layer-container');
-      const layerElement =
-          createAndAppendDivWithClass(
-              layerContainer, 'layer ' + layer.name + '-layer');
-      tile.layerElements.set(layer, layerElement);
-    });
-    return tile;
-  }
-
-  invalidateTiles() {
-    this.tiles.forEach(tile => { tile.invalidate(); });
-  }
-
-  lockTiles() {
-    this.globalTileLock_ = true;
-  }
-
-  unlockTiles() {
-    this.globalTileLock_ = false;
-    this.tileLockListeners_.forEach(listener => { listener(); });
-    this.tileLockListeners_ = new Map();
-  }
-
-  areTilesLocked() {
-    return this.globalTileLock_;
-  }
-
-  addTileUnlockListener(id, listener) {
-    this.tileLockListeners_.set(id, listener);
-  }
-
-  removeTileUnlockListener(id) {
-    this.tileLockListeners_.delete(id);
   }
 }

@@ -1,5 +1,5 @@
-// Finds which cell the mouse is on when rendering to a canvas, since cells then
-// don't have elements that could have received mouse events by themselves.
+// Finds which cell the mouse is on, since cells don't have elements that could
+// have received mouse events by themselves.
 class MapPointer {
   constructor(mapElement) {
     this.mapElement_ = mapElement;

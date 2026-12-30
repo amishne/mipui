@@ -232,76 +232,71 @@ describe('users', () => {
       assert(stars.every(lastModified => lastModified));
     });
 
-    for (const [test, params] of [
-      [' in a canvas', '&canvas=yes'], [' without a canvas', '&canvas=no'],
-    ]) {
-      it(`minimaps show the map as it appears to the user${test}`, async () => {
-        const cover = (client, key) => client.page.evaluate(key => {
-          state.theMap.cells.get(key).setLayerContent(ct.mask, {
-            [ck.kind]: ct.mask.hidden.id,
-            [ck.variation]: ct.mask.hidden.black.id,
-          }, true);
-          state.opCenter.recordOperationComplete();
+    it('minimaps show the map as it appears to the user', async () => {
+      const cover = (client, key) => client.page.evaluate(key => {
+        state.theMap.cells.get(key).setLayerContent(ct.mask, {
+          [ck.kind]: ct.mask.hidden.id,
+          [ck.variation]: ct.mask.hidden.black.id,
+        }, true);
+        state.opCenter.recordOperationComplete();
+      }, key);
+      // The color of a cell in the minimap, as [red, green, blue].
+      const getColor = async (client, key) => {
+        const uid = await client.uid();
+        const mid = await client.mid();
+        // Don't wait for it to happen by itself.
+        await waitFor('minimap', async () => {
+          await client.page.evaluate(
+              () => state.currentMapStar.updateMinimap_());
+          return read(`users/${uid}/minimaps/${mid}`);
+        });
+        assert((await readStar(uid, mid)).minimapAt);
+        return client.page.evaluate(async key => {
+          const image = new Image();
+          image.src = await readMinimap(state.getMid());
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d');
+          context.drawImage(image, 0, 0);
+          const cell = state.theMap.cells.get(key);
+          const scale = image.width / state.theMap.mapWidth;
+          return Array.from(context.getImageData(
+              (cell.offsetLeft + cell.width / 2) * scale,
+              (cell.offsetTop + cell.height / 2) * scale, 1, 1).data)
+              .slice(0, 3);
         }, key);
-        // The color of a cell in the minimap, as [red, green, blue].
-        const getColor = async (client, key) => {
-          const uid = await client.uid();
-          const mid = await client.mid();
-          // Don't wait for it to happen by itself.
-          await waitFor('minimap', async () => {
-            await client.page.evaluate(
-                () => state.currentMapStar.updateMinimap_());
-            return read(`users/${uid}/minimaps/${mid}`);
-          });
-          assert((await readStar(uid, mid)).minimapAt);
-          return client.page.evaluate(async key => {
-            const image = new Image();
-            image.src = await readMinimap(state.getMid());
-            await image.decode();
-            const canvas = document.createElement('canvas');
-            canvas.width = image.width;
-            canvas.height = image.height;
-            const context = canvas.getContext('2d');
-            context.drawImage(image, 0, 0);
-            const cell = state.theMap.cells.get(key);
-            const scale = image.width / state.theMap.mapWidth;
-            return Array.from(context.getImageData(
-                (cell.offsetLeft + cell.width / 2) * scale,
-                (cell.offsetTop + cell.height / 2) * scale, 1, 1).data)
-                .slice(0, 3);
-          }, key);
-        };
-        // What cells that are hidden from the user look like.
-        const isHidden = color =>
-          color.every(value => Math.abs(value - 50) < 10);
+      };
+      // What cells that are hidden from the user look like.
+      const isHidden = color =>
+        color.every(value => Math.abs(value - 50) < 10);
 
-        const {client: author} = await createAccount();
-        const {mid} = await createMap(author);
-        await author.addWall(2, 2);
-        await author.addWall(6, 6);
-        await cover(author, '6,6');
-        await author.waitUntilSaved();
-        const {client: viewer, uid} = await createAccount();
-        await viewer.page.goto(
-            `${viewer.page.url().split('?')[0]}?mid=${mid}${params}`);
-        await waitFor('loaded', () => viewer.lastOpNum());
-        await waitFor('logged in', () => viewer.isLoggedIn());
-        await clickMenu(viewer, 'starButton');
-        await waitForStar(uid, mid, star => star.starredAt);
+      const {client: author} = await createAccount();
+      const {mid} = await createMap(author);
+      await author.addWall(2, 2);
+      await author.addWall(6, 6);
+      await cover(author, '6,6');
+      await author.waitUntilSaved();
+      const {client: viewer, uid} = await createAccount();
+      await viewer.page.goto(`${viewer.page.url().split('?')[0]}?mid=${mid}`);
+      await waitFor('loaded', () => viewer.lastOpNum());
+      await waitFor('logged in', () => viewer.isLoggedIn());
+      await clickMenu(viewer, 'starButton');
+      await waitForStar(uid, mid, star => star.starredAt);
 
-        assert(!isHidden(await getColor(author, '2,2')));
-        assert(!isHidden(await getColor(author, '6,6')));
-        assert(!isHidden(await getColor(viewer, '2,2')));
-        assert(isHidden(await getColor(viewer, '6,6')));
-        assert.notDeepEqual(
-            await getColor(author, '2,2'), await getColor(author, '9,9'));
+      assert(!isHidden(await getColor(author, '2,2')));
+      assert(!isHidden(await getColor(author, '6,6')));
+      assert(!isHidden(await getColor(viewer, '2,2')));
+      assert(isHidden(await getColor(viewer, '6,6')));
+      assert.notDeepEqual(
+          await getColor(author, '2,2'), await getColor(author, '9,9'));
 
-        // Unstarring also removes it.
-        await viewer.page.evaluate(() => unstarMap(state.getMid()));
-        await waitFor('no minimap',
-            async () => !(await read(`users/${uid}/minimaps/${mid}`)));
-      });
-    }
+      // Unstarring also removes it.
+      await viewer.page.evaluate(() => unstarMap(state.getMid()));
+      await waitFor('no minimap',
+          async () => !(await read(`users/${uid}/minimaps/${mid}`)));
+    });
 
     it('nothing is starred while logged out', async () => {
       const client = await open();
