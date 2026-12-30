@@ -255,6 +255,19 @@ function describeState(pstate) {
   return {walls: '\n' + walls.join('\n') + '\n', contents};
 }
 
+// Removes what isn't really part of the map, to compare states.
+function normalize(pstate) {
+  const props = Object.assign({}, pstate.props);
+  delete props[pk.lastModified];
+  const content = {};
+  for (const key of Object.keys(pstate.content)) {
+    if (Object.keys(pstate.content[key]).length > 0) {
+      content[key] = pstate.content[key];
+    }
+  }
+  return {props, content};
+}
+
 // ---------------------------------------------------------------------------
 // Screenshots
 // ---------------------------------------------------------------------------
@@ -475,10 +488,53 @@ class App {
 
   zoom() { return this.page.evaluate(() => state.navigation.scale); }
 
+  // Which point of the map is shown at a point in the page, in the coordinates
+  // of the map itself. For example, the map's top-left corner is always {0, 0}.
+  mapPointAt({x, y}) {
+    return this.page.evaluate(({x, y}) => {
+      const map = document.getElementById('theMap');
+      const rect = map.getBoundingClientRect();
+      const scale = rect.width / map.offsetWidth;
+      return {x: (x - rect.left) / scale, y: (y - rect.top) / scale};
+    }, {x, y});
+  }
+
+  // Where the map is in the page.
+  mapRect() {
+    return this.page.evaluate(() => {
+      const {left, top, right, bottom} =
+          document.getElementById('theMap').getBoundingClientRect();
+      return {left, top, right, bottom};
+    });
+  }
+
+  // Moves fingers on the screen. Each finger is a list of the points it goes
+  // through, and all should have the same number of points. Calls onMove with
+  // the index of each of the points after the fingers reach it.
+  async touch(fingers, onMove = () => {}) {
+    if (!this.cdp) {
+      this.cdp = await this.page.context().newCDPSession(this.page);
+    }
+    const send = (type, touchPoints) =>
+      this.cdp.send('Input.dispatchTouchEvent', {type, touchPoints});
+    for (let i = 0; i < fingers[0].length; i++) {
+      await send(i == 0 ? 'touchStart' : 'touchMove', fingers.map(
+          (points, id) => ({x: points[i].x, y: points[i].y, id})));
+      await this.settle();
+      await onMove(i);
+    }
+    await send('touchEnd', []);
+    await this.settle();
+  }
+
+  // Sets the zoom level, and shows the center of the map.
   async setZoom(zoom) {
     await this.page.evaluate(zoom => {
       state.navigation.scale = zoom;
       updateMapTransform(true);
+      const {mapWidth, mapHeight} = state.theMap;
+      setAndCache(mapContainer, 'scrollLeft', mapWidth * zoom / 2);
+      setAndCache(mapContainer, 'scrollTop', mapHeight * zoom / 2);
     }, zoom);
     await this.settle();
   }
@@ -597,6 +653,36 @@ class App {
     this.frames.push(await this.takeScreenshot());
   }
 
+  // Asserts that everything done so far can be undone and redone, and that the
+  // map appears the same as it would to someone who opens it now.
+  async assertConsistent() {
+    await this.leave();
+    await this.page.evaluate(() => { state.gesture = null; });
+    await this.settle();
+    const [finalState, finalImage] =
+        [normalize(await this.state()), await this.takeScreenshot()];
+    const assertImage = async message => {
+      await this.settle();
+      const difference =
+          await compareImages(finalImage, await this.takeScreenshot());
+      if (!difference) return;
+      this.frames.push(finalImage, await this.takeScreenshot());
+      assert.fail(`${message}: ${difference.message}`);
+    };
+    const count = await this.page.evaluate(
+        () => state.opCenter.latestAppliedOperationIndex_ + 1);
+    for (let i = 0; i < count; i++) await this.pressKey('Control+z');
+    assert.deepStrictEqual(normalize(await this.state()),
+        normalize(this.initialState), 'Undoing did not restore the map');
+    for (let i = 0; i < count; i++) await this.pressKey('Control+y');
+    assert.deepStrictEqual(normalize(await this.state()), finalState,
+        'Redoing did not restore the changes');
+    await assertImage('The map looks different after undoing and redoing');
+    await this.page.evaluate(
+        () => state.load(JSON.parse(JSON.stringify(state.pstate_))));
+    await assertImage('The map looks different after opening it again');
+  }
+
   joinFrames() {
     return comparisonPage.evaluate(joinImagesInPage, this.frames);
   }
@@ -606,31 +692,54 @@ class App {
 // Defining tests
 // ---------------------------------------------------------------------------
 
-// Defines a test that opens the app. If there's a bug then the test is expected
-// to fail, and is reported as pending.
+// Opens the app, and closes it even when the test fails. If there's a bug then
+// it's expected to fail, and is reported as pending.
+async function runAppTest(context, options, callback, bug) {
+  const app = await App.open(options);
+  let error = null;
+  try {
+    await callback(app);
+    assert.deepStrictEqual(app.errors, [], 'There were errors in the page');
+  } catch (e) {
+    error = e;
+  } finally {
+    await app.close();
+  }
+  if (bug) {
+    if (!error) assert.fail('This is fixed! It is no longer a known bug.');
+    // For finding out whether it fails for the right reason.
+    if (process.env.SHOW_KNOWN_BUGS) console.log(error.message);
+    context.skip();
+  }
+  if (error) throw error;
+}
+
+// Defines a test that opens the app.
 function addAppTest(name, options, callback, bug) {
   it(bug ? `${name} [known bug: ${bug}]` : name, async function() {
-    const app = await App.open(options);
-    let error = null;
-    try {
+    await runAppTest(this, options, callback, bug);
+  });
+}
+
+// Defines a test of a tool. Whatever is captured during the test is compared, as
+// a single image, to a stored screenshot. Also checks that what was done can be
+// undone. Options are the same as when opening the app, and also:
+//   tool: the names of the menu and the items to choose, if any.
+function addToolTest(name, options, callback, bug) {
+  it(bug ? `${name} [known bug: ${bug}]` : name, async function() {
+    const titles = this.test.titlePath().slice(0, -1).concat(name);
+    const fileName = titles.map(title => title.toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ').trim().replace(/ /g, '_')).join('/');
+    await runAppTest(this, options, async app => {
+      if (options.tool) await app.choose(...options.tool);
       await callback(app);
-      assert.deepStrictEqual(app.errors, [], 'There were errors in the page');
-    } catch (e) {
-      error = e;
-    } finally {
-      await app.close();
-    }
-    if (bug) {
-      if (!error) assert.fail('This is fixed! It is no longer a known bug.');
-      // For finding out whether it fails for the right reason.
-      if (process.env.SHOW_KNOWN_BUGS) console.log(error.message);
-      this.skip();
-    }
-    if (error) throw error;
+      await app.assertConsistent();
+      await assertScreenshot(fileName, await app.joinFrames());
+    }, bug);
   });
 }
 
 module.exports = {
-  App, addAppTest, assertScreenshot, compareImages, createState, describeState,
+  App, addAppTest, addToolTest, assertScreenshot, compareImages, createState, describeState,
   emptyWalls, setUp, shouldUpdateScreenshots, wait,
 };
