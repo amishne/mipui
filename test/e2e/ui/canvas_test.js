@@ -407,14 +407,55 @@ describe('canvas', () => {
       if (difference) assert.fail(`${description}: ${difference.message}`);
     }
 
-    // Cross Hatch has the largest shadows, and Cutout has the wall covers.
-    for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
+    // How far everything reaches is different in each theme.
+    for (const {name: theme, propertyIndex} of themes) {
       it(`have the same result, ${theme}`, async () => {
-        const {propertyIndex} = themes.find(({name}) => name == theme);
         const app = await App.open({
           map: {base: FEATURE_MAP, props: {theme: propertyIndex}},
           useCanvas: true,
         });
+        // One of each kind of content disappears, and then comes back.
+        const count = await app.page.evaluate(() => {
+          window.examples = new Map();
+          state.canvasRenderer.views_.forEach((views, layer) => {
+            views.forEach(({cell, content}) => {
+              const key = `${layer.name} ${content[ck.kind]} ` +
+                  `${content[ck.variation]} ${!!content[ck.endCell]}`;
+              examples.set(key, {cell, layer, content});
+            });
+          });
+          return examples.size;
+        });
+        assert(count > 20);
+        await zoomTo(1.5)(app);
+        for (const isRemoving of [true, false]) {
+          await app.page.evaluate(isRemoving => {
+            examples.forEach(({cell, layer, content}) => {
+              state.canvasRenderer.setContent(
+                  cell, layer, isRemoving ? null : content);
+            });
+          }, isRemoving);
+          await assertIsUpToDate(
+              app, isRemoving ? 'after removing' : 'after adding');
+        }
+        // While a tool shows what it's about to do.
+        for (const action of ['editing', 'removing', 'adding']) {
+          await app.page.evaluate(action => {
+            examples.forEach(({cell, layer}) => {
+              state.canvasRenderer.setAction(cell, layer, action);
+            });
+          }, action);
+          await assertIsUpToDate(app, action);
+        }
+        // Separators depend on the walls below them.
+        await app.page.evaluate(() => {
+          state.canvasRenderer.views_.get(ct.separators).forEach(({cell}) => {
+            state.canvasRenderer.setContent(cell, ct.walls, null);
+          });
+        });
+        await assertIsUpToDate(app, 'after removing walls below separators');
+        await app.page.evaluate(() => { state.theMap.updateAllCells(); });
+        await assertIsUpToDate(app, 'after adding them back');
         for (const zoom of [0.4, 1, 2.3]) {
           await zoomTo(zoom)(app);
           await assertIsUpToDate(app, `x${zoom}`);
@@ -475,13 +516,41 @@ describe('canvas', () => {
           }) >= 1);
         });
 
+    // Copying from a canvas takes longer the larger it is, even if only a part
+    // of it is needed.
+    addAppTest('use small canvases for curved walls',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          const [count, areas] = await app.page.evaluate(async () => {
+            const {canvasRenderer: renderer} = state;
+            const {painter_: painter} = renderer;
+            // As if there was already something large.
+            painter.getGroupContext_(1000, 1000);
+            const areas = [];
+            painter.getGroupContext_ = (width, height) => {
+              const context = CanvasCellPainter.prototype.getGroupContext_
+                  .call(painter, width, height);
+              const {canvas} = context;
+              areas.push(
+                  canvas.width * canvas.height / Math.max(256, width * height));
+              return context;
+            };
+            renderer.redrawAll();
+            await renderer.whenReady();
+            return [areas.length, areas];
+          });
+          assert(count > 50);
+          const average = areas.reduce((sum, area) => sum + area, 0) / count;
+          assert(average < 4, `${average} times larger than needed`);
+        });
+
     addAppTest('take several frames when they are slow',
         {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           await app.page.evaluate(() => {
             const {canvasRenderer: renderer} = state;
             window.shownScales = [];
             renderer.drawRect_ = (picture, rect) => {
-              const end = performance.now() + 15;
+              const end = performance.now() +
+                  15 * rect.width * rect.height / (512 * 512);
               while (performance.now() < end);
               return CanvasRenderer.prototype.drawRect_
                   .call(renderer, picture, rect);

@@ -3,6 +3,10 @@
 const MAX_ICONS_AREA = 8e6;
 const MAX_ICON_AREA = 1e6;
 
+// The width and height, in pixels of the canvas, up to which there are separate
+// temporary canvases for each size. See getGroupContext_.
+const MAX_SMALL_GROUP = 256;
+
 // Draws what's in cells to a canvas, the way browsers would have drawn elements
 // with the same CSS.
 //
@@ -14,8 +18,8 @@ class CanvasCellPainter {
     this.images_ = images;
     // Image -> canvas.
     this.scaledTiles_ = new WeakMap();
-    // Temporary canvases, by how deeply they're nested.
-    this.groupCanvases_ = [];
+    // Temporary canvases, by how deeply they're nested and by their size.
+    this.groupCanvases_ = new Map();
     this.groupDepth_ = 0;
     // Key -> SVG image that was already drawn to a canvas, from the least
     // recently used to the most recent.
@@ -141,6 +145,35 @@ class CanvasCellPainter {
       clientWidth: width - left - right,
       clientHeight: height - top - bottom,
     };
+  }
+
+  // Returns how far outside of its cells a view can be drawn, in pixels of the
+  // map. Most are much closer than the maximum, which is given.
+  getReach(view, isEditor, maxReach) {
+    const {layer} = view;
+    // Text and images can be larger than their cells, and the covers of walls
+    // have large shadows.
+    if (layer == ct.text || layer == ct.images ||
+        layer == ct.walls && state.shouldApplyCoverEffect()) {
+      return maxReach;
+    }
+    const className = this.getClassName_(view);
+    const key = `${this.styles_.version},${isEditor},${className}`;
+    if (view.reachKey != key) {
+      const style = this.styles_.getElement(layer, isEditor, className);
+      const getShadowReach = ({x, y, blur, spread = 0}) =>
+        Math.max(Math.abs(x), Math.abs(y)) + 3 * blur + spread;
+      const reach =
+          // For whatever is between pixels.
+          2 +
+          Math.max(0, ...style.margins.map(margin => -margin)) +
+          Math.max(0, ...style.boxShadows.map(getShadowReach)) +
+          this.styles_.getLayer(layer, isEditor).shadows
+              .reduce((sum, shadow) => sum + getShadowReach(shadow), 0);
+      view.reach = style.rotation ? maxReach : Math.min(maxReach, reach);
+      view.reachKey = key;
+    }
+    return view.reach;
   }
 
   drawSelectedCell(context, {role, offsetLeft, offsetTop, width, height}) {
@@ -793,11 +826,22 @@ class CanvasCellPainter {
   }
 
   // Returns an empty canvas, which is at least as large as requested.
+  // It isn't much larger if it's small, since browsers often copy all of a
+  // canvas when a part of it is drawn to another one. That's very slow when
+  // done for each of the many cells that are groups, such as curved walls.
+  // But browsers smooth edges differently in the tiniest canvases.
   getGroupContext_(width, height) {
-    if (!this.groupCanvases_[this.groupDepth_]) {
-      this.groupCanvases_[this.groupDepth_] = document.createElement('canvas');
+    const isSmall = width <= MAX_SMALL_GROUP && height <= MAX_SMALL_GROUP;
+    const roundUp = size => 2 ** Math.ceil(Math.log2(Math.max(32, size)));
+    const key = this.groupDepth_ +
+        (isSmall ? `,${roundUp(width)},${roundUp(height)}` : '');
+    if (!this.groupCanvases_.has(key)) {
+      const canvas = document.createElement('canvas');
+      canvas.width = isSmall ? roundUp(width) : width;
+      canvas.height = isSmall ? roundUp(height) : height;
+      this.groupCanvases_.set(key, canvas);
     }
-    const canvas = this.groupCanvases_[this.groupDepth_];
+    const canvas = this.groupCanvases_.get(key);
     const context = canvas.getContext('2d');
     if (canvas.width < width || canvas.height < height) {
       canvas.width = Math.max(canvas.width, width);
