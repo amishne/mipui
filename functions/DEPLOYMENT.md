@@ -78,7 +78,7 @@ The owner can do the same in the Firebase console, without the quotes.
 Requires Node 22, Java 21+ and the Firebase CLI. Run all the tests as described in
 [README.md](README.md#testing). They only use emulators.
 
-Expected: 6 unit tests, 23 integration tests and 38 end-to-end tests pass. Don't
+Expected: 6 unit tests, 23 integration tests and 40 end-to-end tests pass. Don't
 continue otherwise. If the emulators fail to start, a previous run might still be
 using the ports. Don't run several suites at once, since the emulators share ports
 and temporary files.

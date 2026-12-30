@@ -15,6 +15,15 @@ class UserPage {
     this.secrets_ = {};
     // The maps whose details were already compared with the database.
     this.refreshedMids_ = new Set();
+    // Map ID -> {minimapAt, dataUrl}
+    this.minimaps_ = new Map();
+    // Minimaps are only downloaded once they are about to be visible.
+    this.minimapObserver_ = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach(({target}) => {
+        this.minimapObserver_.unobserve(target);
+        this.loadMinimap_(target.dataset.mid, target);
+      });
+    }, {rootMargin: '200px'});
   }
 
   start() {
@@ -54,6 +63,7 @@ class UserPage {
     this.starred_ = {};
     this.secrets_ = {};
     this.refreshedMids_.clear();
+    this.minimaps_.clear();
     // Don't leave anything behind in the page after logging out.
     this.updateList_();
     document.getElementById('maps').hidden = true;
@@ -120,6 +130,7 @@ class UserPage {
       this.starred_[mid].lastModified || this.starred_[mid].created || 0;
     const mids = Object.keys(this.starred_)
         .sort((mid1, mid2) => getTime(mid2) - getTime(mid1));
+    this.minimapObserver_.disconnect();
     list.innerHTML = '';
     mids.forEach(mid => list.appendChild(this.createRow_(mid)));
     document.getElementById('mapList').hidden = mids.length == 0;
@@ -141,9 +152,13 @@ class UserPage {
     starButton.onclick = () => new UnstarDialog(mid, secret, name).show();
     row.insertCell().appendChild(starButton);
 
+    const url = getMapUrl(mid, secret);
+    row.insertCell().appendChild(this.createMinimap_(mid, url));
+
     const nameCell = row.insertCell();
     const link = document.createElement('a');
-    link.href = getMapUrl(mid, secret);
+    link.className = 'map-name';
+    link.href = url;
     link.textContent = name;
     nameCell.appendChild(link);
     if (!secret) {
@@ -160,6 +175,46 @@ class UserPage {
     this.addDate_(row, created, 'Created');
     this.addDate_(row, lastModified, 'Last modified');
     return row;
+  }
+
+  createMinimap_(mid, url) {
+    const link = document.createElement('a');
+    link.className = 'minimap';
+    link.href = url;
+    link.dataset.mid = mid;
+    // The name next to it is the same link.
+    link.tabIndex = -1;
+    link.setAttribute('aria-hidden', 'true');
+    const {minimapAt} = this.starred_[mid];
+    const minimap = this.minimaps_.get(mid);
+    if (minimap) this.showMinimap_(link, minimap.dataUrl);
+    if (!minimapAt) {
+      // Creating a minimap requires loading the entire map.
+      link.textContent = 'Open the map to add a preview';
+    } else if (!minimap || minimap.minimapAt != minimapAt) {
+      this.minimapObserver_.observe(link);
+    }
+    return link;
+  }
+
+  async loadMinimap_(mid, link) {
+    const uid = this.uid_;
+    const {minimapAt} = this.starred_[mid] || {};
+    try {
+      const dataUrl = await readMinimap(mid);
+      if (!dataUrl || uid != this.uid_) return;
+      this.minimaps_.set(mid, {minimapAt, dataUrl});
+      this.showMinimap_(link, dataUrl);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  showMinimap_(link, dataUrl) {
+    const image = document.createElement('img');
+    image.src = dataUrl;
+    image.alt = '';
+    link.replaceChildren(image);
   }
 
   addDate_(row, time, label) {

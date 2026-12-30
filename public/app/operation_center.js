@@ -172,7 +172,7 @@ class OperationCenter {
       // Replace the current map with the incoming one.
       state.load(fullMap);
       this.lastFullMapNum_ = fullMap.lastOpNum;
-      state.currentMapStar.scheduleUpdate();
+      state.currentMapStar.mapLoaded();
       // This is a bit problematic since if there are additional remote ops, the
       // status will be set to 'ready' here and will remain so until those ops
       // are detected. But there's nothing much to do.
@@ -586,7 +586,7 @@ class OperationCenter {
       document.getElementById('createdOn').textContent =
         new Date(state.metadata.created).toUTCString();
     }
-    state.currentMapStar.scheduleUpdate();
+    state.currentMapStar.mapLoaded();
   }
 
   fork(callback, origin) {

@@ -54,6 +54,34 @@ class Tile {
     this.locks_ = new Set();
   }
 
+  // Whether there's an image that shows the current content.
+  hasValidImage() {
+    return this.imageIsValid_ && this.imageElement_.complete;
+  }
+
+  // Returns something that can be drawn to a canvas to show this tile, and its
+  // location in the map. Creates an image using the given imager if required.
+  async getImage(imager) {
+    if (this.hasValidImage()) {
+      return {
+        image: this.imageElement_,
+        left: this.left + this.imageElement_.offsetLeft,
+        top: this.top + this.imageElement_.offsetTop,
+        width: parseFloat(this.imageElement_.style.width),
+        height: parseFloat(this.imageElement_.style.height),
+      };
+    }
+    if (!state.isReadOnly()) this.mapElement.classList.add('editor-view');
+    return {
+      image:
+          await imager.node2canvas(this.mapElement, this.width, this.height),
+      left: this.left,
+      top: this.top,
+      width: this.width,
+      height: this.height,
+    };
+  }
+
   boostZindex() {
     this.containerElement_.style.zIndex = this.zIndex + 100000;
   }
