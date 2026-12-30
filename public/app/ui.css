@@ -1,3 +1,52 @@
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-weight: 400;
+  src: url("assets/fonts/ibm_plex_sans_condensed_400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-weight: 500;
+  src: url("assets/fonts/ibm_plex_sans_condensed_500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-weight: 600;
+  src: url("assets/fonts/ibm_plex_sans_condensed_600.woff2") format("woff2");
+}
+
+/* Colors and fonts of the UI. The map itself is styled by grid.css and the
+themes, and must not use these. */
+:root {
+  --ui-font: 'IBM Plex Sans Condensed', 'Roboto Condensed', 'Arial Narrow',
+      sans-serif;
+  --ui-text: #f2f2f0;
+  --ui-text-muted: #cfcfcc;
+  --ui-text-warning: #f0b8a8;
+  /* Surfaces, from the back to the front. */
+  --ui-backdrop: #8f8f8c;
+  --ui-panel: #434342;
+  --ui-panel-hover: #4d4d4c;
+  --ui-panel-raised: #575756;
+  --ui-panel-raised-hover: #666664;
+  --ui-button: #6e6e6c;
+  --ui-field: #383837;
+  /* Lines. */
+  --ui-edge: #2c2c2b;
+  --ui-divider: #6c6c6a;
+  --ui-button-border: #858583;
+  --ui-button-border-hover: #d8d8d5;
+  --ui-radius: 3px;
+  /* Whatever is currently selected, focused, or the default choice. */
+  --ui-selected: white;
+  --ui-selected-text: #1a1a1a;
+  /* Save status. */
+  --ui-good: #6fce78;
+  --ui-unstable: #f2b632;
+  --ui-bad: #ff6a5c;
+}
+
 body {
   margin: 0;
 }
@@ -6,7 +55,7 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: darkgrey;
+  background-color: var(--ui-backdrop);
   overflow: hidden;
   transform-origin: top left;
 }
@@ -19,6 +68,8 @@ body {
   max-height: 75%;
   overflow-x: auto;
   z-index: 3;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-button-border) transparent;
 }
 
 #mapContainer {
@@ -41,9 +92,14 @@ body {
   width: 100%;
   height: 80px;
   z-index: 2;
-  background-color: rgba(200, 100, 100, 0.5);
+  box-sizing: border-box;
+  border-top: 1px solid var(--ui-edge);
+  background-color: var(--ui-panel);
+  color: var(--ui-text);
   text-align: center;
-  line-height: 22px;
+  font-family: var(--ui-font);
+  font-weight: 500;
+  line-height: 78px;
   font-size: 20px;
   user-select: none;
 }
@@ -66,7 +122,8 @@ body {
   position: absolute;
   width: 30px;
   height: 30px;
-  background-color: rgba(43, 43, 44, 0.28);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-panel);
   pointer-events: auto;
   cursor: pointer;
   background-position: center;
@@ -112,7 +169,8 @@ body {
   width: 100%;
   height: 100%;
   position: fixed;
-  background-color: rgba(50, 50, 50, 0.5);
+  background-color: rgba(0, 0, 0, 0.55);
+  overflow: auto;
   z-index: 100;
   top: 0;
   left: 0;
@@ -129,17 +187,41 @@ body {
 }
 
 .modal-dialog {
-  color: white;
-  width: calc(100% - 100px);
-  height: calc(100% - 100px);
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  max-width: 540px;
+  max-height: calc(100% - 24px);
   overflow: auto;
-  margin: 50px;
+  margin: 12px auto;
+  border: 1px solid var(--ui-edge);
+  border-radius: 4px;
+  padding: 16px 20px;
+  background-color: var(--ui-panel);
+  color: var(--ui-text);
+  color-scheme: dark;
+  font-family: var(--ui-font);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+@media (min-height: 700px) {
+  .modal-dialog {
+    margin-top: 9vh;
+    max-height: calc(91vh - 12px);
+  }
+}
+
+.modal-dialog-title {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
 }
 
 .modal-dialog-line {
   text-align: center;
-  font-size: 18pt;
-  line-height: 18pt;
+  font-size: 15px;
+  line-height: 20px;
   margin: 8px 0;
 }
 
@@ -148,42 +230,94 @@ body {
 }
 
 .modal-dialog-line input {
-  margin: 0 8px;
-  font-size: 18pt;
-  line-height: 18pt;
-  width: 3em;
+  box-sizing: border-box;
+  width: 64px;
+  height: 34px;
+  margin: 0 6px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 4px 6px;
+  background-color: var(--ui-field);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 15px;
+}
+
+.modal-dialog-line input:focus {
+  outline: 1px solid var(--ui-selected);
+  border-color: var(--ui-selected);
 }
 
 .modal-dialog-anchorbox {
+  margin: 12px 0;
   text-align: center;
 }
 
-modal-dialog-anchorbox-line {
-  text-align: center;
+.modal-dialog-anchorbox-line {
+  line-height: 0;
 }
 
 .anchor-button {
-  height: 26px;
-  width: 26px;
+  height: 34px;
+  width: 34px;
   margin: 1px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 0;
+  background-color: var(--ui-button);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  vertical-align: top;
+  cursor: pointer;
 }
 
 .anchor-button-selected {
-  border-style: inset;
+  border-color: var(--ui-selected);
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
 }
 
 .modal-dialog-warning {
-  color: gold;
-  font-size: 12pt;
+  color: var(--ui-text-warning);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.modal-dialog-buttons {
+  margin: 16px 0 0;
+  text-align: right;
 }
 
 .modal-dialog-button {
-  font-size: 18pt;
-  margin: 8px;
+  min-width: 84px;
+  height: 34px;
+  margin: 0 0 0 8px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 0 16px;
+  background-color: var(--ui-button);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .modal-dialog-accept-button {
-  font-weight: bold;
+  border-color: var(--ui-selected);
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.modal-dialog-accept-button:disabled {
+  opacity: 0.6;
+  cursor: auto;
+}
+
+.modal-dialog-button:focus-visible, .anchor-button:focus-visible {
+  outline: 2px solid var(--ui-selected);
+  outline-offset: 2px;
 }
 
 .grid-imager-image-container {
@@ -205,18 +339,29 @@ modal-dialog-anchorbox-line {
 
 .status-bar {
   visibility: hidden;
-  background-color: rgba(31, 31, 31, 0.6);
+  box-sizing: border-box;
+  border: 1px solid var(--ui-edge);
+  background-color: var(--ui-panel);
   height: 20px;
-  border-radius: 10px;
+  border-radius: var(--ui-radius);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  line-height: 18px;
   position: fixed;
   left: 50%;
   transform: translate(-50%, 0);
   text-align: center;
-  color: aliceblue;
+  color: var(--ui-text);
   z-index: 20;
   padding: 0 10px;
   pointer-events: none;
   white-space: nowrap;
+}
+
+/* Keep messages above the action pane, which only exists on touch devices. Its
+80px are shorter here because the app is scaled, see switchToMobileMode(). */
+body:has(> .action-pane) .status-bar {
+  margin-bottom: 50px;
 }
 
 .status-bar-progress {
@@ -224,23 +369,40 @@ modal-dialog-anchorbox-line {
   height: 2px;
   margin-left: 10px;
   vertical-align: middle;
-  border: 1px solid darkgreen;
-  background-color: greenyellow;
+  border: 1px solid var(--ui-button-border);
+  background-color: var(--ui-selected);
 }
 
 .menu-radio-group {
-  background: rgba(0, 0, 0, 0.5);
-  padding: 16px;
+  position: relative;
+  border-bottom: 1px solid var(--ui-divider);
+}
+
+.menu-radio-group input {
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  margin: 0;
+  accent-color: var(--ui-selected);
+}
+
+/* The label spans the entire row, so that all of it is clickable. */
+.menu-radio-group label {
+  display: block;
+  padding: 8px 8px 8px 32px;
+  cursor: pointer;
 }
 
 .menu-radio-details {
-  margin-left: 32px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
 }
 
 .menu-radio-details a {
-  color: cyan;
+  color: var(--ui-text);
 }
 
-.menu-radio-details a:visited {
-  color: darkseagreen;
+.menu-radio-warning {
+  color: var(--ui-text-warning);
 }

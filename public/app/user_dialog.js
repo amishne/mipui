@@ -1,4 +1,7 @@
 class UserDialog extends Dialog {
+  getTitle_() {
+    return 'Log in';
+  }
   getAcceptButtonText_() {
     return null;
   }
