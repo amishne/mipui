@@ -8,6 +8,13 @@ function createAndAppendDivWithClass(parent, className) {
 //  return parent.lastChild;
 }
 
+// Returns the full URL of a map. Without a secret the map is read-only.
+function getMapUrl(mid, secret) {
+  let query = `mid=${encodeURIComponent(mid)}`;
+  if (secret) query += `&secret=${encodeURIComponent(secret)}`;
+  return new URL(`index.html?${query}`, window.location.href).href;
+}
+
 function hashString(s) {
   // http://stackoverflow.com/a/15710692
   return s.split('').reduce((a, b) => {

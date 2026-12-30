@@ -1,0 +1,226 @@
+/* The user page. Colors, fonts and dialogs come from ui.css. */
+
+body {
+  background-color: var(--ui-panel-raised);
+  color: var(--ui-text);
+  color-scheme: dark;
+  font-family: var(--ui-font);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ui-edge);
+  padding: 10px max(16px, calc(50% - 440px));
+  background-color: var(--ui-panel);
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 912px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--ui-text);
+}
+
+#pageMessage:empty {
+  display: none;
+}
+
+#account {
+  margin-top: 32px;
+  border-top: 1px solid var(--ui-divider);
+  padding-top: 16px;
+}
+
+.page-button {
+  box-sizing: border-box;
+  display: inline-block;
+  min-height: 34px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 6px 14px;
+  background-color: var(--ui-button);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-main-button {
+  border-color: var(--ui-selected);
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.page-button:disabled {
+  opacity: 0.5;
+  cursor: auto;
+}
+
+.page-button:focus-visible, .star-button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--ui-selected);
+  outline-offset: 2px;
+}
+
+.page-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page-note {
+  margin-top: 16px;
+}
+
+.page-note p {
+  margin: 6px 0 0;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+#mapList {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#mapList th {
+  padding: 4px 8px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+#mapList td {
+  border-top: 1px solid var(--ui-divider);
+  padding: 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+#mapList td:first-child, #mapList th:first-child {
+  width: 34px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* The dates. */
+#mapList td:nth-child(n + 3) {
+  width: 110px;
+  white-space: nowrap;
+}
+
+#mapList td a {
+  font-weight: 500;
+}
+
+.map-description {
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.map-read-only {
+  margin-left: 8px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+}
+
+/* Large enough to be tapped, without making the row any taller. */
+.star-button {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: -7px 0;
+  border: 0;
+  border-radius: var(--ui-radius);
+  padding: 0;
+  background: url("assets/ic_star_white_24px.svg") no-repeat center;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (any-hover: hover) {
+  .star-button:hover {
+    background-color: var(--ui-panel-raised-hover);
+  }
+}
+
+/* On phones the dates go below the name. */
+@media (max-width: 600px) {
+  #mapList thead {
+    display: none;
+  }
+
+  #mapList tr {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr;
+    border-top: 1px solid var(--ui-divider);
+    padding: 10px 0;
+  }
+
+  #mapList td, #mapList td:nth-child(n + 3) {
+    width: auto;
+    border: 0;
+    padding: 0;
+  }
+
+  #mapList td:nth-child(2) {
+    grid-column: 2 / 4;
+  }
+
+  #mapList td:nth-child(n + 3) {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+
+  #mapList td:nth-child(3) {
+    grid-column: 2;
+  }
+
+  #mapList td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--ui-text-muted);
+  }
+}

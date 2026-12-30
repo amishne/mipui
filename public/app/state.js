@@ -87,6 +87,8 @@ class State {
     this.mode = '';
 
     this.dialog = null;
+
+    this.currentMapStar = new CurrentMapStar();
   }
 
   isReadOnly() {
@@ -263,6 +265,9 @@ class State {
     let newUrl = 'index.html?mid=' + encodeURIComponent(this.mid_);
     if (!this.tilingCachingEnabled) newUrl += '&tc=no';
     window.history.replaceState(null, '', newUrl);
+    // Whatever was known about the previous map, if any.
+    this.metadata = null;
+    this.currentMapStar.refresh();
   }
 
   setSecret(secret, writeSecret, callback) {

@@ -16,6 +16,7 @@ const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`;
 const NAMESPACE = 'demo-mipui';
 const CONTENT_TYPES = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+  '.svg': 'image/svg+xml',
 };
 if ([DATABASE, STORAGE, AUTH].some(url => url.endsWith('undefined'))) {
   throw new Error('Must run with emulators, use: npm test');

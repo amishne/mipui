@@ -42,6 +42,7 @@ function handleUserChanged(user) {
   const previousUid = state.user && state.user.uid;
   state.user = user;
   if (state.menu) state.menu.updateUserMenu();
+  state.currentMapStar.refresh();
   if (previousUser && previousUid != user.uid) {
     state.opCenter.handleUserChanged();
   }

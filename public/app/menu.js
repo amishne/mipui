@@ -2167,6 +2167,24 @@ class Menu {
             callback: () => new UserDialog().show(),
           },
           {
+            name: 'Star map',
+            type: 'button',
+            presentation: 'icon',
+            id: 'starButton',
+            materialIcon: 'star_border',
+            enabledInReadonlyMode: true,
+            callback: () => this.starOrUnstarMap_(),
+          },
+          {
+            name: 'My maps',
+            type: 'button',
+            presentation: 'icon',
+            id: 'myMapsButton',
+            materialIcon: 'list',
+            enabledInReadonlyMode: true,
+            callback: () => { window.open('user.html', '_blank'); },
+          },
+          {
             name: 'Log out',
             type: 'button',
             presentation: 'icon',
@@ -2188,6 +2206,33 @@ class Menu {
         isLoggedIn() ? getUserEmail() : 'Logged out';
     this.setItemVisibility_('logInButton', !isLoggedIn());
     this.setItemVisibility_('logOutButton', isLoggedIn());
+    this.setItemVisibility_('starButton', isLoggedIn());
+    this.setItemVisibility_('myMapsButton', isLoggedIn());
+    const isStarred = state.currentMapStar.isStarred();
+    const starButton = document.getElementById('starButton');
+    starButton.firstElementChild.src =
+        `assets/ic_star${isStarred ? '' : '_border'}_white_24px.svg`;
+    starButton.parentElement.querySelector('.menu-item-label').textContent =
+        isStarred ? 'Unstar map' : 'Star map';
+    this.userMenuItem_.submenu.element.querySelector('.menu-tip').textContent =
+        isLoggedIn() ?
+          'Maps you star are listed in "My maps". Maps you create are ' +
+          'starred automatically.' :
+          'Log in to star maps, and to see all of them in one place.';
+  }
+
+  starOrUnstarMap_() {
+    if (!state.getMid()) {
+      state.infoStatusBar.showMessage(
+          'This map is still empty. It will be starred once you edit it.');
+    } else if (state.currentMapStar.isStarred()) {
+      new UnstarDialog(
+          state.getMid(), state.getSecret(), state.getTitle() || 'Unnamed')
+          .show();
+    } else {
+      state.currentMapStar.star()
+          .catch(() => setStatus(Status.AUTH_ERROR));
+    }
   }
 
   setItemVisibility_(id, isVisible) {

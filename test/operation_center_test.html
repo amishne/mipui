@@ -75,6 +75,12 @@
       mock('state.isReadOnly', () => false);
       mock('state.nameChanged', () => { });
       mock('state.reloadTheme', () => { });
+      mock('state.currentMapStar', {
+        star: () => Promise.resolve(),
+        mapSaved: () => { },
+        scheduleUpdate: () => { },
+      });
+      mock('isLoggedIn', () => false);
       mock('state.menu.descChanged', () => { });
       mock('state.setupNewMid', (cb) => cb());
       mock('createTheMapAndUpdateElements', () => { });

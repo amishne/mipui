@@ -172,6 +172,7 @@ class OperationCenter {
       // Replace the current map with the incoming one.
       state.load(fullMap);
       this.lastFullMapNum_ = fullMap.lastOpNum;
+      state.currentMapStar.scheduleUpdate();
       // This is a bit problematic since if there are additional remote ops, the
       // status will be set to 'ready' here and will remain so until those ops
       // are detected. But there's nothing much to do.
@@ -557,6 +558,9 @@ class OperationCenter {
       }
       firebase.database().ref(`/maps/${state.getMid()}`).set(data)
         .then(() => {
+          if (isLoggedIn()) {
+            state.currentMapStar.star().catch(error => console.error(error));
+          }
           this.connectToExistingMap(
             state.getMid(), state.getSecret(), false, false, callback);
         })
@@ -582,6 +586,7 @@ class OperationCenter {
       document.getElementById('createdOn').textContent =
         new Date(state.metadata.created).toUTCString();
     }
+    state.currentMapStar.scheduleUpdate();
   }
 
   fork(callback, origin) {
@@ -646,6 +651,7 @@ class OperationCenter {
     debug('Local operation accepted');
     debug(op);
     this.mapKnownToExist_ = true;
+    state.currentMapStar.mapSaved();
     this.pendingLocalOperations_.shift();
     if (state.getLastOpNum() < op.num) {
       state.setLastOpNum(op.num);
