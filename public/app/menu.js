@@ -153,7 +153,8 @@ class Menu {
       }
     }
     if (item.id) element.id = item.id;
-    element.onclick = callback;
+    // The entire container is clickable, including the label.
+    container.onclick = callback;
     item.element = element;
     if (item.group) {
       item.group.items.push(item);
@@ -1053,6 +1054,7 @@ class Menu {
             },
             {
               name: 'Magic Wand Selection',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon',
               materialIcon: 'flare',
@@ -1754,6 +1756,7 @@ class Menu {
           items: [
             {
               name: 'Reveal cells in line of sight',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon',
               materialIcon: 'my_location',
@@ -1779,6 +1782,7 @@ class Menu {
             },
             {
               name: 'Hide / reveal single cell',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon_map',
               iconMapRect: {
@@ -1833,6 +1837,7 @@ class Menu {
                 ct.text.gmNote, ct.text.gmNote.standard, 'DM Note', 'Note'),
             {
               name: 'Hidden Secret door',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon_map',
               iconMapRect: {
@@ -1881,6 +1886,7 @@ class Menu {
             },
             {
               name: 'Hide text & secret doors',
+              classNames: ['menu-item-wide-label'],
               type: 'button',
               presentation: 'icon',
               materialIcon: 'compare',
