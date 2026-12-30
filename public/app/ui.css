@@ -115,6 +115,11 @@ changed the styles that are read from the elements inside of them. */
   touch-action: none;
 }
 
+/* There are no scrollbars next to the menu. */
+.canvas-rendering-app #menuContainer {
+  width: 100%;
+}
+
 .canvas-rendering-container #mapFrame {
   width: 100%;
   height: 100%;

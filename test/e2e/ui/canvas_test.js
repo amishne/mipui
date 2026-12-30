@@ -13,10 +13,12 @@ const FEATURE_MAP = require('./feature_map.json');
 const ZOOM_LEVELS = [0.2, 0.73, 1, 1.37, 2, 6];
 const HIGH_DPI = {viewport: {width: 1000, height: 800}, deviceScaleFactor: 2};
 
-// A picture of the screen, without what disappears by itself.
+// A picture of the screen, without what disappears by itself. The menu only
+// leaves place for a scrollbar when there's no canvas.
 async function takeScreenScreenshot(app) {
   await app.page.addStyleTag({content: `
-    .map-resize-button, .status-bar { visibility: hidden !important; }`});
+    .map-resize-button, .status-bar { visibility: hidden !important; }
+    #menuContainer { width: 100% !important; }`});
   await app.settle();
   const image = await app.page.screenshot();
   return `data:image/png;base64,${image.toString('base64')}`;
@@ -195,6 +197,12 @@ describe('canvas', () => {
             {scrollLeft: 0, scrollTop: 0});
         const {right, bottom} = await app.mapRect();
         assert(Math.abs(right - 500) <= 1 && Math.abs(bottom - 400) <= 1);
+      });
+
+  addAppTest('the menu has the width of the screen',
+      {useCanvas: true}, async app => {
+        const {width} = await app.page.locator('#menuContainer').boundingBox();
+        assert.equal(width, 1000);
       });
 
   describe('tools', () => {
