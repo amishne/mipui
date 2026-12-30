@@ -284,6 +284,77 @@ body {
   line-height: 17px;
 }
 
+/* A labeled text field, taking the entire width. */
+.modal-dialog-field {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.modal-dialog-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  margin-top: 3px;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 4px 8px;
+  background-color: var(--ui-field);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  /* Anything smaller makes phones zoom in when typing. */
+  font-size: 16px;
+}
+
+.modal-dialog-field input:focus {
+  outline: 1px solid var(--ui-selected);
+  border-color: var(--ui-selected);
+}
+
+.modal-dialog-text {
+  margin: 8px 0;
+}
+
+.modal-dialog-details {
+  margin-top: 12px;
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.modal-dialog-details a {
+  color: var(--ui-text);
+}
+
+.modal-dialog-message:not(:empty) {
+  margin: 12px 0;
+}
+
+.modal-dialog-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+/* A button that looks like a link. */
+.link-button {
+  border: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--ui-selected);
+}
+
 .modal-dialog-buttons {
   margin: 16px 0 0;
   text-align: right;
@@ -307,6 +378,16 @@ body {
 .modal-dialog-accept-button {
   border-color: var(--ui-selected);
   background-color: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+/* The logo is only allowed on a few specific backgrounds, white is one. */
+.google-button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 16px;
+  background: white url("assets/google.svg") no-repeat 12px center;
   color: var(--ui-selected-text);
 }
 
