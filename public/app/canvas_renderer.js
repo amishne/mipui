@@ -1,10 +1,8 @@
 // Renders the map to a canvas instead of to DOM elements.
 //
-// This is a work in progress, enabled by adding "canvas=yes" to the URL. Until
-// it's complete, the DOM elements still exist and are in charge of whatever the
-// canvas doesn't do yet: tools, widgets and exporting. The canvas is behind
-// them, and what it already draws is hidden from the DOM; see .canvas-rendering
-// in grid_interactions.css.
+// Enabled by adding "canvas=yes" to the URL. Cells then don't have any elements.
+// The canvas is behind #theMap, which only has what the canvas doesn't draw,
+// such as widgets; see MapOverlay.
 //
 // The canvas always has the size of the viewport, no matter how large the map
 // is. It never moves; instead, the visible part of the map is drawn again
@@ -48,6 +46,7 @@ class CanvasRenderer {
     // Layer -> indices of what's larger than a single cell. These need to be
     // checked separately, since they can be visible even if the cell isn't.
     this.largeViews_ = new Map(ct.children.map(layer => [layer, new Set()]));
+    this.selectedCells_ = new Set();
     this.requestRedraw();
   }
 
@@ -82,6 +81,43 @@ class CanvasRenderer {
 
   hasView(cell, layer) {
     return !!this.views_.get(layer)[this.getIndex_(cell.row, cell.column)];
+  }
+
+  setSelected(cell, isSelected) {
+    if (isSelected) this.selectedCells_.add(cell);
+    else this.selectedCells_.delete(cell);
+    this.requestRedraw();
+  }
+
+  // See Cell.getContentSize.
+  getContentSize(cell, layer, initialContent) {
+    return this.painter_.getSize(
+        this.getViewOrCreate_(cell, layer, initialContent), this.isEditor_());
+  }
+
+  // See Cell.getTextGeometry.
+  getTextGeometry(cell, layer, initialContent) {
+    const view = this.getViewOrCreate_(cell, layer, initialContent);
+    if (!view) return null;
+    const {clientWidth, clientHeight} =
+        this.painter_.getSize(view, this.isEditor_());
+    const {fontSize, height} =
+        this.painter_.getTextLayout(view, this.isEditor_());
+    return {
+      fontSize: `${fontSize}px`,
+      textHeight: height,
+      width: clientWidth,
+      height: clientHeight,
+    };
+  }
+
+  getViewOrCreate_(cell, layer, content) {
+    return this.views_.get(layer)[this.getIndex_(cell.row, cell.column)] ||
+        content && {cell, layer, content, actions: []};
+  }
+
+  isEditor_() {
+    return document.getElementById('theMap').classList.contains('editor-view');
   }
 
   getIndex_(row, column) {
@@ -134,7 +170,7 @@ class CanvasRenderer {
     this.prepareCanvas_(this.buffer_, width, height);
     const isComplete = this.drawMap_(
         buffer, Math.round(left * pixelRatio), Math.round(top * pixelRatio),
-        state.navigation.scale * pixelRatio);
+        state.navigation.scale * pixelRatio, true);
     // Avoids flickering. There will be another redraw in a moment.
     if (!isComplete) return;
     this.prepareCanvas_(canvas, width, height);
@@ -158,7 +194,9 @@ class CanvasRenderer {
   //   crop: how much to remove from each of the sides, in pixels of the map.
   //   isExport: whether the picture is going to be saved. Browsers don't allow
   //     that if it includes images from other sites, so those are left out.
-  async renderPicture({scale = 1, crop = 0, isExport = false} = {}) {
+  //   hasSelection: whether to include what's selected by the user, if any.
+  async renderPicture(
+      {scale = 1, crop = 0, isExport = false, hasSelection = false} = {}) {
     const {mapWidth, mapHeight} = state.theMap;
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.floor((mapWidth - 2 * crop) * scale));
@@ -177,7 +215,8 @@ class CanvasRenderer {
           this.prepareCanvas_(part, width, height);
           this.images_.skipUnsavable = isExport;
           this.drawMap_(part.getContext('2d'),
-              -crop * scale - left, -crop * scale - top, scale);
+              -crop * scale - left, -crop * scale - top, scale,
+              hasSelection);
           this.images_.skipUnsavable = false;
         } while (this.images_.isMissingImages);
         context.drawImage(part, left, top);
@@ -195,11 +234,10 @@ class CanvasRenderer {
   // Draws the map to any canvas, such that its top-left corner is at the given
   // position. Returns false if it's better to try again soon, when more images
   // are loaded.
-  drawMap_(context, left, top, scale) {
+  drawMap_(context, left, top, scale, hasSelection) {
     this.images_.resetMissing();
     const {mapWidth, mapHeight} = state.theMap;
-    const isEditor =
-        document.getElementById('theMap').classList.contains('editor-view');
+    const isEditor = this.isEditor_();
     context.save();
     context.translate(left, top);
     context.scale(scale, scale);
@@ -217,6 +255,7 @@ class CanvasRenderer {
       ct.floors, ct.walls, ct.elevation, ct.shapes, ct.images, ct.separators,
       ct.text, ct.gmoverlay, ct.mask,
     ].forEach(layer => { this.drawLayer_(context, layer, isEditor); });
+    if (hasSelection) this.drawSelection_(context);
     context.restore();
     return !this.images_.isMissingRequiredImages;
   }
@@ -270,6 +309,18 @@ class CanvasRenderer {
     context.restore();
   }
 
+  drawSelection_(context) {
+    if (this.selectedCells_.size == 0) return;
+    const {left, top, right, bottom} = this.getVisibleArea_(context);
+    this.selectedCells_.forEach(cell => {
+      const {offsetLeft, offsetTop, width, height} = cell;
+      if (offsetLeft < right && offsetLeft + width > left &&
+          offsetTop < bottom && offsetTop + height > top) {
+        this.painter_.drawSelectedCell(context, cell);
+      }
+    });
+  }
+
   // Draws to a separate canvas, and then adds the shadows of the result.
   drawWithShadows_(context, shadows, draw) {
     const transform = context.getTransform();
@@ -306,27 +357,33 @@ class CanvasRenderer {
     context.restore();
   }
 
+  // Returns the part of the map that fits in the canvas.
+  getVisibleArea_(context) {
+    const inverse = context.getTransform().inverse();
+    const {x: left, y: top} = inverse.transformPoint(new DOMPoint(0, 0));
+    const {x: right, y: bottom} = inverse.transformPoint(
+        new DOMPoint(context.canvas.width, context.canvas.height));
+    return {left, top, right, bottom};
+  }
+
   // Returns what's in the part of the map that fits in the canvas.
   getVisibleViews_(context, layer) {
     const {
       minRow, maxRow, minColumn, maxColumn, cellWidth, cellHeight,
       dividerWidth, dividerHeight,
     } = state.theMap;
-    const inverse = context.getTransform().inverse();
-    const start = inverse.transformPoint(new DOMPoint(0, 0));
-    const end = inverse.transformPoint(
-        new DOMPoint(context.canvas.width, context.canvas.height));
+    const {left, top, right, bottom} = this.getVisibleArea_(context);
     // Some things are drawn outside of their cell, especially shadows.
     const margin = 50;
     const getFirst = (position, size, min) => Math.max(
         min, min + Math.floor((position - margin) / size));
     const getLast = (position, size, min, max) => Math.min(
         max, min + Math.ceil((position + margin) / size));
-    const firstRow = getFirst(start.y, cellHeight + dividerHeight, minRow);
-    const lastRow = getLast(end.y, cellHeight + dividerHeight, minRow, maxRow);
-    const firstColumn = getFirst(start.x, cellWidth + dividerWidth, minColumn);
+    const firstRow = getFirst(top, cellHeight + dividerHeight, minRow);
+    const lastRow = getLast(bottom, cellHeight + dividerHeight, minRow, maxRow);
+    const firstColumn = getFirst(left, cellWidth + dividerWidth, minColumn);
     const lastColumn =
-        getLast(end.x, cellWidth + dividerWidth, minColumn, maxColumn);
+        getLast(right, cellWidth + dividerWidth, minColumn, maxColumn);
 
     const views = this.views_.get(layer);
     const largeViews = this.largeViews_.get(layer);

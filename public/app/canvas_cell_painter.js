@@ -117,6 +117,28 @@ class CanvasCellPainter {
     };
   }
 
+  // Returns the size of what's drawn for a view, both with its borders (offset)
+  // and without them (client), like in elements.
+  getSize(view, isEditor) {
+    const style = this.styles_.getElement(
+        view.layer, isEditor, this.getClassName_(view));
+    const {width, height} = this.getRect_(view.cell, view.content, style);
+    const [top, right, bottom, left] = style.borderWidths;
+    return {
+      offsetWidth: width,
+      offsetHeight: height,
+      clientWidth: width - left - right,
+      clientHeight: height - top - bottom,
+    };
+  }
+
+  drawSelectedCell(context, {role, offsetLeft, offsetTop, width, height}) {
+    // The layer doesn't matter, it only has to be one that always exists.
+    const style = this.styles_.getElement(
+        ct.mask, true, `grid-cell ${role}-cell selected-cell`);
+    this.drawBox_(context, style, offsetLeft, offsetTop, width, height);
+  }
+
   // Calls the function after moving the canvas such that the top-left corner of
   // the element is at 0,0, and rotating it if required.
   transform_(context, element, draw) {
@@ -536,18 +558,28 @@ class CanvasCellPainter {
     return `rgba(${channels.join(', ')}, ${alpha})`;
   }
 
-  drawText_(context, element) {
-    const {view, isEditor, style, height} = element;
+  // Returns the same as CanvasStyles.getTextLayout, with these widths:
+  //   normalWidth: of the element that has the text.
+  //   textWidth: of the text's box, which is different if it's rotated.
+  getTextLayout(view, isEditor) {
     const {cell, layer, content} = view;
     // The border that appears while hovering shouldn't affect the text.
     const className = this.createClassName_(view, []);
-    const {width: normalWidth, height: normalHeight} = this.getRect_(
+    const {width, height} = this.getRect_(
         cell, content, this.styles_.getElement(layer, isEditor, className));
-    const transform = content[ck.transform];
-    const textWidth = transform ? normalHeight : normalWidth;
-    const textHeight = transform ? normalWidth : normalHeight;
+    const isRotated = !!content[ck.transform];
+    const textWidth = isRotated ? height : width;
+    const textHeight = isRotated ? width : height;
     const layout = this.styles_.getTextLayout(
         className, String(content[ck.text]), textWidth, textHeight);
+    return Object.assign({normalWidth: width, textWidth}, layout);
+  }
+
+  drawText_(context, element) {
+    const {view, isEditor, style, height} = element;
+    const transform = view.content[ck.transform];
+    const layout = this.getTextLayout(view, isEditor);
+    const {normalWidth, textWidth} = layout;
     const [top, , bottom, left] = style.borderWidths;
     context.save();
     // Centered, even if it doesn't fit.

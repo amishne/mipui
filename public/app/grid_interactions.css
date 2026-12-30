@@ -217,12 +217,15 @@ here. */
   transition: unset;
 }
 
-/* What the canvas already draws, when it's enabled. The elements still exist
-since tools use their size. */
+/* When rendering to a canvas, which already draws the background. */
 .the-map.canvas-rendering {
   background: none;
 }
 
-.canvas-rendering .layer-container {
-  visibility: hidden;
+/* The margin is the same as around tiles. */
+.map-overlay {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  z-index: 10;
 }

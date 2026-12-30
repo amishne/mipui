@@ -114,6 +114,7 @@ function start() {
     state.canvasRenderer = new CanvasRenderer(mapContainer);
     state.mapViewport = new MapViewport(mapContainer, handleMapMoved);
     state.touchPanning = new TouchPanning(state.mapViewport);
+    state.mapPointer = new MapPointer(document.getElementById('theMap'));
   }
   initializeMenuAndStatus(hasUi);
   createTheMapAndUpdateElements();

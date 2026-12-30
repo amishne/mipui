@@ -5,7 +5,8 @@
 let panning = false;
 
 class Cell {
-  constructor(key, role, gridElement, tile) {
+  // There's no element and no tile when rendering to a canvas.
+  constructor(key, role, gridElement = null, tile = null) {
     this.key = key;
     this.role = role;
     this.gridElement = gridElement;
@@ -24,10 +25,12 @@ class Cell {
     this.elements_ = new Map();
     // Replicated element in other tiles (layer -> (tile -> element)):
     this.replicatedElements_ = new Map();
-    ct.children.forEach(
-        layer => this.replicatedElements_.set(layer, new Map()));
+    if (tile) {
+      ct.children.forEach(
+          layer => this.replicatedElements_.set(layer, new Map()));
+    }
 
-    // Exposed to be used by text gestures.
+    // See getTextGeometry.
     this.textHeight = null;
 
     // Counts neighboring walls for cover effect.
@@ -36,7 +39,7 @@ class Cell {
 
     // Initialization.
     this.neighborKeys_ = new Map();
-    this.wireInteractions_();
+    if (gridElement) this.wireInteractions_();
 
     // Caching font size to prevent recalculation.
     this.cachedFontSize_ = {content: null, size: null};
@@ -58,7 +61,7 @@ class Cell {
         state.opCenter
             .recordCellChange(this.key, layer.id, oldContent, newContent);
       }
-      this.tile.invalidate();
+      if (this.tile) this.tile.invalidate();
       this.updateElements_(layer, oldContent, newContent, false);
     }
   }
@@ -627,6 +630,40 @@ class Cell {
     this.setImage_(element, variation.imagePath, variation, transform);
   }
 
+  // Returns the element that widgets of this cell should be added to.
+  getWidgetContainer() {
+    return this.gridElement || state.mapOverlay.getElement(this);
+  }
+
+  // Returns the size of what this cell shows in a layer, or of how the given
+  // content would have been shown if there's nothing there yet. The names are
+  // the same as those of elements.
+  getContentSize(layer, initialContent) {
+    if (state.canvasRenderer) {
+      return state.canvasRenderer.getContentSize(this, layer, initialContent);
+    }
+    const {offsetWidth, offsetHeight, clientWidth, clientHeight} =
+        this.getBaseElementAndMaybeCreateAllElements(
+            layer, initialContent, true);
+    return {offsetWidth, offsetHeight, clientWidth, clientHeight};
+  }
+
+  // Returns the size of the font and of the text in a layer, and of what it's
+  // in. Returns null if there isn't any text.
+  getTextGeometry(layer, initialContent) {
+    if (state.canvasRenderer) {
+      return state.canvasRenderer.getTextGeometry(this, layer, initialContent);
+    }
+    const element = this.getBaseElementAndMaybeCreateAllElements(
+        layer, initialContent, false);
+    return element && {
+      fontSize: element.children[0].style.fontSize,
+      textHeight: this.textHeight,
+      width: element.scrollWidth,
+      height: element.scrollHeight,
+    };
+  }
+
   getBaseElementAndMaybeCreateAllElements(layer, initialContent, isHighlight) {
     const element = this.elements_.get(layer);
     if (element) return element;
@@ -725,6 +762,7 @@ class Cell {
   updateElementsWithoutEffects_(layer, oldContent, newContent, isHighlight) {
     if (state.canvasRenderer) {
       state.canvasRenderer.setContent(this, layer, newContent);
+      return [];
     }
     if (!this.contentShouldHaveElement_(newContent)) {
       this.removeElements(layer, isHighlight);
@@ -797,7 +835,7 @@ class Cell {
     state.cursorStatusBar.showMessage(`x: ${this.column} y: ${this.row}`);
     this.mouseEnterRequest_ = 0;
     if (!state.gesture) return;
-    this.tile.enter();
+    if (this.tile) this.tile.enter();
     if (e.buttons == 0) {
       state.gesture.startHover(this);
     } else if (!panning && e.buttons == 1) {
@@ -813,7 +851,7 @@ class Cell {
       this.mouseEnterRequest_ = 0;
     } else {
       requestAnimationFrame(() => {
-        this.tile.exit();
+        if (this.tile) this.tile.exit();
         if (!state.gesture) {
           state.cursorStatusBar.hideMessage();
           return;
@@ -980,7 +1018,7 @@ class Cell {
   }
 
   showHighlight(layer, content) {
-    this.tile.showHighlight();
+    if (this.tile) this.tile.showHighlight();
     const existingContent = this.getLayerContent(layer);
     const action = existingContent && content ? 'editing' :
       (existingContent ? 'removing' : 'adding');
@@ -1008,7 +1046,7 @@ class Cell {
   }
 
   hideHighlight(layer) {
-    this.tile.hideHighlight();
+    if (this.tile) this.tile.hideHighlight();
     this.updateLayerElementsToCurrentContent_(layer, 'hideHighlight');
   }
 }

@@ -145,6 +145,10 @@ class Operation {
       });
     }
 
+    if (state.mapOverlay) {
+      state.mapOverlay.showChanged(cellsToMark);
+      return;
+    }
     for (const cell of cellsToMark) {
       cell.gridElement.classList.add('recently-changed');
     }

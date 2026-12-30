@@ -76,6 +76,19 @@ class MapViewport {
     document.getElementById('theMap').style.transform =
         `translate(${left}px, ${top}px) scale(${state.navigation.scale})`;
     state.canvasRenderer.requestRedraw();
+    state.mapPointer.refresh();
+  }
+
+  // Returns which part of the map is on the screen, in pixels of the map.
+  getVisibleArea() {
+    const {scale} = state.navigation;
+    const {left, top} = this.getMapPosition();
+    return {
+      left: -left / scale,
+      top: -top / scale,
+      right: (this.container_.offsetWidth - left) / scale,
+      bottom: (this.container_.offsetHeight - top) / scale,
+    };
   }
 
   // Keeps moving in the same direction, slower and slower, like browsers do

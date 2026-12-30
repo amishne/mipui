@@ -368,7 +368,8 @@ async function takeScreenshotInPage({scale, fontFace}) {
       getComputedStyle(document.getElementById('app')).backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
   if (state.canvasRenderer) {
-    context.drawImage(await state.canvasRenderer.renderPicture({scale}), 0, 0);
+    context.drawImage(await state.canvasRenderer.renderPicture(
+        {scale, hasSelection: true}), 0, 0);
   }
   context.drawImage(mapCanvas, 0, 0);
   return canvas.toDataURL();

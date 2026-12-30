@@ -27,6 +27,8 @@ class State {
     // The visible part of the map, and moving it with a finger. Null unless
     // rendering to a canvas; otherwise the browser is in charge of these.
     this.mapViewport = null;
+    this.mapOverlay = null;
+    this.mapPointer = null;
     this.touchPanning = null;
 
     this.defaultFloorContent_ = {

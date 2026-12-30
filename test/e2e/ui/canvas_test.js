@@ -4,7 +4,7 @@
 const assert = require('assert');
 const {
   App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
-  getCanvasTolerance, setUp, themes, wait,
+  emptyWalls, getCanvasTolerance, setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -196,6 +196,132 @@ describe('canvas', () => {
         const {right, bottom} = await app.mapRect();
         assert(Math.abs(right - 500) <= 1 && Math.abs(bottom - 400) <= 1);
       });
+
+  describe('tools', () => {
+    // The key of the cell in each of many points of the screen, according to
+    // the browser. In a canvas, it's a list of what it could be.
+    const findCells = app => app.page.evaluate(() => {
+      const keys = {};
+      const elementToKey = new Map();
+      state.theMap.cells.forEach(cell => {
+        if (cell.gridElement) elementToKey.set(cell.gridElement, cell.key);
+      });
+      for (let x = 1.5; x < innerWidth; x += 5) {
+        for (let y = 1.5; y < innerHeight; y += 7) {
+          const target = document.elementFromPoint(x, y);
+          if (!target || !target.closest('#theMap')) continue;
+          if (state.mapPointer) {
+            // The edges of cells are often between pixels, and browsers round
+            // them, so anything that's a pixel away is also fine.
+            keys[`${x},${y}`] = [];
+            for (const offsetX of [-1, 0, 1]) {
+              for (const offsetY of [-1, 0, 1]) {
+                state.mapPointer.update_({
+                  clientX: x + offsetX, clientY: y + offsetY, buttons: 0,
+                  target,
+                });
+                const {cell_: cell} = state.mapPointer;
+                keys[`${x},${y}`].push(cell && cell.key);
+              }
+            }
+          } else if (elementToKey.has(target)) {
+            keys[`${x},${y}`] = elementToKey.get(target);
+          }
+        }
+      }
+      return keys;
+    });
+
+    for (const [name, context] of [['desktops', {}], ['phones', PHONE]]) {
+      it(`find the same cells in ${name}`, async () => {
+        const results = [];
+        for (const useCanvas of [false, true]) {
+          const app = await App.open({
+            map: {base: FEATURE_MAP}, context, useCanvas,
+          });
+          results.push([]);
+          for (const zoom of ZOOM_LEVELS) {
+            await app.setZoom(zoom);
+            results[results.length - 1].push(await findCells(app));
+          }
+          await app.close();
+        }
+        ZOOM_LEVELS.forEach((zoom, i) => {
+          const [expected, actual] = results.map(result => result[i]);
+          const expectedPoints = Object.keys(expected);
+          // Rounding can also move the edges of the entire map.
+          const points = expectedPoints.filter(point => actual[point]);
+          assert(points.length > 50, `Only ${points.length} points`);
+          assert(points.length > expectedPoints.length * 0.9,
+              `x${zoom}: ${points.length} of ${expectedPoints.length} points`);
+          const wrong =
+              points.filter(point => !actual[point].includes(expected[point]));
+          assert.equal(wrong.length, 0,
+              `x${zoom}: ${wrong.length} of ${points.length} are different`);
+        });
+      });
+    }
+
+    it('show the same selection', async () => {
+      await assertLooksTheSame({map: {base: FEATURE_MAP}},
+          app => app.page.evaluate(() => {
+            const gesture = new SelectGesture();
+            state.gesture = gesture;
+            let i = 0;
+            state.theMap.cells.forEach(cell => {
+              if (i++ % 5 < 3) gesture.addSelectedCell_(cell);
+            });
+          }),
+          zoomTo(0.73), zoomTo(2),
+          app => app.page.evaluate(() => { state.gesture.clearSelection(); }));
+    });
+
+    // There used to be thousands of elements even in small maps.
+    addAppTest('don\'t need an element for each cell',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          const countElements = () => app.page.evaluate(
+              () => document.querySelectorAll('#theMap *').length);
+          assert.equal(await countElements(), 1);
+          await app.hover('3,3');
+          assert(await countElements() < 10);
+        });
+
+    addAppTest('mark what an undo has changed',
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
+          const getMarked = () => app.page.evaluate(() => Array.from(
+              document.querySelectorAll('.map-overlay > *'),
+              ({style: {left, top}}) => `${left} ${top}`));
+          const [change, expected] = await app.page.evaluate(() => {
+            const cell = state.theMap.cells.get('1,1');
+            cell.setLayerContent(ct.walls, null, true);
+            state.opCenter.recordOperationComplete();
+            state.opCenter.undo();
+            return [cell.key, `${cell.offsetLeft}px ${cell.offsetTop}px`];
+          });
+          assert.equal(change, '1,1');
+          assert.deepStrictEqual(await getMarked(), [expected]);
+          await wait(2300);
+          assert.deepStrictEqual(await getMarked(), []);
+        });
+
+    for (const useCanvas of [false, true]) {
+      addAppTest('hover what\'s under the mouse after the map moves, ' +
+          (useCanvas ? 'in a canvas' : 'without a canvas'),
+      {map: {walls: emptyWalls(12, 12)}, useCanvas}, async app => {
+        await app.page.evaluate(() => {
+          window.hovered = [];
+          state.gesture = Object.assign(new Gesture(), {
+            startHover: cell => { hovered.push(cell.key); },
+          });
+        });
+        await app.hover('5,5');
+        await app.page.evaluate(() => { mapView.scrollBy(64, 32); });
+        await wait(300);
+        const hovered = await app.page.evaluate(() => hovered);
+        assert.deepStrictEqual(hovered, ['5,5', '6,7']);
+      });
+    }
+  });
 
   describe('pictures', () => {
     // Without a canvas, pictures only have fonts that are installed.
