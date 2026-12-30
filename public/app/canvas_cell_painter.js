@@ -476,6 +476,12 @@ class CanvasCellPainter {
       context.lineWidth = 2 * thickness;
       context.stroke();
     } else {
+      if (radius[0] > 0) {
+        // The corners are still rounded on the outside.
+        context.beginPath();
+        this.addBoxToPath_(context, x, y, width, height, radius);
+        context.clip();
+      }
       const drawLine = (x1, y1, x2, y2) => {
         setDash(Math.max(x2 - x1, y2 - y1), false);
         context.beginPath();
