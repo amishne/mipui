@@ -146,7 +146,6 @@ class OperationCenter {
   }
 
   setStatus_(status) {
-    console.log('OpCenter: setStatus_ called with', status);
     this.status_ = status;
     setStatus(status);
   }

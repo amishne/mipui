@@ -20,6 +20,7 @@ const test = require('firebase-functions-test')(config);
 const admin = require('firebase-admin');
 const adminFunctions = require('firebase-admin/functions');
 const {File} = require('@google-cloud/storage');
+const utils = require('../utils');
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -165,6 +166,39 @@ describe('Cold storage functions', function() {
       await runAllTasks();
       assert.deepEqual(Object.keys(await read('maps')), ['c']);
       assert.equal(await read('bookkeeping/mode'), 'off');
+      assert.equal(await read('bookkeeping/offloadLimit'), 0);
+      assert.equal(await read('bookkeeping/stats/offloaded'), 2);
+      assert.isEmpty(queue);
+    });
+
+    it('turns off immediately when offloadLimit hits 0 on the last old map',
+        async () => {
+          await db('maps').set({
+            a: oldMap(),
+            b: createMap({fullMapStamp: Date.now()}),
+          });
+          await db('bookkeeping/offloadLimit').set(1);
+          await setMode('on');
+          await runNextTask();
+          assert.deepEqual(Object.keys(await read('maps')), ['b']);
+          assert.isTrue(await isCold('a'));
+          assert.equal(await read('bookkeeping/mode'), 'off');
+          assert.equal(await read('bookkeeping/offloadLimit'), 0);
+          assert.equal(await read('bookkeeping/lastProcessedMid'), 'a');
+          assert.equal(await read('bookkeeping/stats/scanned'), 1);
+          assert.equal(await read('bookkeeping/stats/offloaded'), 1);
+          assert.isEmpty(queue);
+        });
+
+    it('turns off immediately when started with offloadLimit 0', async () => {
+      await db('maps').set({a: oldMap()});
+      await db('bookkeeping/offloadLimit').set(0);
+      await setMode('on');
+      await runNextTask();
+      assert.exists(await read('maps/a'));
+      assert.isFalse(await isCold('a'));
+      assert.equal(await read('bookkeeping/mode'), 'off');
+      assert.isEmpty(queue);
     });
 
     it('replaces the loop that is already running', async () => {
@@ -263,6 +297,107 @@ describe('Cold storage functions', function() {
       }
       assert.deepEqual(Object.keys(await read('maps')), ['b']);
       assert.equal(await read('bookkeeping/stats/lastSkippedMid'), 'b');
+    });
+
+    it('cleans up storage and skips map on WRITE_TOO_BIG', async () => {
+      await db('maps').set({a: oldMap(), b: oldMap(), c: oldMap()});
+      await setMode('on');
+      const removeStub = sinon.stub(utils, 'removeMapIfUnchanged')
+          .callsFake(async (mid, map) => {
+            if (mid == 'b') {
+              const err = new Error('WRITE_TOO_BIG: too large');
+              err.code = 'WRITE_TOO_BIG';
+              throw err;
+            }
+            return removeStub.wrappedMethod(mid, map);
+          });
+      try {
+        delete require.cache[require.resolve('../index')];
+        fns = require('../index');
+        await runAllTasks();
+      } finally {
+        removeStub.restore();
+        delete require.cache[require.resolve('../index')];
+        fns = require('../index');
+      }
+      assert.deepEqual(Object.keys(await read('maps')), ['b']);
+      assert.isTrue(await isCold('a'));
+      assert.isFalse(await isCold('b'));
+      assert.isTrue(await isCold('c'));
+      assert.equal(await read('bookkeeping/stats/skipped'), 1);
+      assert.equal(await read('bookkeeping/stats/lastSkippedMid'), 'b');
+      assert.equal(await read('bookkeeping/stats/offloaded'), 2);
+      assert.equal(await read('bookkeeping/stats/scanned'), 3);
+    });
+
+    it('cleans up storage on generic removal error when map is still in DB',
+        async () => {
+          await db('maps').set({a: oldMap()});
+          await setMode('on');
+          const removeStub = sinon.stub(utils, 'removeMapIfUnchanged')
+              .rejects(new Error('Transient RTDB error'));
+          let threw = false;
+          try {
+            delete require.cache[require.resolve('../index')];
+            fns = require('../index');
+            await runNextTask();
+          } catch (error) {
+            threw = true;
+            assert.match(error.message, /Transient RTDB error/);
+          } finally {
+            removeStub.restore();
+            delete require.cache[require.resolve('../index')];
+            fns = require('../index');
+          }
+          assert.isTrue(threw);
+          assert.exists(await read('maps/a'));
+          assert.isFalse(await isCold('a'));
+        });
+
+    it('keeps storage copy on ambiguous error if map is already gone from DB',
+        async () => {
+          await db('maps').set({a: oldMap()});
+          await setMode('on');
+          const removeStub = sinon.stub(utils, 'removeMapIfUnchanged')
+              .callsFake(async mid => {
+                await db(`maps/${mid}`).remove();
+                throw new Error('Connection lost after commit');
+              });
+          let threw = false;
+          try {
+            delete require.cache[require.resolve('../index')];
+            fns = require('../index');
+            await runNextTask();
+          } catch (error) {
+            threw = true;
+            assert.match(error.message, /Connection lost/);
+          } finally {
+            removeStub.restore();
+            delete require.cache[require.resolve('../index')];
+            fns = require('../index');
+          }
+          assert.isTrue(threw);
+          assert.notExists(await read('maps/a'));
+          assert.isTrue(await isCold('a'));
+        });
+
+    it('ends loop on poison-pill skip at end of database', async () => {
+      for (const [mode, expectedMode] of [['dryRun', 'off'], ['on', 'on']]) {
+        await db('maps').set({a: oldMap()});
+        await setMode(mode);
+        await db('bookkeeping').update({
+          lastProcessedMid: 'a',
+          retryCount: 3,
+        });
+        await runNextTask();
+        const bookkeeping = await read('bookkeeping');
+        assert.notExists(bookkeeping.lastProcessedMid);
+        assert.equal(bookkeeping.retryCount, 0);
+        assert.isNumber(bookkeeping.stats.completedAt);
+        assert.notExists(bookkeeping.stats.skipped);
+        assert.equal(bookkeeping.mode, expectedMode);
+        assert.isEmpty(queue);
+      }
     });
   });
 

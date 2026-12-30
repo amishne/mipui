@@ -81,6 +81,11 @@ async function startLoop(mode) {
       mode == MODES.restoreAll ? 'restoreAllMaps' : 'offloadOldMaps', loopId);
 }
 
+function isWriteTooBig(error) {
+  return !!(error && (error.code == 'WRITE_TOO_BIG' ||
+      /WRITE_TOO_BIG/i.test(error.message || '')));
+}
+
 // Moves a single map to cold storage. Returns whether it was moved.
 async function offloadMap(mid, map) {
   // The upload is checksummed, and throws unless it was entirely successful.
@@ -89,7 +94,25 @@ async function offloadMap(mid, map) {
     resumable: false,
     validation: 'crc32c',
   });
-  if (await removeMapIfUnchanged(mid, map)) return true;
+  let removed;
+  try {
+    removed = await removeMapIfUnchanged(mid, map);
+  } catch (error) {
+    // Only delete the uploaded copy if we know the map is still in the
+    // database; on uncertainty, keep it to avoid losing data.
+    const stillInDb = isWriteTooBig(error) ||
+        await admin.database().ref(`maps/${mid}/secret`).once('value')
+            .then(snap => snap.exists())
+            .catch(() => false);
+    if (stillInDb) {
+      await coldFile(mid).delete({ignoreNotFound: true}).catch(deleteError => {
+        console.error(
+            `Failed to delete orphaned file for ${mid}:`, deleteError);
+      });
+    }
+    throw error;
+  }
+  if (removed) return true;
   // Someone modified the map just now, so it's not old anymore.
   await coldFile(mid).delete({ignoreNotFound: true});
   return false;
@@ -108,20 +131,36 @@ exports.offloadOldMaps = functions.runWith({
   timeoutSeconds: 120,
 }).tasks.taskQueue(LOOP_OPTIONS).onDispatch(async data => {
   const {BATCH_SIZE, SCHEDULE_DELAY, CUTOFF_DAYS, MAX_RETRIES} = exports.config;
-  const {mode, loopId, lastProcessedMid = null, retryCount = 0} =
+  const {mode, loopId, lastProcessedMid = null, retryCount = 0, offloadLimit} =
       (await readBookkeeping()) || {};
   if (mode != MODES.on && mode != MODES.dryRun) return;
   if (!data || data.loopId != loopId) return;
+  if (mode == MODES.on && typeof offloadLimit == 'number' &&
+      offloadLimit <= 0) {
+    console.log('Reached the offload limit, turning off.');
+    await turnOffUnlessChanged(mode);
+    return;
+  }
 
   if (retryCount >= MAX_RETRIES) {
     const nextMid = (await getAllMapKeys())
         .find(mid => !lastProcessedMid || mid > lastProcessedMid);
+    if (!nextMid) {
+      console.log('No more maps after poison-pill scan. Loop complete.');
+      await bookkeeping().update({
+        'lastProcessedMid': null,
+        'retryCount': 0,
+        'stats/completedAt': ServerValue.TIMESTAMP,
+      });
+      if (mode == MODES.dryRun) await turnOffUnlessChanged(mode);
+      return;
+    }
     console.error(`Skipping map ${nextMid} after ${retryCount} failures.`);
     await bookkeeping().update({
-      'lastProcessedMid': nextMid || null,
+      'lastProcessedMid': nextMid,
       'retryCount': 0,
       'stats/skipped': ServerValue.increment(1),
-      'stats/lastSkippedMid': nextMid || null,
+      'stats/lastSkippedMid': nextMid,
     });
     await enqueue('offloadOldMaps', loopId, SCHEDULE_DELAY);
     return;
@@ -140,42 +179,95 @@ exports.offloadOldMaps = functions.runWith({
   });
   const mids = Object.keys(maps).sort();
 
+  let scanned = 0;
+  let lastScannedMid = null;
   let oldMaps = 0;
   let oldBytes = 0;
   let offloaded = 0;
+  let stoppedForLimit = false;
   try {
     for (const mid of mids) {
       const map = maps[mid];
-      if (!isOld(map)) continue;
+      if (!isOld(map)) {
+        scanned++;
+        lastScannedMid = mid;
+        continue;
+      }
       if (mode == MODES.on) {
         // Check the switch before every single map, so that it's immediate.
-        const {mode: currentMode, offloadLimit} = (await readBookkeeping()) || {};
+        const {mode: currentMode, offloadLimit: currentLimit} =
+            (await readBookkeeping()) || {};
         if (currentMode != MODES.on) return;
-        if (offloadLimit === 0) {
+        if (typeof currentLimit == 'number' && currentLimit <= 0) {
           console.log('Reached the offload limit, turning off.');
-          await bookkeeping('mode').set(MODES.off);
-          return;
+          await turnOffUnlessChanged(MODES.on);
+          stoppedForLimit = true;
+          break;
         }
-        if (await offloadMap(mid, map)) {
-          offloaded++;
-          const update = {'stats/offloaded': ServerValue.increment(1)};
-          if (offloadLimit) update.offloadLimit = ServerValue.increment(-1);
-          await bookkeeping().update(update);
+        let moved;
+        try {
+          moved = await offloadMap(mid, map);
+        } catch (error) {
+          if (isWriteTooBig(error)) {
+            console.error(
+                `Skipping map ${mid}: too big to delete from RTDB.`);
+            await bookkeeping().update({
+              'lastProcessedMid': mid,
+              'stats/skipped': ServerValue.increment(1),
+              'stats/lastSkippedMid': mid,
+            });
+            scanned++;
+            lastScannedMid = mid;
+            continue;
+          }
+          throw error;
         }
+        scanned++;
+        lastScannedMid = mid;
+        if (!moved) continue;
+        offloaded++;
+        oldMaps++;
+        oldBytes += JSON.stringify(map).length;
+        const update = {'stats/offloaded': ServerValue.increment(1)};
+        if (typeof currentLimit == 'number' && currentLimit > 0) {
+          update.offloadLimit = ServerValue.increment(-1);
+        }
+        await bookkeeping().update(update);
+        if (currentLimit === 1) {
+          console.log('Reached the offload limit, turning off.');
+          await turnOffUnlessChanged(MODES.on);
+          stoppedForLimit = true;
+          break;
+        }
+        continue;
       }
+      scanned++;
+      lastScannedMid = mid;
       oldMaps++;
       oldBytes += JSON.stringify(map).length;
     }
   } finally {
     release();
   }
-  console.log(`Scanned ${mids.length}, old ${oldMaps}, offloaded ${offloaded}.`);
+  console.log(`Scanned ${scanned}, old ${oldMaps}, offloaded ${offloaded}.`);
+
+  if (stoppedForLimit) {
+    const update = {
+      'retryCount': 0,
+      'stats/scanned': ServerValue.increment(scanned),
+      'stats/old': ServerValue.increment(oldMaps),
+      'stats/oldBytes': ServerValue.increment(oldBytes),
+    };
+    if (lastScannedMid) update.lastProcessedMid = lastScannedMid;
+    await bookkeeping().update(update);
+    return;
+  }
 
   const isLastBatch = mids.length < batchSize;
   await bookkeeping().update({
     'lastProcessedMid': isLastBatch ? null : mids[mids.length - 1],
     'retryCount': 0,
-    'stats/scanned': ServerValue.increment(mids.length),
+    'stats/scanned': ServerValue.increment(scanned),
     'stats/old': ServerValue.increment(oldMaps),
     'stats/oldBytes': ServerValue.increment(oldBytes),
   });
