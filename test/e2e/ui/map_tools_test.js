@@ -185,7 +185,6 @@ describe('select', () => {
       ['a token', 'images', 'image.black', 'imageHash=-663071863'],
       ['stairs', 'elevation', 'horizontal.generic', ''],
     ];
-    const BUG = 'the other cells still point to the object that was removed';
     const createObject = (layer, type, value) => {
       const contents = {};
       for (const cell of ['1,2', '1,3', '2,1', '2,2', '2,3']) {
@@ -206,7 +205,7 @@ describe('select', () => {
               await app.leave();
               await app.capture();
               await app.assertMap({contents: {}});
-            }, BUG);
+            });
       }
     }
 
@@ -223,7 +222,7 @@ describe('select', () => {
       await app.leave();
       await app.capture();
       await app.assertMap({contents: {}});
-    }, BUG);
+    });
 
     const tokenMap = createObject(...OBJECTS[1].slice(1));
 
@@ -234,7 +233,7 @@ describe('select', () => {
           await app.leave();
           await app.capture();
           await app.assertMap({contents: {}});
-        }, BUG);
+        });
 
     addToolTest('allows adding where an object was partially deleted',
         {tool, map: tokenMap}, async app => {
@@ -247,7 +246,7 @@ describe('select', () => {
           const {contents} = describeState(await app.state());
           assert.equal((contents['2,2'] || {}).images,
               'image.black imageHash=-663071863');
-        }, 'nothing can be added to the cells that remained');
+        });
   });
 
   describe('copy and paste', () => {
