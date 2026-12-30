@@ -46,6 +46,7 @@ function invalidateCached(obj, fieldName) {
 function handleResizeEvent() {
   invalidateCached(mapContainer, 'offsetWidth');
   invalidateCached(mapContainer, 'offsetHeight');
+  if (state.canvasRenderer) state.canvasRenderer.requestRedraw();
 }
 
 function handleKeyDownEvent(keyDownEvent) {
@@ -126,6 +127,7 @@ function updateMapTransform(shouldRefreshMapResizeButtonLocations) {
       (state.theMap.mapHeight * nav.scale + mapHeight) + 'px';
   theMap.style.left = (mapWidth / 2) + 'px';
   theMap.style.top = (mapHeight / 2) + 'px';
+  if (state.canvasRenderer) state.canvasRenderer.requestRedraw();
   if (shouldRefreshMapResizeButtonLocations) {
     refreshMapResizeButtonLocations();
   }
@@ -197,6 +199,7 @@ function handleMouseMoveEvent(mouseEvent) {
 let scrollCallRequested = false;
 let prevCellKey = null;
 function handleScrollEvent(event) {
+  if (state.canvasRenderer) state.canvasRenderer.requestRedraw();
   if (scrollCallRequested) return;
   scrollCallRequested = true;
   event.stopPropagation();

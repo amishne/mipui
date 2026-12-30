@@ -148,9 +148,8 @@ describe('boxes', () => {
           }
           return y;
         });
-        await app.page.evaluate(distance => {
-          mapContainer.scrollTop += distance;
-        }, y - menuBottom - 6);
+        await app.page.evaluate(
+            distance => mapView.scrollBy(0, distance), y - menuBottom - 6);
         await app.settle();
         const point = await app.position('1,1');
         const {mouse} = app.page;

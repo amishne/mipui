@@ -80,6 +80,9 @@ class State {
 
     this.tilingEnabled = false;
     this.tilingCachingEnabled = false;
+
+    // Only exists when rendering to a canvas.
+    this.canvasRenderer = null;
     this.cachedTilesGreyedOut = false;
 
     this.currentSightRange = 30;
@@ -246,6 +249,7 @@ class State {
       Promise.all(gridImagerPromises).then(() => {
         this.tileGridImager.recalculateStyleString();
         this.theMap.invalidateTiles();
+        if (this.canvasRenderer) this.canvasRenderer.reloadTheme();
         if (appliedCoverEffect !== this.shouldApplyCoverEffect()) {
           // When the cover effect toggles, cells need to redraw themselves.
           // Do so asynchronously, probably to ensure doms are up-to-date with
@@ -260,10 +264,17 @@ class State {
     });
   }
 
+  // The parameters for keeping the current rendering mode, if it isn't the
+  // default one.
+  getRenderingUrlParams_() {
+    if (this.canvasRenderer) return '&canvas=yes';
+    return this.tilingCachingEnabled ? '' : '&tc=no';
+  }
+
   setMid(mid) {
     this.mid_ = mid;
     let newUrl = 'index.html?mid=' + encodeURIComponent(this.mid_);
-    if (!this.tilingCachingEnabled) newUrl += '&tc=no';
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     // Whatever was known about the previous map, if any.
     this.metadata = null;
@@ -279,7 +290,7 @@ class State {
     }
     let newUrl = `index.html?mid=${encodeURIComponent(this.mid_)}` +
       `&secret=${encodeURIComponent(secret)}`;
-    if (!this.tilingCachingEnabled) newUrl += '&tc=no';
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     document.getElementById('theMap').classList.add('editor-view');
     if (writeSecret) {

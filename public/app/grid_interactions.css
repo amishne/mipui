@@ -216,3 +216,8 @@ here. */
   outline-color: red;
   transition: unset;
 }
+
+/* What the canvas already draws, when it's enabled. */
+.the-map.canvas-rendering {
+  background: none;
+}

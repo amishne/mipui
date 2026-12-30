@@ -13,15 +13,19 @@ const {ct, ck, pk} = require('../../../public/app/content.js');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const SCREENSHOTS = path.join(__dirname, 'screenshots');
-// Where to find what went wrong when screenshots differ.
-const OUTPUT = path.join(__dirname, 'output');
 const shouldUpdateScreenshots = () => !!process.env.UPDATE_SCREENSHOTS;
+// Whether to test the app when it renders to a canvas instead of DOM elements.
+// The screenshots are the same, since users shouldn't notice any difference.
+const shouldUseCanvas = () => !!process.env.USE_CANVAS;
+// Where to find what went wrong when screenshots differ.
+const OUTPUT =
+    path.join(__dirname, 'output', shouldUseCanvas() ? 'canvas' : 'dom');
 
 // How different screenshots are allowed to be. The same browser always creates
 // the exact same images, so this is only for other browsers and platforms.
 const TOLERANCE = {
   // The difference between colors that is ignored, out of 255.
-  color: 24,
+  color: 8,
   // The part of the pixels that may have a larger difference than that.
   pixels: 0.0005,
 };
@@ -89,6 +93,12 @@ function serveApp() {
     server.listen(0, '127.0.0.1', () => resolve(server));
   });
 }
+
+// It isn't a module, and only exists in the app as a global.
+const themes = new Function(`
+  ${fs.readFileSync(path.join(ROOT, 'public/app/themes.js'), 'utf8')}
+  return themes;
+`)();
 
 // The app has a separate mode for phones.
 const PHONE = {
@@ -280,9 +290,37 @@ function normalize(pstate) {
 // Screenshots
 // ---------------------------------------------------------------------------
 
+// Runs in the page before anything else. This is the only place that knows how
+// the app positions the map.
+function createMapViewInPage() {
+  window.mapView = {
+    // Where the map is in the page, and how many pixels of the page are in each
+    // of its own pixels.
+    getMap() {
+      const map = document.getElementById('theMap');
+      const {left, top, right, bottom, width} = map.getBoundingClientRect();
+      return {left, top, right, bottom, scale: width / map.offsetWidth};
+    },
+    // Moves the map, in pixels of the page. Positive is as if scrolling right
+    // and down.
+    scrollBy(x, y) {
+      const scale =
+          mapContainer.getBoundingClientRect().width / mapContainer.offsetWidth;
+      mapContainer.scrollLeft += x / scale;
+      mapContainer.scrollTop += y / scale;
+    },
+    zoomAndCenter(zoom) {
+      state.navigation.scale = zoom;
+      updateMapTransform(true);
+      const {mapWidth, mapHeight} = state.theMap;
+      setAndCache(mapContainer, 'scrollLeft', mapWidth * zoom / 2);
+      setAndCache(mapContainer, 'scrollTop', mapHeight * zoom / 2);
+    },
+  };
+}
+
 // Runs in the page. Creates a picture of the map using the app's own code for
-// exporting images. This is the only place that should change if maps are ever
-// rendered in another way.
+// exporting images, and for drawing to the canvas when there is one.
 async function takeScreenshotInPage({scale, fontFace}) {
   const imager = state.tileGridImager.clone({
     scale,
@@ -317,6 +355,10 @@ async function takeScreenshotInPage({scale, fontFace}) {
   context.fillStyle =
       getComputedStyle(document.getElementById('app')).backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
+  if (state.canvasRenderer) {
+    await state.canvasRenderer.whenReady();
+    state.canvasRenderer.drawMap(context, 0, 0, scale);
+  }
   context.drawImage(mapCanvas, 0, 0);
   return canvas.toDataURL();
 }
@@ -449,7 +491,9 @@ class App {
   //   map: see createState. By default it's 4x5 cells without any walls.
   //   isReadOnly: whether to show it as it appears to users who can't edit it.
   //   context: options for Playwright, for example to have a touch screen.
-  static async open({map = {}, isReadOnly = false, context = {}} = {}) {
+  //   useCanvas: whether to render to a canvas, instead of the default.
+  static async open({map = {}, isReadOnly = false, context = {},
+    useCanvas = shouldUseCanvas()} = {}) {
     const browserContext = await browser.newContext(
         Object.assign({viewport: {width: 1000, height: 800}}, context));
     await browserContext.route(url => url.hostname != '127.0.0.1', route =>
@@ -459,14 +503,18 @@ class App {
           body: `(${createFakeFirebase})()`,
         }) : route.abort()));
     const app = new App(await browserContext.newPage());
-    // Disables tiling.
+    await app.page.addInitScript(createMapViewInPage);
+    // Without a canvas, disables tiling.
     await app.page.goto(
-        `http://127.0.0.1:${server.address().port}/app/index.html?tc=no`);
+        `http://127.0.0.1:${server.address().port}/app/index.html?` +
+        (useCanvas ? 'canvas=yes' : 'tc=no'));
     await app.page.addStyleTag({content: FONT_FACE});
     await app.page.waitForFunction(
         () => state.user && state.gesture &&
             state.tileGridImager.styleString_ && document.fonts.ready);
     assert(!await app.page.evaluate(() => state.tilingEnabled));
+    assert.equal(
+        await app.page.evaluate(() => !!state.canvasRenderer), useCanvas);
     app.initialState =
         createState(Object.assign({walls: emptyWalls(4, 5)}, map));
     await app.page.evaluate(async ({pstate, isReadOnly}) => {
@@ -496,6 +544,11 @@ class App {
     // Icons are images until their SVG is loaded and replaces them.
     await this.page.waitForFunction(
         () => !document.querySelector('#theMap img.image[src$=".svg"]'));
+    await this.page.evaluate(async () => {
+      if (!state.canvasRenderer) return;
+      await state.canvasRenderer.whenReady();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    });
   }
 
   zoom() { return this.page.evaluate(() => state.navigation.scale); }
@@ -504,18 +557,15 @@ class App {
   // of the map itself. For example, the map's top-left corner is always {0, 0}.
   mapPointAt({x, y}) {
     return this.page.evaluate(({x, y}) => {
-      const map = document.getElementById('theMap');
-      const rect = map.getBoundingClientRect();
-      const scale = rect.width / map.offsetWidth;
-      return {x: (x - rect.left) / scale, y: (y - rect.top) / scale};
+      const {left, top, scale} = mapView.getMap();
+      return {x: (x - left) / scale, y: (y - top) / scale};
     }, {x, y});
   }
 
   // Where the map is in the page.
   mapRect() {
     return this.page.evaluate(() => {
-      const {left, top, right, bottom} =
-          document.getElementById('theMap').getBoundingClientRect();
+      const {left, top, right, bottom} = mapView.getMap();
       return {left, top, right, bottom};
     });
   }
@@ -600,13 +650,7 @@ class App {
 
   // Sets the zoom level, and shows the center of the map.
   async setZoom(zoom) {
-    await this.page.evaluate(zoom => {
-      state.navigation.scale = zoom;
-      updateMapTransform(true);
-      const {mapWidth, mapHeight} = state.theMap;
-      setAndCache(mapContainer, 'scrollLeft', mapWidth * zoom / 2);
-      setAndCache(mapContainer, 'scrollTop', mapHeight * zoom / 2);
-    }, zoom);
+    await this.page.evaluate(zoom => mapView.zoomAndCenter(zoom), zoom);
     await this.settle();
   }
 
@@ -637,12 +681,10 @@ class App {
     return this.page.evaluate(key => {
       const cell = state.theMap.cells.get(key);
       if (!cell) throw new Error(`No such cell: ${key}`);
-      const map = document.getElementById('theMap');
-      const rect = map.getBoundingClientRect();
-      const scale = rect.width / map.offsetWidth;
+      const {left, top, scale} = mapView.getMap();
       return {
-        x: rect.left + (cell.offsetLeft + cell.width / 2) * scale,
-        y: rect.top + (cell.offsetTop + cell.height / 2) * scale,
+        x: left + (cell.offsetLeft + cell.width / 2) * scale,
+        y: top + (cell.offsetTop + cell.height / 2) * scale,
       };
     }, toKey(cell));
   }
@@ -682,9 +724,8 @@ class App {
     const {x, y} = await this.position(cell);
     await this.page.evaluate(({x, y}) => {
       const rect = mapContainer.getBoundingClientRect();
-      const scale = rect.width / mapContainer.offsetWidth;
-      mapContainer.scrollLeft += (x - rect.left - rect.width / 2) / scale;
-      mapContainer.scrollTop += (y - rect.top - rect.height / 2) / scale;
+      mapView.scrollBy(
+          x - rect.left - rect.width / 2, y - rect.top - rect.height / 2);
     }, {x, y});
     await this.settle();
   }
@@ -868,5 +909,6 @@ function addToolTest(name, options, callback, bug) {
 
 module.exports = {
   App, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
-  compareImages, createState, describeState, emptyWalls, setUp, shouldUpdateScreenshots, wait,
+  compareImages, createState, describeState, emptyWalls, setUp,
+  shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };

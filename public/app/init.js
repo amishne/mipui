@@ -107,6 +107,12 @@ function start() {
     state.tilingCachingEnabled = true;
   }
   mapContainer = document.getElementById('mapContainer');
+  if (params.canvas == 'yes') {
+    // The canvas replaces tiles, which would also have hidden it.
+    state.tilingEnabled = false;
+    state.tilingCachingEnabled = false;
+    state.canvasRenderer = new CanvasRenderer(mapContainer);
+  }
   initializeMenuAndStatus(hasUi);
   createTheMapAndUpdateElements();
   if (hasUi) createMapResizeButtons();

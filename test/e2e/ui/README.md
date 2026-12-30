@@ -23,6 +23,7 @@ npx mocha --exit --timeout 20000 ui/wall_tools_test.js -g ellipse
 | `interaction_test.js` | Scrolling, panning, zooming and pinching |
 | `*_tools_test.js` | Each of the tools: hovering, clicking and dragging |
 | `phone_test.js` | Using tools with a phone |
+| `canvas_test.js` | The screen looks the same with and without a canvas |
 
 ## Screenshots
 
@@ -32,7 +33,8 @@ created by the code that exports maps as images (see `takeScreenshotInPage` in
 `helpers.js`), with tiling disabled.
 
 When an image is different, the expected image, the actual one and the
-differences between them are written to `output`.
+differences between them are written to `output/dom`, or to `output/canvas` when
+rendering to a canvas.
 
 If the change is intentional, or after adding tests, update the screenshots.
 This only writes images that are different, so **look at each of them** before
@@ -44,6 +46,18 @@ npm run update-screenshots
 
 The screenshots were created by Chromium on Linux. Other platforms might draw
 edges a bit differently; `TOLERANCE` in `helpers.js` is for that.
+
+## Rendering to a canvas
+
+The app is gradually moving from DOM elements to a canvas, which for now is only
+used when adding `canvas=yes` to the URL. Users shouldn't notice any difference,
+so all of the tests can also run with it, using the same screenshots:
+
+```bash
+npm run test:ui:canvas
+```
+
+`canvas_test.js` always runs with both, and compares what's on the screen.
 
 ## Tool tests
 
