@@ -695,4 +695,38 @@ describe('walls', () => {
         ...........`});
     });
   });
+
+  // The upcoming replacement of the paint bucket, also in the debug menu.
+  describe('new paint bucket', () => {
+    addToolTest('fills a room', {
+      tool: ['Debug', 'New Paint Bucket'],
+      map: {walls: `
+        ###########
+        #...#.....#
+        #...#.....#
+        #...#.....#
+        ###########
+        #.........#
+        #.........#
+        #.........#
+        ###########`},
+    }, async app => {
+      await app.hover('0,3');
+      await app.capture();
+      await app.assertUnchanged();
+      await app.click('0,3');
+      await app.leave();
+      await app.capture();
+      await app.assertMap({walls: `
+        ###########
+        #...#######
+        #...#######
+        #...#######
+        ###########
+        #.........#
+        #.........#
+        #.........#
+        ###########`});
+    });
+  });
 });
