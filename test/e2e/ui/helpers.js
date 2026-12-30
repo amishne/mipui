@@ -315,6 +315,10 @@ function createMapViewInPage() {
     scrollBy(x, y) {
       const scale =
           mapContainer.getBoundingClientRect().width / mapContainer.offsetWidth;
+      if (state.mapViewport) {
+        state.mapViewport.moveBy(x / scale, y / scale);
+        return;
+      }
       mapContainer.scrollLeft += x / scale;
       mapContainer.scrollTop += y / scale;
     },
@@ -322,8 +326,7 @@ function createMapViewInPage() {
       state.navigation.scale = zoom;
       updateMapTransform(true);
       const {mapWidth, mapHeight} = state.theMap;
-      setAndCache(mapContainer, 'scrollLeft', mapWidth * zoom / 2);
-      setAndCache(mapContainer, 'scrollTop', mapHeight * zoom / 2);
+      setMapCenter(mapWidth * zoom / 2, mapHeight * zoom / 2);
     },
   };
 }
@@ -336,7 +339,7 @@ async function takeScreenshotInPage({scale, fontFace}) {
     margins: 0,
     disableSmoothing: false,
     // Removes the position and the zoom of the map.
-    xmlPreProcessor: xml => xml.replace(/transform: scale\([^"]*/, ''),
+    xmlPreProcessor: xml => xml.replace(/transform: (translate|scale)\([^"]*/, ''),
   });
   // The app never exports highlights and widgets, but here they are important.
   if (!window.interactionStyles) {

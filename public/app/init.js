@@ -112,6 +112,8 @@ function start() {
     state.tilingEnabled = false;
     state.tilingCachingEnabled = false;
     state.canvasRenderer = new CanvasRenderer(mapContainer);
+    state.mapViewport = new MapViewport(mapContainer, handleMapMoved);
+    state.touchPanning = new TouchPanning(state.mapViewport);
   }
   initializeMenuAndStatus(hasUi);
   createTheMapAndUpdateElements();

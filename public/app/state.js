@@ -24,6 +24,11 @@ class State {
       scale: 1.0,
     };
 
+    // The visible part of the map, and moving it with a finger. Null unless
+    // rendering to a canvas; otherwise the browser is in charge of these.
+    this.mapViewport = null;
+    this.touchPanning = null;
+
     this.defaultFloorContent_ = {
       [ck.kind]: ct.floors.floor.id,
       [ck.variation]: ct.floors.floor.generic.id,

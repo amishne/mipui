@@ -16,6 +16,7 @@ class CanvasRenderer {
     mapContainer.parentElement.insertBefore(this.canvas_, mapContainer);
     const mapElement = document.getElementById('theMap');
     mapElement.classList.add('canvas-rendering');
+    mapContainer.classList.add('canvas-rendering-container');
 
     // What's drawn next, and only copied to the visible canvas when complete.
     this.buffer_ = document.createElement('canvas');
@@ -122,24 +123,18 @@ class CanvasRenderer {
 
   redraw_() {
     const canvas = this.canvas_;
-    // These are in screen coordinates, so they already include the scaling of
-    // the entire app in mobile mode.
-    const canvasRect = canvas.getBoundingClientRect();
-    const mapElement = document.getElementById('theMap');
-    const mapRect = mapElement.getBoundingClientRect();
-    const pixelRatio = window.devicePixelRatio || 1;
-
-    const width = Math.round(canvasRect.width * pixelRatio);
-    const height = Math.round(canvasRect.height * pixelRatio);
-    if (width == 0 || height == 0 || mapElement.offsetWidth == 0) return;
+    const {mapViewport} = state;
+    if (!mapViewport || !state.theMap.mapWidth) return;
+    const pixelRatio = mapViewport.getPixelRatio();
+    const width = Math.round(canvas.offsetWidth * pixelRatio);
+    const height = Math.round(canvas.offsetHeight * pixelRatio);
+    if (width == 0 || height == 0) return;
+    const {left, top} = mapViewport.getMapPosition();
     const buffer = this.buffer_.getContext('2d');
     this.prepareCanvas_(this.buffer_, width, height);
-    // Like browsers do when scrolling, always start from a whole pixel.
     const isComplete = this.drawMap_(
-        buffer,
-        Math.round((mapRect.left - canvasRect.left) * pixelRatio),
-        Math.round((mapRect.top - canvasRect.top) * pixelRatio),
-        mapRect.width / mapElement.offsetWidth * pixelRatio);
+        buffer, Math.round(left * pixelRatio), Math.round(top * pixelRatio),
+        state.navigation.scale * pixelRatio);
     // Avoids flickering. There will be another redraw in a moment.
     if (!isComplete) return;
     this.prepareCanvas_(canvas, width, height);

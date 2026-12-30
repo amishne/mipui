@@ -109,6 +109,23 @@ changed the styles that are read from the elements inside of them. */
   overflow: hidden;
 }
 
+/* With a canvas the map never scrolls; see map_viewport.js. */
+#mapContainer.canvas-rendering-container {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas-rendering-container #mapFrame {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-rendering-container #theMap {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
 .action-pane {
   position: absolute;
   bottom: 0;
