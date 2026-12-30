@@ -14,9 +14,10 @@ const {ct, ck, pk} = require('../../../public/app/content.js');
 const ROOT = path.resolve(__dirname, '../../..');
 const SCREENSHOTS = path.join(__dirname, 'screenshots');
 const shouldUpdateScreenshots = () => !!process.env.UPDATE_SCREENSHOTS;
-// Whether to test the app when it renders to a canvas instead of DOM elements.
-// The screenshots are the same, since users shouldn't notice any difference.
-const shouldUseCanvas = () => !!process.env.USE_CANVAS;
+// Whether to test the app when it renders to a canvas, rather than to DOM
+// elements like it still does in production. The screenshots are the same, since
+// users shouldn't notice any difference.
+const shouldUseCanvas = () => !process.env.WITHOUT_CANVAS;
 // Where to find what went wrong when screenshots differ.
 const OUTPUT =
     path.join(__dirname, 'output', shouldUseCanvas() ? 'canvas' : 'dom');
@@ -29,7 +30,8 @@ const TOLERANCE = {
   // The part of the pixels that may have a larger difference than that.
   pixels: 0.0005,
 };
-// The same for comparing a canvas to DOM elements. Browsers smooth edges and
+// The same for comparing a canvas to DOM elements, which is also what happens
+// when testing without a canvas, since it's used for the screenshots. Browsers smooth edges and
 // shrink pictures a bit differently in each of them, which is only visible when
 // magnified, or when zoomed out so far that there aren't many details left.
 const CANVAS_TOLERANCE = {color: 24, pixels: 0.001};
@@ -452,9 +454,10 @@ async function compareImages(expected, actual, tolerance = TOLERANCE) {
 
 // Fails if the image is different from the stored one with that name.
 async function assertScreenshot(name, url, zoom = 1) {
-  const tolerance = shouldUseCanvas() ? getCanvasTolerance(zoom) : TOLERANCE;
+  const tolerance = shouldUseCanvas() ? TOLERANCE : getCanvasTolerance(zoom);
   const file = path.join(SCREENSHOTS, `${name}.png`);
   if (shouldUpdateScreenshots()) {
+    assert(shouldUseCanvas(), 'Screenshots are of the canvas');
     if (fs.existsSync(file)) {
       const existing =
           `data:image/png;base64,${fs.readFileSync(file, 'base64')}`;
