@@ -95,6 +95,9 @@ const PHONE = {
   viewport: {width: 400, height: 800}, isMobile: true, hasTouch: true,
 };
 
+// Has a touch screen, but isn't in the mode for phones.
+const TOUCH_LAPTOP = {viewport: {width: 1000, height: 800}, hasTouch: true};
+
 let server = null;
 let browser = null;
 // Compares screenshots.
@@ -517,22 +520,81 @@ class App {
     });
   }
 
+  // Changes which points of the screen are being touched. Type is touchStart,
+  // touchMove or touchEnd, and the points are of the fingers that remain.
+  async sendTouch(type, points) {
+    if (!this.cdp) {
+      this.cdp = await this.page.context().newCDPSession(this.page);
+    }
+    await this.cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: points.map(({x, y}, id) => ({x, y, id})),
+    });
+  }
+
   // Moves fingers on the screen. Each finger is a list of the points it goes
   // through, and all should have the same number of points. Calls onMove with
   // the index of each of the points after the fingers reach it.
   async touch(fingers, onMove = () => {}) {
-    if (!this.cdp) {
-      this.cdp = await this.page.context().newCDPSession(this.page);
-    }
-    const send = (type, touchPoints) =>
-      this.cdp.send('Input.dispatchTouchEvent', {type, touchPoints});
     for (let i = 0; i < fingers[0].length; i++) {
-      await send(i == 0 ? 'touchStart' : 'touchMove', fingers.map(
-          (points, id) => ({x: points[i].x, y: points[i].y, id})));
+      await this.sendTouch(i == 0 ? 'touchStart' : 'touchMove',
+          fingers.map(points => points[i]));
       await this.settle();
       await onMove(i);
     }
-    await send('touchEnd', []);
+    await this.sendTouch('touchEnd', []);
+    await this.settle();
+  }
+
+  // Imitates Chrome on Android: while the browser is scrolling by itself, the
+  // page is only told about movements once every 200ms. Desktop browsers and
+  // emulated phones always tell it immediately.
+  async delayTouchMoves() {
+    await this.page.evaluate(() => {
+      let lastTime = 0;
+      let pending = null;
+      const passed = new WeakSet();
+      const pass = event => {
+        pending = null;
+        lastTime = performance.now();
+        const {touches, targetTouches, changedTouches} = event;
+        const copy = new TouchEvent('touchmove', {
+          bubbles: true, touches: Array.from(touches),
+          targetTouches: Array.from(targetTouches),
+          changedTouches: Array.from(changedTouches),
+        });
+        passed.add(copy);
+        touches[0].target.dispatchEvent(copy);
+      };
+      window.addEventListener('touchmove', event => {
+        // Browsers don't scroll as long as movements can be cancelled.
+        if (event.cancelable || passed.has(event)) return;
+        event.stopImmediatePropagation();
+        if (!pending) {
+          setTimeout(() => { if (pending) pass(pending); },
+              Math.max(0, lastTime + 200 - performance.now()));
+        }
+        pending = event;
+      }, {capture: true});
+      window.addEventListener('touchend', () => {
+        if (pending) pass(pending);
+      }, {capture: true});
+    });
+  }
+
+  // Prevents the page from reacting to what happens during the callback until
+  // it ends, as if it all happened between two frames.
+  async withinOneFrame(callback) {
+    await this.page.evaluate(() => {
+      const original = window.requestAnimationFrame;
+      const callbacks = [];
+      window.requestAnimationFrame = callback => callbacks.push(callback);
+      window.releaseFrame = () => {
+        window.requestAnimationFrame = original;
+        callbacks.forEach(callback => original.call(window, callback));
+      };
+    });
+    await callback();
+    await this.page.evaluate(() => window.releaseFrame());
     await this.settle();
   }
 
@@ -804,6 +866,6 @@ function addToolTest(name, options, callback, bug) {
 }
 
 module.exports = {
-  App, PHONE, addAppTest, addToolTest, assertScreenshot, compareImages,
-  createState, describeState, emptyWalls, setUp, shouldUpdateScreenshots, wait,
+  App, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
+  compareImages, createState, describeState, emptyWalls, setUp, shouldUpdateScreenshots, wait,
 };

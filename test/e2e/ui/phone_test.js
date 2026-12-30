@@ -2,7 +2,9 @@
 // highlighted, and a button at the bottom applies the tool there. The tools
 // themselves are the same, so there's only one of each kind.
 
-const {PHONE, addToolTest, setUp} = require('./helpers');
+const assert = require('assert');
+
+const {PHONE, addToolTest, describeState, setUp} = require('./helpers');
 
 describe('phone', () => {
   setUp();
@@ -85,6 +87,20 @@ describe('phone', () => {
           contents: {'1,1.5': {separators: 'door.single'}},
         });
       });
+
+  addToolTest('adds a door after tapping a cell',
+      {context, tool: ['Separators', 'Single door']}, async app => {
+        await app.holdApply('1,1');
+        await app.assertUnchanged();
+        await app.moveToCenter('1,1.5');
+        await app.capture();
+        await app.holdApply('1,1.5');
+        await app.moveToCenter('3,3');
+        await app.capture();
+        const {contents} = describeState(await app.state());
+        assert.deepStrictEqual(
+            contents, {'1,1.5': {separators: 'door.single'}});
+      }, 'separator tools stop working after tapping a cell');
 
   addToolTest('adds a token', {context, tool: ['Tokens', 'Black', 'Upright']},
       async app => {
