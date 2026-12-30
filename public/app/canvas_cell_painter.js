@@ -325,25 +325,29 @@ class CanvasCellPainter {
       // way as well, and the result is slightly different than a pattern.
       const ratioX = image.naturalWidth / imageWidth;
       const ratioY = image.naturalHeight / imageHeight;
-      // Canvases don't draw the pixels that an image only partially covers. So
-      // draw slightly more of it, and let the clipping take care of the edges.
+      const drawPart = extra => {
+        const left = Math.min(extra, skipX);
+        const top = Math.min(extra, skipY);
+        const fullWidth =
+            left + width + Math.min(extra, imageWidth - skipX - width);
+        const fullHeight =
+            top + height + Math.min(extra, imageHeight - skipY - height);
+        context.drawImage(image,
+            (skipX - left) * ratioX, (skipY - top) * ratioY,
+            fullWidth * ratioX, fullHeight * ratioY,
+            x - left, y - top, fullWidth, fullHeight);
+      };
       const {a: scale, e, f} = context.getTransform();
       const isBetweenPixels = [
         x * scale + e, (x + width) * scale + e,
         y * scale + f, (y + height) * scale + f,
       ].some(value => Math.abs(value - Math.round(value)) > 0.001);
-      const extra = isBetweenPixels ? 1 / scale : 0;
-      const extraLeft = Math.min(extra, skipX);
-      const extraTop = Math.min(extra, skipY);
-      const extraWidth =
-          extraLeft + Math.min(extra, imageWidth - skipX - width);
-      const extraHeight =
-          extraTop + Math.min(extra, imageHeight - skipY - height);
-      context.drawImage(image,
-          (skipX - extraLeft) * ratioX, (skipY - extraTop) * ratioY,
-          (width + extraWidth) * ratioX, (height + extraHeight) * ratioY,
-          x - extraLeft, y - extraTop,
-          width + extraWidth, height + extraHeight);
+      // Canvases don't draw the pixels that an image only partially covers. So
+      // first draw slightly more of it, letting the clipping take care of the
+      // edges. The rest is slightly different when drawn like that, so it's
+      // then covered by exactly the required part.
+      if (isBetweenPixels) drawPart(1 / scale);
+      drawPart(0);
     } else if (repeatX && repeatY && !isSvg) {
       const pattern = context.createPattern(image, 'repeat');
       pattern.setTransform(new DOMMatrix([
@@ -553,10 +557,14 @@ class CanvasCellPainter {
         {'r90': Math.PI / 2, 'r270': -Math.PI / 2}[transform]);
     context.font = style.font.replace('FONT_SIZE', layout.fontSize);
     context.textRendering = 'geometricPrecision';
+    // The baseline is always drawn at a whole pixel. When it's exactly halfway
+    // between two of them, make sure it's the lower one, like for elements.
+    const {a, b} = context.getTransform();
+    const nudge = 0.01 / Math.hypot(a, b);
     const drawLines = (color, offsetX, offsetY) => {
       context.fillStyle = color;
       layout.lines.forEach(({text, x, y}) => {
-        context.fillText(text, x + offsetX, y + offsetY);
+        context.fillText(text, x + offsetX, y + offsetY + nudge);
       });
     };
     style.textShadows.forEach(({color, x, y}) => { drawLines(color, x, y); });

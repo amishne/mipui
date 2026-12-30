@@ -23,7 +23,7 @@ describe('rendering', () => {
         addAppTest(`zoom x${zoom}`, {map}, async app => {
           await app.setZoom(zoom);
           await assertScreenshot(`rendering/${fileName}_x${zoom}`,
-              await app.takeScreenshot(zoom));
+              await app.takeScreenshot(zoom), zoom);
         });
       }
 

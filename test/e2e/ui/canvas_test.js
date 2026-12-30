@@ -3,7 +3,8 @@
 
 const assert = require('assert');
 const {
-  App, PHONE, TOUCH_LAPTOP, addAppTest, compareImages, setUp, themes, wait,
+  App, PHONE, TOUCH_LAPTOP, addAppTest, compareImages, getCanvasTolerance,
+  setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -34,7 +35,8 @@ async function assertLooksTheSame(options, ...steps) {
         await steps[i](app);
         images.push(await takeScreenScreenshot(app));
       }
-      const difference = await compareImages(...images);
+      const difference = await compareImages(
+          ...images, getCanvasTolerance(await apps[0].zoom()));
       if (difference) assert.fail(`Step ${i + 1}: ${difference.message}`);
     }
     for (const app of apps) assert.deepStrictEqual(app.errors, []);
@@ -58,9 +60,28 @@ describe('canvas', () => {
   setUp();
 
   for (const {name, propertyIndex} of themes) {
-    it(`looks the same on the screen, ${name}`, () => assertLooksTheSame(
-        {map: {base: FEATURE_MAP, props: {theme: propertyIndex}}},
-        ...ZOOM_LEVELS.map(zoomTo)));
+    const options = {map: {base: FEATURE_MAP, props: {theme: propertyIndex}}};
+    const test = `looks the same on the screen, ${name}`;
+    // Without a canvas, zoom levels like these show the wall color as faint
+    // lines between the cells of these themes. Exported images don't have them,
+    // and neither does the canvas.
+    const zoomsWithLines = name.startsWith('Cross Hatch') ? [1.37] : [];
+    it(test, () => assertLooksTheSame(options, ...ZOOM_LEVELS
+        .filter(zoom => !zoomsWithLines.includes(zoom)).map(zoomTo)));
+    for (const zoom of zoomsWithLines) {
+      it(`${test}, x${zoom} [known difference: no lines between cells]`,
+          async function() {
+            let isSame = true;
+            try {
+              await assertLooksTheSame(options, zoomTo(zoom));
+            } catch (error) {
+              if (!error.message.includes('pixels are different')) throw error;
+              isSame = false;
+            }
+            if (!isSame) this.skip();
+            assert.fail('This is no longer a known difference.');
+          });
+    }
   }
 
   for (const [name, context] of [

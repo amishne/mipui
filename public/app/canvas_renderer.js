@@ -186,11 +186,13 @@ class CanvasRenderer {
     context.save();
     context.translate(left, top);
     context.scale(scale, scale);
+    // Before clipping, which would make its edges too transparent when they're
+    // between pixels.
+    this.drawFloor_(context);
     // Nothing is ever visible outside of the map.
     context.beginPath();
     context.rect(0, 0, mapWidth, mapHeight);
     context.clip();
-    this.drawFloor_(context);
     // There's a margin of a single pixel around the cells.
     context.translate(1, 1);
     // From the bottom to the top. It isn't the order in which they're defined.

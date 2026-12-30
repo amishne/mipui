@@ -59,6 +59,10 @@ npm run test:ui:canvas
 
 `canvas_test.js` always runs with both, and compares what's on the screen.
 
+Browsers draw smoothed edges and shrunk pictures a bit differently in a canvas,
+so comparing it to DOM elements allows slightly larger differences, mainly when
+zoomed out; see `CANVAS_TOLERANCE` in `helpers.js`. Nothing else uses it.
+
 ## Tool tests
 
 Each of these also checks that everything can be undone and redone, and that the

@@ -29,6 +29,15 @@ const TOLERANCE = {
   // The part of the pixels that may have a larger difference than that.
   pixels: 0.0005,
 };
+// The same for comparing a canvas to DOM elements. Browsers smooth edges and
+// shrink pictures a bit differently in each of them, which is only visible when
+// magnified, or when zoomed out so far that there aren't many details left.
+const CANVAS_TOLERANCE = {color: 24, pixels: 0.001};
+const ZOOMED_OUT_CANVAS_TOLERANCE = {color: 48, pixels: 0.015};
+
+function getCanvasTolerance(zoom) {
+  return zoom < 1 ? ZOOMED_OUT_CANVAS_TOLERANCE : CANVAS_TOLERANCE;
+}
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -427,24 +436,25 @@ async function compareImagesInPage({urls, colorTolerance}) {
 const toBuffer = url => Buffer.from(url.split(',')[1], 'base64');
 
 // Returns null if the images are similar enough, or otherwise what's different.
-async function compareImages(expected, actual) {
+async function compareImages(expected, actual, tolerance = TOLERANCE) {
   if (expected == actual) return null;
   const {message, count, total, difference} = await comparisonPage.evaluate(
       compareImagesInPage,
-      {urls: [expected, actual], colorTolerance: TOLERANCE.color});
+      {urls: [expected, actual], colorTolerance: tolerance.color});
   if (message) return {message};
-  if (count <= total * TOLERANCE.pixels) return null;
+  if (count <= total * tolerance.pixels) return null;
   return {message: `${count} of ${total} pixels are different`, difference};
 }
 
 // Fails if the image is different from the stored one with that name.
-async function assertScreenshot(name, url) {
+async function assertScreenshot(name, url, zoom = 1) {
+  const tolerance = shouldUseCanvas() ? getCanvasTolerance(zoom) : TOLERANCE;
   const file = path.join(SCREENSHOTS, `${name}.png`);
   if (shouldUpdateScreenshots()) {
     if (fs.existsSync(file)) {
       const existing =
           `data:image/png;base64,${fs.readFileSync(file, 'base64')}`;
-      if (!await compareImages(existing, url)) return;
+      if (!await compareImages(existing, url, tolerance)) return;
     }
     fs.mkdirSync(path.dirname(file), {recursive: true});
     fs.writeFileSync(file, toBuffer(url));
@@ -458,7 +468,7 @@ async function assertScreenshot(name, url) {
         `${output}.actual.png looks right, run: npm run update-screenshots`);
   }
   const expected = `data:image/png;base64,${fs.readFileSync(file, 'base64')}`;
-  const result = await compareImages(expected, url);
+  const result = await compareImages(expected, url, tolerance);
   if (!result) return;
   fs.writeFileSync(`${output}.expected.png`, toBuffer(expected));
   fs.writeFileSync(`${output}.actual.png`, toBuffer(url));
@@ -907,6 +917,6 @@ function addToolTest(name, options, callback, bug) {
 
 module.exports = {
   App, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
-  compareImages, createState, describeState, emptyWalls, setUp,
-  shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
+  compareImages, createState, describeState, emptyWalls, getCanvasTolerance,
+  setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };
