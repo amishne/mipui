@@ -24,9 +24,8 @@ class State {
       scale: 1.0,
     };
 
-    // What draws the map, which part of it is visible, what's above it, and
-    // what finds which cell is under the mouse or moves the map with a finger.
-    this.canvasRenderer = null;
+    // The visible part of the map, and moving it with a finger. Null unless
+    // rendering to a canvas; otherwise the browser is in charge of these.
     this.mapViewport = null;
     this.mapOverlay = null;
     this.mapPointer = null;
@@ -66,10 +65,34 @@ class State {
     this.currentTheme = themes[0];
     this.appliedThemeElements_ = new Map();
 
+    this.lastUsedSvg = null;
+
     this.hasUnsavedChanges = false;
 
+    this.tileGridImager = new GridImager({
+      selectorsOfElementsToStrip: ['.grid-layer', '*[visibility="hidden"]'],
+      scale: 6,
+      margins: 1,
+      disableSmoothing: true,
+      xmlPreProcessor: xml =>
+        this.stripText_(
+          '<div class="layer-container"',
+          '<div class="layer ',
+          this.stripText_('transform: scale(', '">', xml)),
+    });
+
     this.cursorStatusBar = null;
+    this.progressStatusBar = null;
     this.infoStatusBar = null;
+
+    this.tilingEnabled = false;
+    this.tilingCachingEnabled = false;
+
+    // Whether to render to a canvas unless the URL says otherwise.
+    this.isCanvasDefault = false;
+    // Only exists when rendering to a canvas.
+    this.canvasRenderer = null;
+    this.cachedTilesGreyedOut = false;
 
     this.currentSightRange = 30;
 
@@ -151,6 +174,14 @@ class State {
     cellContent[layer.id] = content;
   }
 
+  stripText_(start, end, text) {
+    const startIndex = text.indexOf(start);
+    if (startIndex < 0) return text;
+    const endIndex = text.indexOf(end, startIndex + start.length);
+    if (endIndex < 0) return text;
+    return text.substring(0, startIndex) + text.substr(endIndex);
+  }
+
   getProperty(property) {
     if (this.pstate_.props && this.pstate_.props[property]) {
       return this.pstate_.props[property];
@@ -173,6 +204,15 @@ class State {
     }
   }
 
+  isStylesheetLoaded_(css) {
+    try {
+      return css.sheet && css.sheet.cssRules.length >= 0;
+    } catch (e) {
+      // In Firefox, accessing cssRules before it's fully loaded will throw.
+      return false;
+    }
+  }
+
   reloadTheme() {
     return new Promise((resolve, reject) => {
       const newPropertyIndex = this.getProperty(pk.theme);
@@ -183,20 +223,30 @@ class State {
 
       this.appliedThemeElements_.forEach((element, path) => {
         element.parentNode.removeChild(element);
+        this.tileGridImager.removeCssFile(path);
       });
       this.appliedThemeElements_ = new Map();
       const head = document.getElementsByTagName('head')[0];
-      const cssPromises = this.currentTheme.files.map(path => {
+      const gridImagerPromises = [];
+      this.currentTheme.files.forEach((path, index) => {
         const css = document.createElement('link');
         css.type = 'text/css';
         css.rel = 'stylesheet';
-        const promise = new Promise(innerResolve => {
-          css.onload = innerResolve;
+        const gridImagerPromise = new Promise((innerResolve, innerReject) => {
+          const addSheet = sheet => {
+            this.tileGridImager.addCssStyleSheet(index + 1, sheet).then(
+              () => { innerResolve(); }).catch(err => { debug(err); });
+          };
+          if (this.isStylesheetLoaded_(css)) {
+            addSheet(css.sheet);
+          } else {
+            css.onload = () => addSheet(css.sheet);
+          }
         });
+        gridImagerPromises.push(gridImagerPromise);
         this.appliedThemeElements_.set(path, css);
         css.href = path;
         head.appendChild(css);
-        return promise;
       });
       const menuIconsFromMap =
         Array.from(document.getElementsByClassName('menu-icon-from-map'));
@@ -205,14 +255,17 @@ class State {
           `url("${this.currentTheme.menuIconFile}")`;
       });
 
-      Promise.all(cssPromises).then(() => {
-        this.canvasRenderer.reloadTheme();
+      Promise.all(gridImagerPromises).then(() => {
+        this.tileGridImager.recalculateStyleString();
+        this.theMap.invalidateTiles();
+        if (this.canvasRenderer) this.canvasRenderer.reloadTheme();
         if (appliedCoverEffect !== this.shouldApplyCoverEffect()) {
           // When the cover effect toggles, cells need to redraw themselves.
           // Do so asynchronously, probably to ensure doms are up-to-date with
           // the new css files.
           setTimeout(() => {
             this.theMap.updateAllCells();
+            this.theMap.invalidateTiles();
           }, 0);
         }
         resolve();
@@ -220,9 +273,18 @@ class State {
     });
   }
 
+  // The parameters for keeping the current rendering mode, if it isn't the
+  // default one.
+  getRenderingUrlParams_() {
+    if (this.canvasRenderer) return this.isCanvasDefault ? '' : '&canvas=yes';
+    return (this.isCanvasDefault ? '&canvas=no' : '') +
+        (this.tilingCachingEnabled ? '' : '&tc=no');
+  }
+
   setMid(mid) {
     this.mid_ = mid;
     let newUrl = 'index.html?mid=' + encodeURIComponent(this.mid_);
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     // Whatever was known about the previous map, if any.
     this.metadata = null;
@@ -238,6 +300,7 @@ class State {
     }
     let newUrl = `index.html?mid=${encodeURIComponent(this.mid_)}` +
       `&secret=${encodeURIComponent(secret)}`;
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     document.getElementById('theMap').classList.add('editor-view');
     if (writeSecret) {

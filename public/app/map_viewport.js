@@ -1,4 +1,4 @@
-// Which part of the map is visible.
+// Which part of the map is visible when rendering to a canvas.
 //
 // There's no scrolling by the browser, which would have limited the size of the
 // map. Instead, everything is calculated from two numbers: the point of the map

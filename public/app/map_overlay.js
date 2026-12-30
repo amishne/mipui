@@ -1,12 +1,13 @@
-// The few elements that are above the canvas, such as widgets and the text box.
-// They move along with the map; see MapViewport.applyPosition.
+// The few elements that are above the map when it's rendered to a canvas, such
+// as widgets and the text box. They move along with the map; see
+// MapViewport.applyPosition.
 //
 // They're always inside an element which has the location and the size of the
 // cell that they belong to. It only exists while it's needed.
 class MapOverlay {
   constructor(mapElement) {
     this.root_ =
-        createAndAppendDivWithClass(mapElement, 'map-content map-overlay');
+        createAndAppendDivWithClass(mapElement, 'tile-map map-overlay');
     // Cell -> element, and the other way around.
     this.elements_ = new Map();
     this.cells_ = new WeakMap();

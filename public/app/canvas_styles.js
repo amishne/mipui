@@ -32,9 +32,9 @@ class CanvasStyles {
     if (!this.probes_.has(key)) {
       const map = createAndAppendDivWithClass(
           this.root_, 'the-map' + (isEditor ? ' editor-view' : ''));
-      const content = createAndAppendDivWithClass(map, 'map-content');
+      const tile = createAndAppendDivWithClass(map, 'tile-map');
       const container = createAndAppendDivWithClass(
-          content, `layer-container ${layer.name}-layer-container`);
+          tile, `layer-container ${layer.name}-layer-container`);
       const element = createAndAppendDivWithClass(
           container, `layer ${layer.name}-layer`);
       this.probes_.set(key, {map, container, element});

@@ -1,10 +1,10 @@
-// Checks what's actually on the screen, moving around, and exported images.
-// Other tests only check how the entire map would have looked.
+// Compares what's actually on the screen when rendering to a canvas to how it
+// looks without one. Other tests only check pictures of the entire map.
 
 const assert = require('assert');
 const {
-  App, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
-  emptyWalls, getScreenshotTolerance, setUp, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
+  emptyWalls, getCanvasTolerance, setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -17,11 +17,61 @@ const HIGH_DPI_PHONE = Object.assign({}, PHONE, {
   viewport: {width: 411, height: 731}, deviceScaleFactor: 2.625,
 });
 
+// A picture of the screen, without what disappears by itself. The menu only
+// leaves place for a scrollbar when there's no canvas.
+async function takeScreenScreenshot(app) {
+  await app.page.addStyleTag({content: `
+    .map-resize-button, .status-bar { visibility: hidden !important; }
+    #menuContainer { width: 100% !important; }`});
+  await app.settle();
+  const image = await app.page.screenshot();
+  return `data:image/png;base64,${image.toString('base64')}`;
+}
+
+// Does the same with and without a canvas, and compares after each step.
+async function assertLooksTheSame(options, ...steps) {
+  const apps = [];
+  try {
+    for (const useCanvas of [false, true]) {
+      apps.push(await App.open(Object.assign({}, options, {useCanvas})));
+    }
+    for (let i = 0; i < steps.length; i++) {
+      const images = [];
+      for (const app of apps) {
+        await steps[i](app);
+        images.push(await takeScreenScreenshot(app));
+      }
+      const difference = await compareImages(
+          ...images, getCanvasTolerance(await apps[0].zoom()));
+      if (difference) assert.fail(`Step ${i + 1}: ${difference.message}`);
+    }
+    for (const app of apps) assert.deepStrictEqual(app.errors, []);
+  } finally {
+    await Promise.all(apps.map(app => app.close()));
+  }
+}
+
+// Adds a test for something that's different in the canvas on purpose, or that
+// isn't worth the effort. It's reported as pending, unless that changes.
+function addKnownDifference(name, difference, callback) {
+  it(`${name} [known difference: ${difference}]`, async function() {
+    let isSame = true;
+    try {
+      await callback();
+    } catch (error) {
+      if (!error.message.includes('pixels are different')) throw error;
+      isSame = false;
+    }
+    if (!isSame) this.skip();
+    assert.fail('This is no longer a known difference.');
+  });
+}
+
 // Compares the screen to how the map should look, after each step. Those are
 // functions that get the app. The map is drawn by the same code that creates the
 // pictures that other tests compare to the stored screenshots.
 async function assertScreenIsCorrect(options, ...steps) {
-  const app = await App.open(options);
+  const app = await App.open(Object.assign({useCanvas: true}, options));
   try {
     // Whatever isn't the map itself.
     await app.page.addStyleTag({content: `
@@ -47,7 +97,7 @@ async function assertScreenIsCorrect(options, ...steps) {
       });
       const difference = await compareImages(
           expected, `data:image/png;base64,${screen.toString('base64')}`,
-          getScreenshotTolerance(1));
+          getCanvasTolerance(1));
       if (difference) assert.fail(`Step ${i + 1}: ${difference.message}`);
     }
     assert.deepStrictEqual(app.errors, []);
@@ -72,20 +122,37 @@ describe('canvas', () => {
 
   for (const {name, propertyIndex} of themes) {
     const options = {map: {base: FEATURE_MAP, props: {theme: propertyIndex}}};
-    it(`appears on the screen, ${name}`,
-        () => assertScreenIsCorrect(options, ...ZOOM_LEVELS.map(zoomTo)));
+    const test = `looks the same on the screen, ${name}`;
+    // Without a canvas, zoom levels like these show the wall color as faint
+    // lines between the cells of these themes. Exported images don't have them,
+    // and neither does the canvas.
+    const zoomsWithLines = name.startsWith('Cross Hatch') ? [1.37] : [];
+    it(test, () => assertLooksTheSame(options, ...ZOOM_LEVELS
+        .filter(zoom => !zoomsWithLines.includes(zoom)).map(zoomTo)));
+    for (const zoom of zoomsWithLines) {
+      addKnownDifference(
+          `${test}, x${zoom}`, 'no lines between cells',
+          () => assertLooksTheSame(options, zoomTo(zoom)));
+    }
   }
 
   for (const [name, context] of [
-    ['a phone', PHONE], ['a high-DPI phone', HIGH_DPI_PHONE],
-    ['a touch laptop', TOUCH_LAPTOP], ['a high-DPI screen', HIGH_DPI],
+    ['a phone', PHONE], ['a touch laptop', TOUCH_LAPTOP],
+    ['a high-DPI screen', HIGH_DPI],
   ]) {
-    it(`appears on ${name}`, () => assertScreenIsCorrect(
+    it(`looks the same with ${name}`, () => assertLooksTheSame(
         {map: {base: FEATURE_MAP}, context},
         ...[0.73, 1, 2].map(zoomTo), scrollBy(37, 21)));
   }
 
-  it('follows the map', () => assertScreenIsCorrect({map: {base: FEATURE_MAP}},
+  for (const [name, context] of [
+    ['a phone', PHONE], ['a high-DPI phone', HIGH_DPI_PHONE],
+  ]) {
+    it(`isn't blurry on ${name}`, () => assertScreenIsCorrect(
+        {map: {base: FEATURE_MAP}, context}, ...[0.73, 1, 2].map(zoomTo)));
+  }
+
+  it('follows the map', () => assertLooksTheSame({map: {base: FEATURE_MAP}},
       zoomTo(2), scrollBy(-150, 70), scrollBy(-5000, -5000),
       scrollBy(400, 300),
       app => app.page.evaluate(() => resizeGridBy(0, 2, 0, 3)),
@@ -96,7 +163,7 @@ describe('canvas', () => {
       })));
 
   addAppTest('has the size of the screen and not of the map',
-      {map: {base: FEATURE_MAP}}, async app => {
+      {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
         for (const zoom of ZOOM_LEVELS) {
           await app.setZoom(zoom);
           assert.deepStrictEqual(
@@ -113,7 +180,7 @@ describe('canvas', () => {
   // scroll.
   describe('touch', () => {
     const options = {
-      map: {base: FEATURE_MAP}, context: PHONE,
+      map: {base: FEATURE_MAP}, context: PHONE, useCanvas: true,
     };
     const CENTER = {x: 200, y: 400};
 
@@ -170,7 +237,7 @@ describe('canvas', () => {
   });
 
   addAppTest('nothing scrolls, even with a huge map',
-      {map: {base: FEATURE_MAP}}, async app => {
+      {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
         await app.setZoom(6);
         await app.page.evaluate(() => {
           mapContainer.scrollLeft = 100;
@@ -189,44 +256,79 @@ describe('canvas', () => {
       });
 
   addAppTest('the menu has the width of the screen',
-      {}, async app => {
+      {useCanvas: true}, async app => {
         const {width} = await app.page.locator('#menuContainer').boundingBox();
         assert.equal(width, 1000);
       });
 
   describe('tools', () => {
-    for (const [name, context] of [['desktops', {}], ['phones', PHONE]]) {
-      addAppTest(`find the cell under the mouse in ${name}`,
-          {map: {base: FEATURE_MAP}, context}, async app => {
-            for (const zoom of ZOOM_LEVELS) {
-              await app.setZoom(zoom);
-              const wrong = await app.page.evaluate(() => {
-                const wrong = [];
-                const {left, top, scale} = mapView.getMap();
-                state.theMap.cells.forEach(cell => {
-                  // There's a margin of a single pixel around the cells.
-                  const start = {x: cell.offsetLeft + 1, y: cell.offsetTop + 1};
-                  for (const ratioX of [0.01, 0.5, 0.99]) {
-                    for (const ratioY of [0.01, 0.5, 0.99]) {
-                      state.mapPointer.update_({
-                        clientX: left + (start.x + cell.width * ratioX) * scale,
-                        clientY: top + (start.y + cell.height * ratioY) * scale,
-                        buttons: 0,
-                        target: document.getElementById('theMap'),
-                      });
-                      if (state.mapPointer.cell_ != cell) wrong.push(cell.key);
-                    }
-                  }
+    // The key of the cell in each of many points of the screen, according to
+    // the browser. In a canvas, it's a list of what it could be.
+    const findCells = app => app.page.evaluate(() => {
+      const keys = {};
+      const elementToKey = new Map();
+      state.theMap.cells.forEach(cell => {
+        if (cell.gridElement) elementToKey.set(cell.gridElement, cell.key);
+      });
+      for (let x = 1.5; x < innerWidth; x += 5) {
+        for (let y = 1.5; y < innerHeight; y += 7) {
+          const target = document.elementFromPoint(x, y);
+          if (!target || !target.closest('#theMap')) continue;
+          if (state.mapPointer) {
+            // Browsers round the edges of cells to whole pixels, and the canvas
+            // does so for the position of the entire map. Together that can be
+            // up to two pixels.
+            keys[`${x},${y}`] = [];
+            for (const offsetX of [-2, -1, 0, 1, 2]) {
+              for (const offsetY of [-2, -1, 0, 1, 2]) {
+                state.mapPointer.update_({
+                  clientX: x + offsetX, clientY: y + offsetY, buttons: 0,
+                  target,
                 });
-                return wrong;
-              });
-              assert.deepStrictEqual(wrong, [], `x${zoom}`);
+                const {cell_: cell} = state.mapPointer;
+                keys[`${x},${y}`].push(cell && cell.key);
+              }
             }
+          } else if (elementToKey.has(target)) {
+            keys[`${x},${y}`] = elementToKey.get(target);
+          }
+        }
+      }
+      return keys;
+    });
+
+    for (const [name, context] of [['desktops', {}], ['phones', PHONE]]) {
+      it(`find the same cells in ${name}`, async () => {
+        const results = [];
+        for (const useCanvas of [false, true]) {
+          const app = await App.open({
+            map: {base: FEATURE_MAP}, context, useCanvas,
           });
+          results.push([]);
+          for (const zoom of ZOOM_LEVELS) {
+            await app.setZoom(zoom);
+            results[results.length - 1].push(await findCells(app));
+          }
+          await app.close();
+        }
+        ZOOM_LEVELS.forEach((zoom, i) => {
+          const [expected, actual] = results.map(result => result[i]);
+          const expectedPoints = Object.keys(expected);
+          // Rounding can also move the edges of the entire map.
+          const points = expectedPoints.filter(point => actual[point]);
+          assert(points.length > 50, `Only ${points.length} points`);
+          assert(points.length > expectedPoints.length * 0.9,
+              `x${zoom}: ${points.length} of ${expectedPoints.length} points`);
+          const wrong =
+              points.filter(point => !actual[point].includes(expected[point]));
+          assert.equal(wrong.length, 0,
+              `x${zoom}: ${wrong.length} of ${points.length} are different`);
+        });
+      });
     }
 
-    it('show what is selected', async () => {
-      await assertScreenIsCorrect({map: {base: FEATURE_MAP}},
+    it('show the same selection', async () => {
+      await assertLooksTheSame({map: {base: FEATURE_MAP}},
           app => app.page.evaluate(() => {
             const gesture = new SelectGesture();
             state.gesture = gesture;
@@ -241,7 +343,7 @@ describe('canvas', () => {
 
     // There used to be thousands of elements even in small maps.
     addAppTest('don\'t need an element for each cell',
-        {map: {base: FEATURE_MAP}}, async app => {
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           const countElements = () => app.page.evaluate(
               () => document.querySelectorAll('#theMap *').length);
           assert.equal(await countElements(), 1);
@@ -250,7 +352,7 @@ describe('canvas', () => {
         });
 
     addAppTest('mark what an undo has changed',
-        {map: {base: FEATURE_MAP}}, async app => {
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           const getMarked = () => app.page.evaluate(() => Array.from(
               document.querySelectorAll('.map-overlay > *'),
               ({style: {left, top}}) => `${left} ${top}`));
@@ -267,8 +369,10 @@ describe('canvas', () => {
           assert.deepStrictEqual(await getMarked(), []);
         });
 
-    addAppTest('hover what\'s under the mouse after the map moves',
-      {map: {walls: emptyWalls(12, 12)}}, async app => {
+    for (const useCanvas of [false, true]) {
+      addAppTest('hover what\'s under the mouse after the map moves, ' +
+          (useCanvas ? 'in a canvas' : 'without a canvas'),
+      {map: {walls: emptyWalls(12, 12)}, useCanvas}, async app => {
         await app.page.evaluate(() => {
           window.hovered = [];
           state.gesture = Object.assign(new Gesture(), {
@@ -281,6 +385,7 @@ describe('canvas', () => {
         const hovered = await app.page.evaluate(() => hovered);
         assert.deepStrictEqual(hovered, ['5,5', '6,7']);
       });
+    }
   });
 
   describe('partial redraws', () => {
@@ -308,6 +413,7 @@ describe('canvas', () => {
         const {propertyIndex} = themes.find(({name}) => name == theme);
         const app = await App.open({
           map: {base: FEATURE_MAP, props: {theme: propertyIndex}},
+          useCanvas: true,
         });
         for (const zoom of [0.4, 1, 2.3]) {
           await zoomTo(zoom)(app);
@@ -342,7 +448,7 @@ describe('canvas', () => {
     }
 
     addAppTest('only draw what has changed',
-        {map: {base: FEATURE_MAP}}, async app => {
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           const getDrawnRatio = async callback => {
             await app.page.evaluate(() => {
               const {canvasRenderer: renderer} = state;
@@ -370,7 +476,7 @@ describe('canvas', () => {
         });
 
     addAppTest('take several frames when they are slow',
-        {map: {base: FEATURE_MAP}}, async app => {
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           await app.page.evaluate(() => {
             const {canvasRenderer: renderer} = state;
             window.shownScales = [];
@@ -410,56 +516,52 @@ describe('canvas', () => {
   });
 
   describe('pictures', () => {
-    const FROM_FILE = `async (...args) => {
-      let blob = null;
-      saveAs = result => { blob = result; };
-      await downloadPng(...args);
-      const image = await createImageBitmap(blob);
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      return canvas;
-    }`;
+    // Without a canvas, pictures only have fonts that are installed.
+    const addFont = app => app.page.evaluate(fontFace => {
+      state.tileGridImager.styleString_ += `<style>${fontFace}</style>`;
+    }, FONT_FACE);
 
-    // The picture itself is the one that other tests use.
-    addAppTest('are exported in the requested size',
-        {map: {base: FEATURE_MAP}}, async app => {
-          const {mapWidth, mapHeight} = await app.page.evaluate(
-              () => ({
-                mapWidth: state.theMap.mapWidth,
-                mapHeight: state.theMap.mapHeight,
-              }));
-          for (const [scale, crop] of [[1, 0], [2, 0], [300 / 32, 0],
-            [70 / 32, 4]]) {
-            const size = await app.page.evaluate(`(async () => {
-              const {width, height} = await (${FROM_FILE})(${scale}, ${crop});
-              return [width, height];
-            })()`);
-            assert.deepStrictEqual(size, [mapWidth, mapHeight].map(
-                size => Math.floor((size - 2 * crop) * scale)));
-          }
-          // For importing to other apps, where each cell is 70 pixels.
-          assert.deepStrictEqual(await app.page.evaluate(`(async () =>
-            (await (${FROM_FILE})(70 / 32, 4)).width % 70)()`), 0);
+    async function assertExportsTheSame(theme, scale, crop) {
+      const {propertyIndex} = themes.find(({name}) => name == theme);
+      const pictures = [];
+      for (const useCanvas of [false, true]) {
+        const app = await App.open({
+          map: {base: FEATURE_MAP, props: {theme: propertyIndex}}, useCanvas,
         });
-
-    addAppTest('can be cropped', {map: {base: FEATURE_MAP}}, async app => {
-      const [expected, actual] = await app.page.evaluate(`(async () => {
-        const full = await (${FROM_FILE})(2, 0);
-        const cropped = await (${FROM_FILE})(2, 4);
-        const canvas = document.createElement('canvas');
-        canvas.width = cropped.width;
-        canvas.height = cropped.height;
-        canvas.getContext('2d').drawImage(full, -8, -8);
-        return [canvas.toDataURL(), cropped.toDataURL()];
-      })()`);
-      const difference = await compareImages(expected, actual);
+        await addFont(app);
+        pictures.push(await app.page.evaluate(async args => {
+          let result = null;
+          saveAs = blob => { result = blob; };
+          await downloadPng(...args);
+          return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(result);
+          });
+        }, [scale, crop, crop]));
+        assert.deepStrictEqual(app.errors, []);
+        await app.close();
+      }
+      const difference =
+          await compareImages(...pictures, getCanvasTolerance(scale));
       if (difference) assert.fail(difference.message);
-    });
+    }
 
+    for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
+      const test = `exports the same picture, ${theme}`;
+      for (const [scale, crop] of [[1, 0], [2, 0], [2, 4], [300 / 32, 0]]) {
+        it(`${test}, x${scale}, cropped by ${crop}`,
+            () => assertExportsTheSame(theme, scale, crop));
+      }
+      // The map then starts between pixels, which never happens on the screen.
+      addKnownDifference(`${test}, for other apps`,
+          'smoothed edges', () => assertExportsTheSame(theme, 70 / 32, 4));
+    }
+
+    // Not compared to the minimap without a canvas, since that one leaves out
+    // the first row and column of pixels.
     it('creates minimaps that look like the map', async () => {
-      const app = await App.open({map: {base: FEATURE_MAP}});
+      const app = await App.open({map: {base: FEATURE_MAP}, useCanvas: true});
       const minimap = await app.page.evaluate(() => renderMinimap());
       const screenshot = await app.takeScreenshot();
       const expected = await app.page.evaluate(async url => {
@@ -479,7 +581,7 @@ describe('canvas', () => {
 
     // Browsers refuse to save pictures that include such images.
     addAppTest('exports maps that have images from other sites',
-        {map: {base: FEATURE_MAP}}, async app => {
+        {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
           await app.page.context().route('https://example.com/**', route =>
             (route.request().headers()['sec-fetch-mode'] == 'cors' ?
               route.abort() : route.fulfill({
@@ -498,7 +600,7 @@ describe('canvas', () => {
           const [isShown, size] = await app.page.evaluate(async () => {
             let blob = null;
             saveAs = result => { blob = result; };
-            await downloadPng(1, 0);
+            await downloadPng(1, 0, 0);
             const {images_: images} = state.canvasRenderer;
             const entry = images.entries_.get('https://example.com/image.png');
             return [!!entry.image, blob.size];

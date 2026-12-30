@@ -7,6 +7,9 @@ const themes = [
     displayIndex: 0,
     files: [],
     menuIconFile: 'themes/beige_land/menu_icons.png',
+    emptyTile5Src: 'themes/beige_land/empty_tile5.png',
+    emptyTile10Src: 'themes/beige_land/empty_tile10.png',
+    fullTile10Src: 'themes/beige_land/full_tile10.png',
   },
   {
     name: 'Graph Paper (double)',
@@ -16,6 +19,9 @@ const themes = [
       'themes/graph_paper/style.css',
     ],
     menuIconFile: 'themes/graph_paper/menu_icons.png',
+    emptyTile5Src: 'themes/graph_paper/empty_tile5.png',
+    emptyTile10Src: 'themes/graph_paper/empty_tile10.png',
+    fullTile10Src: 'themes/graph_paper/full_tile10.png',
   },
   {
     name: 'Gridless Flat',
@@ -25,6 +31,9 @@ const themes = [
       'themes/gridless_flat/style.css',
     ],
     menuIconFile: 'themes/gridless_flat/menu_icons.png',
+    emptyTile5Src: 'themes/white_tile5.png',
+    emptyTile10Src: 'themes/white_tile10.png',
+    fullTile10Src: 'themes/gridless_flat/full_tile10.png',
   },
   {
     name: 'Cutout',
@@ -34,6 +43,9 @@ const themes = [
       'themes/cutout/style.css',
     ],
     menuIconFile: 'themes/cutout/menu_icons.png',
+    emptyTile5Src: 'themes/cutout/empty_tile5.png',
+    emptyTile10Src: 'themes/cutout/empty_tile10.png',
+    fullTile10Src: 'themes/cutout/full_tile10.png',
   },
   {
     name: 'Graph Paper (single)',
@@ -43,6 +55,9 @@ const themes = [
       'themes/graph_paper_single/style.css',
     ],
     menuIconFile: 'themes/graph_paper_single/menu_icons.png',
+    emptyTile5Src: 'themes/graph_paper_single/empty_tile5.png',
+    emptyTile10Src: 'themes/graph_paper_single/empty_tile10.png',
+    fullTile10Src: 'themes/graph_paper_single/full_tile10.png',
   },
   {
     name: 'Old School',
@@ -52,6 +67,9 @@ const themes = [
       'themes/old_school/style.css',
     ],
     menuIconFile: 'themes/old_school/menu_icons.png',
+    emptyTile5Src: 'themes/old_school/empty_tile5.png',
+    emptyTile10Src: 'themes/old_school/empty_tile10.png',
+    fullTile10Src: 'themes/old_school/full_tile10.png',
   },
   {
     name: 'Dark',
@@ -61,6 +79,9 @@ const themes = [
       'themes/dark/style.css',
     ],
     menuIconFile: 'themes/dark/menu_icons.png',
+    emptyTile5Src: 'themes/dark/empty_tile5.png',
+    emptyTile10Src: 'themes/dark/empty_tile10.png',
+    fullTile10Src: 'themes/dark/full_tile10.png',
   },
   {
     name: 'Cross Hatch (with grid)',
@@ -72,6 +93,8 @@ const themes = [
       'themes/cross_hatch/grid.css',
     ],
     menuIconFile: 'themes/cross_hatch/menu_icons_grid.png',
+    emptyTile5Src: 'themes/cross_hatch/empty_tile5_grid.png',
+    emptyTile10Src: 'themes/cross_hatch/empty_tile10_grid.png',
     hasCoverEffect: true,
   },
   {
@@ -83,6 +106,8 @@ const themes = [
       'themes/cross_hatch/style_gridless.css',
     ],
     menuIconFile: 'themes/cross_hatch/menu_icons_gridless.png',
+    emptyTile5Src: 'themes/white_tile5.png',
+    emptyTile10Src: 'themes/white_tile10.png',
     hasCoverEffect: true,
   },
 ].sort((a, b) => a.displayIndex - b.displayIndex);

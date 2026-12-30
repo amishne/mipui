@@ -1,5 +1,4 @@
-/* How the map looks. These are used for drawing to the canvas, which only
-supports what's in use; see canvas_styles.js. */
+/* If a style would be needed for exporting the map to an image, put it here. */
 
 .the-map {
   transform-origin: top left;
@@ -15,15 +14,37 @@ supports what's in use; see canvas_styles.js. */
   image-rendering: pixelated;
 }
 
-.map-content * {
+.tile {
+  position: absolute;
+  margin: 1px;
+}
+
+.tile-map * {
   box-sizing: border-box;
   user-select: none;
 }
 
-.map-content {
+.tile-map {
   position: relative;
   left: 0px;
   top: 0px;
+}
+
+.tile-image {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.tile-image-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
 }
 
 .layer {
@@ -46,7 +67,23 @@ supports what's in use; see canvas_styles.js. */
   pointer-events: none;
 }
 
+.widget-layer {
+  z-index: 10;
+  clip-path: unset;
+  -webkit-clip-path: unset;
+}
+
+.grid-layer {
+  position: absolute;
+  display: inline-block;
+  z-index: 10;
+  pointer-events: auto;
+  clip-path: unset;
+  -webkit-clip-path: unset;
+}
+
 .mask-layer-container {
+  z-index: 9;
   clip-path: inset(-1px);
   -webkit-clip-path: inset(-1px);
 }
@@ -57,6 +94,7 @@ supports what's in use; see canvas_styles.js. */
 }
 
 .gmoverlay-layer-container {
+  z-index: 8;
   display: none;
 }
 
@@ -64,13 +102,38 @@ supports what's in use; see canvas_styles.js. */
   display: inherit;
 }
 
+.text-layer-container {
+  z-index: 7;
+}
+
+.separators-layer-container {
+  z-index: 6;
+}
+
+.images-layer-container {
+  z-index: 5;
+}
+
+.shapes-layer-container {
+  z-index: 4;
+}
+
 .elevation-layer-container {
+  z-index: 3;
   clip-path: inset(-1px);
   -webkit-clip-path: inset(-1px);
 }
 
+.walls-layer-container {
+  z-index: 2;
+}
+
 .walls-layer {
   filter: drop-shadow(2px 2px 3px #919191);
+}
+
+.floors-layer-container {
+  z-index: 1;
 }
 
 .grid-cell {

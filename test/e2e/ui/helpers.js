@@ -14,28 +14,29 @@ const {ct, ck, pk} = require('../../../public/app/content.js');
 const ROOT = path.resolve(__dirname, '../../..');
 const SCREENSHOTS = path.join(__dirname, 'screenshots');
 const shouldUpdateScreenshots = () => !!process.env.UPDATE_SCREENSHOTS;
-
+// Whether to test the app when it renders to a canvas instead of DOM elements.
+// The screenshots are the same, since users shouldn't notice any difference.
+const shouldUseCanvas = () => !!process.env.USE_CANVAS;
 // Where to find what went wrong when screenshots differ.
-const OUTPUT = path.join(__dirname, 'output');
+const OUTPUT =
+    path.join(__dirname, 'output', shouldUseCanvas() ? 'canvas' : 'dom');
 
-// How different images are allowed to be, when both were created by the same
-// version of the app. The same browser always creates the exact same images, so
-// this is only for other browsers and platforms.
+// How different screenshots are allowed to be. The same browser always creates
+// the exact same images, so this is only for other browsers and platforms.
 const TOLERANCE = {
   // The difference between colors that is ignored, out of 255.
   color: 8,
   // The part of the pixels that may have a larger difference than that.
   pixels: 0.0005,
 };
-// The same for stored screenshots. Most were created when the map was still
-// made of DOM elements. Browsers smooth edges and shrink pictures a bit
-// differently in a canvas, which is only visible when magnified, or when zoomed
-// out so far that there aren't many details left.
-const SCREENSHOT_TOLERANCE = {color: 24, pixels: 0.001};
-const ZOOMED_OUT_SCREENSHOT_TOLERANCE = {color: 48, pixels: 0.015};
+// The same for comparing a canvas to DOM elements. Browsers smooth edges and
+// shrink pictures a bit differently in each of them, which is only visible when
+// magnified, or when zoomed out so far that there aren't many details left.
+const CANVAS_TOLERANCE = {color: 24, pixels: 0.001};
+const ZOOMED_OUT_CANVAS_TOLERANCE = {color: 48, pixels: 0.015};
 
-function getScreenshotTolerance(zoom) {
-  return zoom < 1 ? ZOOMED_OUT_SCREENSHOT_TOLERANCE : SCREENSHOT_TOLERANCE;
+function getCanvasTolerance(zoom) {
+  return zoom < 1 ? ZOOMED_OUT_CANVAS_TOLERANCE : CANVAS_TOLERANCE;
 }
 
 const CONTENT_TYPES = {
@@ -314,58 +315,63 @@ function createMapViewInPage() {
     scrollBy(x, y) {
       const scale =
           mapContainer.getBoundingClientRect().width / mapContainer.offsetWidth;
-      state.mapViewport.moveBy(x / scale, y / scale);
+      if (state.mapViewport) {
+        state.mapViewport.moveBy(x / scale, y / scale);
+        return;
+      }
+      mapContainer.scrollLeft += x / scale;
+      mapContainer.scrollTop += y / scale;
     },
     zoomAndCenter(zoom) {
       state.navigation.scale = zoom;
       updateMapTransform(true);
       const {mapWidth, mapHeight} = state.theMap;
-      state.mapViewport.moveTo(mapWidth * zoom / 2, mapHeight * zoom / 2);
+      setMapCenter(mapWidth * zoom / 2, mapHeight * zoom / 2);
     },
   };
 }
 
-// Runs in the page. Creates a picture of the entire map, using the same code
-// that draws it to the screen and to exported images. Whatever is above the
-// canvas, such as widgets, is added by GridImager.
+// Runs in the page. Creates a picture of the map using the app's own code for
+// exporting images, and for drawing to the canvas when there is one.
 async function takeScreenshotInPage({scale, fontFace}) {
-  const imager = new GridImager({
+  const imager = state.tileGridImager.clone({
     scale,
     margins: 0,
     disableSmoothing: false,
     // Removes the position and the zoom of the map.
-    xmlPreProcessor: xml =>
-      xml.replace(/transform: (translate|scale)\([^"]*/, ''),
+    xmlPreProcessor: xml => xml.replace(/transform: (translate|scale)\([^"]*/, ''),
   });
-  if (!window.overlayStyles) {
-    const sheets = Array.from(document.styleSheets).filter(
-        sheet => /\/grid(_interactions)?\.css$/.test(sheet.href || ''));
-    const stylesImager = new GridImager({});
-    await Promise.all(sheets.map(
-        (sheet, index) => stylesImager.addCssStyleSheet(index, sheet)));
-    stylesImager.recalculateStyleString();
-    window.overlayStyles = stylesImager.styleString_ + `<style>${fontFace}
-        #theMap { background: none; }</style>`;
+  // The app never exports highlights and widgets, but here they are important.
+  if (!window.interactionStyles) {
+    const sheet = Array.from(document.styleSheets).find(
+        sheet => (sheet.href || '').endsWith('grid_interactions.css'));
+    const interactionImager = new GridImager({});
+    await interactionImager.addCssStyleSheet(0, sheet);
+    interactionImager.recalculateStyleString();
+    window.interactionStyles =
+        interactionImager.styleString_ + `<style>${fontFace}</style>`;
   }
-  imager.styleString_ = window.overlayStyles;
+  imager.styleString_ += window.interactionStyles;
   const map = document.getElementById('theMap');
   // What's typed isn't part of the element otherwise.
   map.querySelectorAll('textarea').forEach(textarea => {
     textarea.textContent = textarea.value;
   });
   const {clientWidth, clientHeight} = map;
-  const overlay = await imager.node2canvas(map, clientWidth, clientHeight);
+  const mapCanvas = await imager.node2canvas(map, clientWidth, clientHeight);
   // Some themes are partially transparent.
   const canvas = document.createElement('canvas');
-  canvas.width = overlay.width;
-  canvas.height = overlay.height;
+  canvas.width = mapCanvas.width;
+  canvas.height = mapCanvas.height;
   const context = canvas.getContext('2d');
   context.fillStyle =
       getComputedStyle(document.getElementById('app')).backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(await state.canvasRenderer.renderPicture(
-      {scale, hasSelection: true}), 0, 0);
-  context.drawImage(overlay, 0, 0);
+  if (state.canvasRenderer) {
+    context.drawImage(await state.canvasRenderer.renderPicture(
+        {scale, hasSelection: true}), 0, 0);
+  }
+  context.drawImage(mapCanvas, 0, 0);
   return canvas.toDataURL();
 }
 
@@ -446,7 +452,7 @@ async function compareImages(expected, actual, tolerance = TOLERANCE) {
 
 // Fails if the image is different from the stored one with that name.
 async function assertScreenshot(name, url, zoom = 1) {
-  const tolerance = getScreenshotTolerance(zoom);
+  const tolerance = shouldUseCanvas() ? getCanvasTolerance(zoom) : TOLERANCE;
   const file = path.join(SCREENSHOTS, `${name}.png`);
   if (shouldUpdateScreenshots()) {
     if (fs.existsSync(file)) {
@@ -498,7 +504,9 @@ class App {
   //   map: see createState. By default it's 4x5 cells without any walls.
   //   isReadOnly: whether to show it as it appears to users who can't edit it.
   //   context: options for Playwright, for example to have a touch screen.
-  static async open({map = {}, isReadOnly = false, context = {}} = {}) {
+  //   useCanvas: whether to render to a canvas, instead of the default.
+  static async open({map = {}, isReadOnly = false, context = {},
+    useCanvas = shouldUseCanvas()} = {}) {
     const browserContext = await browser.newContext(
         Object.assign({viewport: {width: 1000, height: 800}}, context));
     await browserContext.route(url => url.hostname != '127.0.0.1', route =>
@@ -509,13 +517,17 @@ class App {
         }) : route.abort()));
     const app = new App(await browserContext.newPage());
     await app.page.addInitScript(createMapViewInPage);
+    // Without a canvas, disables tiling.
     await app.page.goto(
-        `http://127.0.0.1:${server.address().port}/app/index.html`);
-    await app.page.addScriptTag(
-        {path: path.join(ROOT, 'test/grid_imager.js')});
+        `http://127.0.0.1:${server.address().port}/app/index.html?` +
+        (useCanvas ? 'canvas=yes' : 'canvas=no&tc=no'));
     await app.page.addStyleTag({content: FONT_FACE});
     await app.page.waitForFunction(
-        () => state.user && state.gesture && document.fonts.ready);
+        () => state.user && state.gesture &&
+            state.tileGridImager.styleString_ && document.fonts.ready);
+    assert(!await app.page.evaluate(() => state.tilingEnabled));
+    assert.equal(
+        await app.page.evaluate(() => !!state.canvasRenderer), useCanvas);
     app.initialState =
         createState(Object.assign({walls: emptyWalls(4, 5)}, map));
     await app.page.evaluate(async ({pstate, isReadOnly}) => {
@@ -542,7 +554,13 @@ class App {
         await new Promise(resolve => requestAnimationFrame(resolve));
       }
     });
-    await this.page.evaluate(() => state.canvasRenderer.whenReady());
+    // Icons are images until their SVG is loaded and replaces them.
+    await this.page.waitForFunction(
+        () => !document.querySelector('#theMap img.image[src$=".svg"]'));
+    await this.page.evaluate(async () => {
+      if (!state.canvasRenderer) return;
+      await state.canvasRenderer.whenReady();
+    });
   }
 
   zoom() { return this.page.evaluate(() => state.navigation.scale); }
@@ -904,7 +922,7 @@ function addToolTest(name, options, callback, bug) {
 }
 
 module.exports = {
-  App, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
-  compareImages, createState, describeState, emptyWalls, getScreenshotTolerance,
-  setUp, shouldUpdateScreenshots, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
+  compareImages, createState, describeState, emptyWalls, getCanvasTolerance,
+  setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };

@@ -145,7 +145,20 @@ class Operation {
       });
     }
 
-    state.mapOverlay.showChanged(cellsToMark);
+    if (state.mapOverlay) {
+      state.mapOverlay.showChanged(cellsToMark);
+      return;
+    }
+    for (const cell of cellsToMark) {
+      cell.gridElement.classList.add('recently-changed');
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (const cell of cellsToMark) {
+          cell.gridElement.classList.remove('recently-changed');
+        }
+      });
+    });
   }
 
   changeShouldShowMark_(cell, layer, newContent) {
