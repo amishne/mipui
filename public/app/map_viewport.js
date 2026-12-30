@@ -65,7 +65,9 @@ class MapViewport {
   // entire app is scaled.
   getPixelRatio() {
     const {width} = this.container_.getBoundingClientRect();
-    const appScale = width / this.container_.offsetWidth || 1;
+    // Unlike offsetWidth, this isn't rounded.
+    const appWidth = parseFloat(getComputedStyle(this.container_).width);
+    const appScale = width / appWidth || 1;
     return appScale * (window.devicePixelRatio || 1);
   }
 

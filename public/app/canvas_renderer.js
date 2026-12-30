@@ -14,6 +14,7 @@ const VIEW_MARGIN = 50;
 // changes, including the position and the zoom level.
 class CanvasRenderer {
   constructor(mapContainer) {
+    this.container_ = mapContainer;
     this.canvas_ = document.createElement('canvas');
     this.canvas_.className = 'map-canvas';
     mapContainer.parentElement.insertBefore(this.canvas_, mapContainer);
@@ -264,13 +265,26 @@ class CanvasRenderer {
     }
   }
 
+  // Makes each pixel of the canvas exactly one pixel of the screen. The size of
+  // the container isn't always a whole number of those, and in mobile mode the
+  // entire app is also scaled.
+  resizeCanvas_({width, height}) {
+    const {devicePixelRatio} = window;
+    const scale = devicePixelRatio / state.mapViewport.getPixelRatio();
+    const {style} = this.canvas_;
+    style.width = `${width / devicePixelRatio}px`;
+    style.height = `${height / devicePixelRatio}px`;
+    style.transform = Math.abs(scale - 1) < 0.001 ? '' : `scale(${scale})`;
+  }
+
   // Returns what should be on the screen, in pixels of the canvas.
   getView_() {
     const {mapViewport} = state;
     if (!mapViewport || !state.theMap.mapWidth) return null;
     const pixelRatio = mapViewport.getPixelRatio();
-    const width = Math.round(this.canvas_.offsetWidth * pixelRatio);
-    const height = Math.round(this.canvas_.offsetHeight * pixelRatio);
+    const rect = this.container_.getBoundingClientRect();
+    const width = Math.round(rect.width * window.devicePixelRatio);
+    const height = Math.round(rect.height * window.devicePixelRatio);
     if (width == 0 || height == 0) return null;
     const {left, top} = mapViewport.getMapPosition();
     return {
@@ -325,6 +339,7 @@ class CanvasRenderer {
   showPicture_(picture, view) {
     const {left, top, scale, width, height} = view;
     prepareCanvas(this.canvas_, width, height);
+    this.resizeCanvas_(view);
     const context = this.canvas_.getContext('2d');
     if (picture.matches(view)) {
       context.drawImage(picture.canvas, 0, 0);

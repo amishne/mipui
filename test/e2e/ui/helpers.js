@@ -583,13 +583,15 @@ class App {
   }
 
   // Changes which points of the screen are being touched. Type is touchStart,
-  // touchMove or touchEnd, and the points are of the fingers that remain.
-  async sendTouch(type, points) {
+  // touchMove or touchEnd, and the points are of the fingers that remain. Time
+  // is in seconds, and is what the page is told; by default it's the actual one.
+  async sendTouch(type, points, time = undefined) {
     if (!this.cdp) {
       this.cdp = await this.page.context().newCDPSession(this.page);
     }
     await this.cdp.send('Input.dispatchTouchEvent', {
       type, touchPoints: points.map(({x, y}, id) => ({x, y, id})),
+      timestamp: time,
     });
   }
 

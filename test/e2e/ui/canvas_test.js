@@ -12,6 +12,10 @@ const FEATURE_MAP = require('./feature_map.json');
 // Also has some that aren't round, which are common when pinching.
 const ZOOM_LEVELS = [0.2, 0.73, 1, 1.37, 2, 6];
 const HIGH_DPI = {viewport: {width: 1000, height: 800}, deviceScaleFactor: 2};
+// Its size isn't a whole number of pixels, like in many phones.
+const HIGH_DPI_PHONE = Object.assign({}, PHONE, {
+  viewport: {width: 411, height: 731}, deviceScaleFactor: 2.625,
+});
 
 // A picture of the screen, without what disappears by itself. The menu only
 // leaves place for a scrollbar when there's no canvas.
@@ -63,6 +67,45 @@ function addKnownDifference(name, difference, callback) {
   });
 }
 
+// Compares the screen to how the map should look, after each step. Those are
+// functions that get the app. The map is drawn by the same code that creates the
+// pictures that other tests compare to the stored screenshots.
+async function assertScreenIsCorrect(options, ...steps) {
+  const app = await App.open(Object.assign({useCanvas: true}, options));
+  try {
+    // Whatever isn't the map itself.
+    await app.page.addStyleTag({content: `
+        #menuContainer, .map-resize-button, .status-bar, .action-pane,
+        .mobile-cursor { visibility: hidden !important; }`});
+    for (let i = 0; i < steps.length; i++) {
+      await steps[i](app);
+      await app.settle();
+      const screen = await app.page.screenshot();
+      const expected = await app.page.evaluate(() => {
+        const {left, top, scale, width, height} =
+            state.canvasRenderer.getView_();
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        context.fillStyle =
+            getComputedStyle(document.getElementById('app')).backgroundColor;
+        context.fillRect(0, 0, width, height);
+        // All at once, rather than reusing previous pictures.
+        state.canvasRenderer.drawMap_(context, left, top, scale, true);
+        return canvas.toDataURL();
+      });
+      const difference = await compareImages(
+          expected, `data:image/png;base64,${screen.toString('base64')}`,
+          getCanvasTolerance(1));
+      if (difference) assert.fail(`Step ${i + 1}: ${difference.message}`);
+    }
+    assert.deepStrictEqual(app.errors, []);
+  } finally {
+    await app.close();
+  }
+}
+
 const zoomTo = zoom => app => app.setZoom(zoom);
 const scrollBy = (x, y) => app =>
   app.page.evaluate(({x, y}) => mapView.scrollBy(x, y), {x, y});
@@ -102,6 +145,13 @@ describe('canvas', () => {
         ...[0.73, 1, 2].map(zoomTo), scrollBy(37, 21)));
   }
 
+  for (const [name, context] of [
+    ['a phone', PHONE], ['a high-DPI phone', HIGH_DPI_PHONE],
+  ]) {
+    it(`isn't blurry on ${name}`, () => assertScreenIsCorrect(
+        {map: {base: FEATURE_MAP}, context}, ...[0.73, 1, 2].map(zoomTo)));
+  }
+
   it('follows the map', () => assertLooksTheSame({map: {base: FEATURE_MAP}},
       zoomTo(2), scrollBy(-150, 70), scrollBy(-5000, -5000),
       scrollBy(400, 300),
@@ -134,18 +184,24 @@ describe('canvas', () => {
     };
     const CENTER = {x: 200, y: 400};
 
-    // Moves a finger to the right without waiting between movements, and
-    // returns where the map was when it was lifted.
+    // Moves a finger to the right without stopping, and returns where the map
+    // was when it was lifted. The pause is in milliseconds.
     async function swipe(app, pauseBeforeLifting = 0) {
       await app.setZoom(3);
-      await app.sendTouch('touchStart', [CENTER]);
+      // These don't depend on how fast the computer is.
+      let time = Date.now() / 1000;
+      await app.sendTouch('touchStart', [CENTER], time);
       for (let i = 1; i <= 10; i++) {
-        await app.sendTouch('touchMove', [{x: CENTER.x + 10 * i, y: CENTER.y}]);
-        await wait(10);
+        time += 0.016;
+        await app.sendTouch(
+            'touchMove', [{x: CENTER.x + 10 * i, y: CENTER.y}], time);
       }
-      await wait(pauseBeforeLifting);
+      // Browsers only tell the page about movements once in each frame.
+      await wait(100);
+      await app.settle();
       const {left} = await app.mapRect();
-      await app.sendTouch('touchEnd', []);
+      await app.sendTouch(
+          'touchEnd', [], time + 0.001 + pauseBeforeLifting / 1000);
       return left;
     }
 
