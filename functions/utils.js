@@ -26,11 +26,42 @@ function getLastModified(map) {
   return Math.max(0, ...stamps.filter(stamp => typeof stamp == 'number'));
 }
 
+// Reads the next batch of maps, in the order of their IDs.
+// The functions below only download a map again if it's not known locally, and
+// downloads are what the database charges for. So the maps for which keepLocally
+// returns true are kept up to date locally until release is called.
+async function readMaps({after, limit, keepLocally}) {
+  let query = admin.database().ref('maps').orderByKey();
+  if (after) query = query.startAfter(after);
+  query = query.limitToFirst(limit);
+  const listen = ref => new Promise((resolve, reject) => {
+    ref.on('value', resolve, reject);
+  });
+  const keptRefs = [];
+  const release = () => keptRefs.forEach(ref => ref.off());
+  try {
+    const maps = (await listen(query)).val() || {};
+    for (const mid of Object.keys(maps).filter(mid => keepLocally(maps[mid]))) {
+      const ref = admin.database().ref(`maps/${mid}`);
+      keptRefs.push(ref);
+      await listen(ref);
+    }
+    return {maps, release};
+  } catch (error) {
+    release();
+    throw error;
+  } finally {
+    // This must stop before anything is removed, otherwise the maps that follow
+    // this batch would be downloaded to take the place of the removed ones.
+    query.off();
+  }
+}
+
 // Removes a map from the database, but only if it's still the same as the given
 // one. Returns whether the map is gone.
 async function removeMapIfUnchanged(mid, map) {
-  // The transaction is first attempted locally without knowing the actual
-  // value, and in that case returning null makes it try again with that value.
+  // If the map isn't known locally, the transaction is first attempted with null.
+  // Returning null then makes it try again with the actual value.
   const {committed} = await admin.database().ref(`maps/${mid}`).transaction(
       currentMap => currentMap == null || isDeepStrictEqual(currentMap, map) ?
         null : undefined,
@@ -40,10 +71,50 @@ async function removeMapIfUnchanged(mid, map) {
 
 // Writes a map to the database, but never overrides an existing one. Returns
 // whether it was written.
+// This uses the REST API since it's cheaper: the database responds with the map,
+// but with the SDK it does so twice.
 async function writeMapIfMissing(mid, map) {
-  const {committed} = await admin.database().ref(`maps/${mid}`).transaction(
-      currentMap => currentMap == null ? map : undefined, undefined, false);
-  return committed;
+  const response = await fetchFromDatabase(
+      `maps/${encodeURIComponent(mid)}`, {}, {
+        method: 'PUT',
+        // This is how the API denotes that there must be no existing value.
+        headers: {'if-match': 'null_etag'},
+        body: JSON.stringify(map),
+      });
+  // The response isn't needed, so don't keep it in memory.
+  if (response.body) await response.body.cancel();
+  if (response.status == 412) return false;
+  if (!response.ok) {
+    throw new Error(`Failed to write map ${mid}: ${response.status}`);
+  }
+  return true;
+}
+
+// Accesses the database using the REST API, with admin permissions.
+async function fetchFromDatabase(path, params, options = {}) {
+  const url = new URL(admin.app().options.databaseURL);
+  url.pathname = `/${path}.json`;
+  for (const name of Object.keys(params)) {
+    url.searchParams.set(name, params[name]);
+  }
+
+  let token = 'owner';
+  const emulatorHost = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+  if (emulatorHost) {
+    // The SDK switches to the emulator by itself, but here it must be explicit
+    // to avoid accessing the real database.
+    if (!url.searchParams.has('ns')) {
+      url.searchParams.set('ns', url.hostname.split('.')[0]);
+    }
+    url.protocol = 'http:';
+    url.host = emulatorHost;
+  } else {
+    const {credential} = admin.app().options;
+    token = (await credential.getAccessToken()).access_token;
+  }
+  const headers =
+      Object.assign({Authorization: `Bearer ${token}`}, options.headers);
+  return fetch(url, Object.assign({}, options, {headers}));
 }
 
 /**
@@ -58,26 +129,7 @@ async function writeMapIfMissing(mid, map) {
  *    to identify the next key to skip to, unblocking the queue.
  */
 async function getAllMapKeys() {
-  const url = new URL(admin.app().options.databaseURL);
-  url.pathname = '/maps.json';
-  url.searchParams.set('shallow', 'true');
-
-  let token = null;
-  const emulatorHost = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
-  if (emulatorHost) {
-    // The SDK switches to the emulator by itself, but here it must be explicit
-    // to avoid reading from the real database.
-    url.searchParams.set('ns', url.hostname.split('.')[0]);
-    url.protocol = 'http:';
-    url.host = emulatorHost;
-    token = 'owner';
-  } else {
-    token = (await admin.app().options.credential.getAccessToken()).access_token;
-  }
-  const headers = {Authorization: `Bearer ${token}`};
-
-  const response = await fetch(url, {headers});
-
+  const response = await fetchFromDatabase('maps', {shallow: true});
   if (!response.ok) {
     throw new Error(`Failed to fetch map keys: ${response.status}`);
   }
@@ -92,6 +144,7 @@ module.exports = {
   getAllMapKeys,
   getLastModified,
   isValidMid,
+  readMaps,
   removeMapIfUnchanged,
   writeMapIfMissing,
 };

@@ -127,6 +127,25 @@ describe('Mipui 2.0', () => {
       }
     });
 
+    it('forks maps', async () => {
+      const {mid, content} = await createMap();
+      const viewer = await open({mid});
+      await viewer.waitForWalls('5,2');
+      await viewer.page.evaluate(
+          () => new Promise(resolve => state.opCenter.fork(resolve)));
+      const forkedMid = await viewer.mid();
+      assert.notStrictEqual(forkedMid, mid);
+      const {props} = await read(`maps/${forkedMid}/payload/fullMap`);
+      assert(Date.now() - props.m < 20000);
+      await viewer.addWall(7, 7);
+      await viewer.waitUntilSaved();
+      const forkViewer = await open({mid: forkedMid});
+      await forkViewer.waitForWalls('5,2', '7,7');
+      const originalViewer = await open({mid});
+      await originalViewer.waitForWalls('5,2');
+      assert.deepStrictEqual(await originalViewer.content(), content);
+    });
+
     it('works together with pages still running Mipui 1.0', async () => {
       const {mid, secret, author} = await createMap({walls: 1});
       const old = await open({mid, secret, old: true});

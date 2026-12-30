@@ -51,11 +51,16 @@ Everything under `bookkeeping` is only accessible to admins.
 * `offloadOldMaps`: offloads a batch of 10 maps, and schedules itself to run again
   a minute later. A map is only removed after its upload was verified, and only if
   it wasn't modified meanwhile.
-* `janitor`: runs daily. Starts a new loop once the previous one is done, or if it
-  got stuck.
+* `janitor`: runs daily, but only to check on the loop: it starts a new one a week
+  after the previous one was done, or if it got stuck.
 * `restoreMap`: called by the web app when a map isn't in the database. Works in
   every mode, and never overrides a map that's in the database.
-* `restoreAllMaps`: restores a batch of maps, and schedules itself to run again.
+* `restoreAllMaps`: restores a batch of 10 maps, one at a time, and schedules
+  itself to run again immediately.
+
+Batches are intentionally tiny, so that runs are short and don't time out. If a run
+fails anyway it's retried with a single map, and then that map is skipped. Avoid
+increasing them.
 
 When a map was last modified is stored in its `lastModified` property (`m`), which
 the web app updates on every write. Creating a map counts too. A map with neither

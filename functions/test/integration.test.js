@@ -347,7 +347,6 @@ describe('Cold storage functions', function() {
   describe('restoring all maps', () => {
     it('brings back every map exactly as it was', async () => {
       fns.config.RESTORE_BATCH_SIZE = 3;
-      fns.config.RESTORE_MAX_CONCURRENT_MAPS = 2;
       const maps = {};
       for (let i = 0; i < 8; i++) maps[`m${i}`] = oldMap();
       maps.v1 = createMap({ver: '1.0'});
@@ -380,6 +379,41 @@ describe('Cold storage functions', function() {
     });
   });
 
+  describe('footprint', () => {
+    it('handles at most 10 maps in each run', async () => {
+      const maps = {};
+      for (let i = 0; i < 25; i++) maps[`m${i}`] = oldMap();
+      await db('maps').set(maps);
+      const count = async () => Object.keys((await read('maps')) || {}).length;
+      const counts = [];
+      await setMode('on');
+      while (queue.length > 0) {
+        await runNextTask();
+        counts.push(await count());
+      }
+      assert.deepEqual(counts, [15, 5, 0]);
+      counts.length = 0;
+      await setMode('restoreAll');
+      while (queue.length > 0) {
+        await runNextTask();
+        counts.push(await count());
+      }
+      assert.deepEqual(counts, [10, 20, 25]);
+    });
+
+    it('skips a map that keeps failing the entire run', async () => {
+      await file('bad').save(JSON.stringify(oldMap()));
+      await file('good').save(JSON.stringify(oldMap()));
+      await setMode('restoreAll');
+      // As if the process died in each of the previous attempts.
+      await db('bookkeeping/retryCount').set(3);
+      await runAllTasks();
+      assert.deepEqual(Object.keys(await read('maps')), ['good']);
+      assert.isTrue(await isCold('bad'));
+      assert.deepEqual(await read('bookkeeping/failedToRestore'), {bad: true});
+    });
+  });
+
   describe('janitor', () => {
     it('starts a loop only when there is none in progress', async () => {
       await db('bookkeeping').set({mode: 'on'});
@@ -396,6 +430,16 @@ describe('Cold storage functions', function() {
       await test.wrap(fns.janitor)({});
       assert.lengthOf(queue, 1);
       assert.equal(await read('bookkeeping/lastProcessedMid'), 'm2');
+    });
+
+    it('waits a week between loops', async () => {
+      for (const [days, expectedTasks] of [[6, 0], [8, 1]]) {
+        await db('bookkeeping').set({
+          mode: 'on', stats: {completedAt: Date.now() - days * DAY},
+        });
+        await test.wrap(fns.janitor)({});
+        assert.lengthOf(queue, expectedTasks);
+      }
     });
 
     it('resumes restoring all maps if stuck', async () => {

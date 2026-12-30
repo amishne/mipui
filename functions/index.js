@@ -10,6 +10,7 @@ const {
   getAllMapKeys,
   getLastModified,
   isValidMid,
+  readMaps,
   removeMapIfUnchanged,
   writeMapIfMissing,
 } = require('./utils');
@@ -19,16 +20,19 @@ if (!admin.apps.length) {
 }
 
 // Exported to allow tests to override it.
+// Batches are tiny so that every run is short, light on memory and far from
+// timing out. Going over all the maps for the first time takes weeks, which is
+// fine.
 exports.config = {
   BATCH_SIZE: 10,
   SCHEDULE_DELAY: 60, // 1 minute.
   CUTOFF_DAYS: 90,
   MAX_RETRIES: 3,
-  RESTORE_BATCH_SIZE: 200,
-  // Maps restored together are held in memory together, so limit their size.
-  RESTORE_MAX_CONCURRENT_BYTES: 50 * 1024 * 1024,
-  RESTORE_MAX_CONCURRENT_MAPS: 20,
+  // Going over all the maps means downloading them, so don't do it constantly.
+  DAYS_BETWEEN_LOOPS: 7,
+  RESTORE_BATCH_SIZE: 10,
 };
+const DAY = 24 * 60 * 60 * 1000;
 
 // The values of bookkeeping/mode. This is the switch that controls the entire
 // system. Anything else (including nothing at all) means "off", so deploying
@@ -101,7 +105,7 @@ async function offloadMap(mid, map) {
 // API. Skipped maps just remain in the database.
 exports.offloadOldMaps = functions.runWith({
   memory: '1GB',
-  timeoutSeconds: 300,
+  timeoutSeconds: 120,
 }).tasks.taskQueue(LOOP_OPTIONS).onDispatch(async data => {
   const {BATCH_SIZE, SCHEDULE_DELAY, CUTOFF_DAYS, MAX_RETRIES} = exports.config;
   const {mode, loopId, lastProcessedMid = null, retryCount = 0} =
@@ -127,36 +131,43 @@ exports.offloadOldMaps = functions.runWith({
   await bookkeeping().update({retryCount: retryCount + 1});
 
   const batchSize = retryCount > 0 ? 1 : BATCH_SIZE;
-  let query = admin.database().ref('maps').orderByKey();
-  if (lastProcessedMid) query = query.startAfter(lastProcessedMid);
-  const maps = (await query.limitToFirst(batchSize).once('value')).val() || {};
+  const cutoffTime = Date.now() - CUTOFF_DAYS * DAY;
+  const isOld = map => getLastModified(map) < cutoffTime;
+  const {maps, release} = await readMaps({
+    after: lastProcessedMid,
+    limit: batchSize,
+    keepLocally: map => mode == MODES.on && isOld(map),
+  });
   const mids = Object.keys(maps).sort();
 
-  const cutoffTime = Date.now() - CUTOFF_DAYS * 24 * 60 * 60 * 1000;
   let oldMaps = 0;
   let oldBytes = 0;
   let offloaded = 0;
-  for (const mid of mids) {
-    const map = maps[mid];
-    if (getLastModified(map) >= cutoffTime) continue;
-    if (mode == MODES.on) {
-      // Check the switch before every single map, so that it's immediate.
-      const {mode: currentMode, offloadLimit} = (await readBookkeeping()) || {};
-      if (currentMode != MODES.on) return;
-      if (offloadLimit === 0) {
-        console.log('Reached the offload limit, turning off.');
-        await bookkeeping('mode').set(MODES.off);
-        return;
+  try {
+    for (const mid of mids) {
+      const map = maps[mid];
+      if (!isOld(map)) continue;
+      if (mode == MODES.on) {
+        // Check the switch before every single map, so that it's immediate.
+        const {mode: currentMode, offloadLimit} = (await readBookkeeping()) || {};
+        if (currentMode != MODES.on) return;
+        if (offloadLimit === 0) {
+          console.log('Reached the offload limit, turning off.');
+          await bookkeeping('mode').set(MODES.off);
+          return;
+        }
+        if (await offloadMap(mid, map)) {
+          offloaded++;
+          const update = {'stats/offloaded': ServerValue.increment(1)};
+          if (offloadLimit) update.offloadLimit = ServerValue.increment(-1);
+          await bookkeeping().update(update);
+        }
       }
-      if (await offloadMap(mid, map)) {
-        offloaded++;
-        const update = {'stats/offloaded': ServerValue.increment(1)};
-        if (offloadLimit) update.offloadLimit = ServerValue.increment(-1);
-        await bookkeeping().update(update);
-      }
+      oldMaps++;
+      oldBytes += JSON.stringify(map).length;
     }
-    oldMaps++;
-    oldBytes += JSON.stringify(map).length;
+  } finally {
+    release();
   }
   console.log(`Scanned ${mids.length}, old ${oldMaps}, offloaded ${offloaded}.`);
 
@@ -184,11 +195,11 @@ function turnOffUnlessChanged(mode) {
     currentMode == null || currentMode == mode ? MODES.off : undefined);
 }
 
-// 2. Janitor function: starts a new loop if there isn't one in progress, or if
-// the one in progress is stuck.
+// 2. Janitor function: starts a new loop a week after the previous one is done,
+// or if the one in progress is stuck. It never handles maps by itself.
 exports.janitor =
     functions.pubsub.schedule('every 24 hours').onRun(async context => {
-      const {mode, lastProcessedMid, restorePageToken, janitorLastSeen} =
+      const {mode, lastProcessedMid, restorePageToken, janitorLastSeen, stats} =
           (await readBookkeeping()) || {};
       if (!MODES[mode] || mode == MODES.off) return null;
 
@@ -197,6 +208,11 @@ exports.janitor =
           null;
       if (progress && progress != janitorLastSeen) {
         await bookkeeping('janitorLastSeen').set(progress);
+        return null;
+      }
+      const completedAt = stats && stats.completedAt;
+      if (!progress && completedAt &&
+          Date.now() - completedAt < exports.config.DAYS_BETWEEN_LOOPS * DAY) {
         return null;
       }
       if (progress) console.error(`Loop is stuck at ${progress}, restarting.`);
@@ -252,27 +268,35 @@ exports.restoreMap = functions.runWith({
 // batch by batch. Unlike restoreMap, maps are restored exactly as they were.
 exports.restoreAllMaps = functions.runWith({
   memory: '1GB',
-  timeoutSeconds: 540,
+  timeoutSeconds: 120,
 }).tasks.taskQueue(LOOP_OPTIONS).onDispatch(async data => {
-  const {
-    RESTORE_BATCH_SIZE,
-    RESTORE_MAX_CONCURRENT_BYTES,
-    RESTORE_MAX_CONCURRENT_MAPS,
-  } = exports.config;
-  const {mode, loopId, restorePageToken} = (await readBookkeeping()) || {};
+  const {RESTORE_BATCH_SIZE, MAX_RETRIES} = exports.config;
+  const {mode, loopId, restorePageToken, retryCount = 0} =
+      (await readBookkeeping()) || {};
   if (mode != MODES.restoreAll || !data || data.loopId != loopId) return;
+  // Only reset if this run is successful.
+  await bookkeeping().update({retryCount: retryCount + 1});
 
+  // Like when offloading, isolate a map that makes the entire run fail (such as
+  // by exceeding the memory), and then skip it.
   const [files, nextQuery] = await admin.storage().bucket().getFiles({
     prefix: 'maps/',
-    maxResults: RESTORE_BATCH_SIZE,
+    maxResults: retryCount > 0 ? 1 : RESTORE_BATCH_SIZE,
     pageToken: restorePageToken,
     autoPaginate: false,
   });
+  const skip = retryCount >= MAX_RETRIES;
 
   const failedMids = [];
   let restored = 0;
-  const restoreFile = async file => {
+  // One at a time, so that there's only ever a single map in memory.
+  for (const file of files) {
     const mid = file.name.slice('maps/'.length, -'.mipui'.length);
+    if (skip) {
+      console.error(`Skipping map ${mid} after ${retryCount} failures.`);
+      failedMids.push(mid);
+      continue;
+    }
     try {
       const [content] = await file.download();
       if (await writeMapIfMissing(mid, JSON.parse(content.toString()))) {
@@ -281,30 +305,16 @@ exports.restoreAllMaps = functions.runWith({
       }
     } catch (error) {
       // Someone might have opened this map just now, which also restores it.
-      if (error.code == 404) return;
+      if (error.code == 404) continue;
       console.error(`Failed to restore map ${mid}:`, error);
       failedMids.push(mid);
     }
-  };
-  let group = [];
-  let groupBytes = 0;
-  for (const file of files) {
-    const bytes = Number(file.metadata.size) || 0;
-    if (group.length >= RESTORE_MAX_CONCURRENT_MAPS ||
-        (group.length > 0 &&
-         groupBytes + bytes > RESTORE_MAX_CONCURRENT_BYTES)) {
-      await Promise.all(group);
-      group = [];
-      groupBytes = 0;
-    }
-    group.push(restoreFile(file));
-    groupBytes += bytes;
   }
-  await Promise.all(group);
 
   const pageToken = (nextQuery && nextQuery.pageToken) || null;
   const update = {
     'restorePageToken': pageToken,
+    'retryCount': 0,
     'stats/restored': ServerValue.increment(restored),
     'stats/failedToRestore': ServerValue.increment(failedMids.length),
   };
