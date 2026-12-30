@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 
-const {addToolTest, setUp} = require('./helpers');
+const {addToolTest, emptyWalls, setUp} = require('./helpers');
 
 // The default token.
 const TOKEN = 'imageHash=-663071863';
@@ -135,16 +135,38 @@ describe('boxes', () => {
         await app.assertUnchanged();
       });
 
-      addToolTest('hovering again shows handles again', {tool, map},
-          async app => {
-            const assertHandles = async () => assert.strictEqual(
-                await app.page.locator('.resize-widget').count(), 1);
-            await app.hover('1,1');
-            await assertHandles();
-            await app.leave();
-            await app.hover('1,1');
-            await assertHandles();
-          }, 'no handles when leaving the map and returning to the same cell');
+      // When the object is partially behind the menu, the mouse goes between
+      // them without passing over any other cell.
+      addToolTest('returning from the menu shows handles again', {
+        tool, map: {walls: emptyWalls(16, 5), contents: map.contents},
+      }, async app => {
+        const {y} = await app.position('1,1');
+        const menuBottom = await app.page.evaluate(() => {
+          let y = 0;
+          while (document.elementFromPoint(500, y).closest('#menuContainer')) {
+            y++;
+          }
+          return y;
+        });
+        await app.page.evaluate(distance => {
+          mapContainer.scrollTop += distance;
+        }, y - menuBottom - 6);
+        await app.settle();
+        const point = await app.position('1,1');
+        const {mouse} = app.page;
+        const assertHandles = async () => {
+          await app.settle();
+          assert.strictEqual(
+              await app.page.locator('.resize-widget').count(), 1);
+        };
+        await mouse.move(point.x, point.y + 200);
+        await mouse.move(point.x, point.y, {steps: 40});
+        await assertHandles();
+        await mouse.move(point.x, menuBottom - 30, {steps: 20});
+        await app.settle();
+        await mouse.move(point.x, point.y, {steps: 20});
+        await assertHandles();
+      }, 'no handles when returning to the same cell');
 
       addToolTest('removes it', {tool, map}, async app => {
         await app.hoverCorner('1,2', 'top right');
@@ -220,14 +242,23 @@ describe('boxes', () => {
           await app.assertUnchanged();
         });
 
-    addToolTest('clicking selects existing text', {tool, map}, async app => {
-      await app.click('1,1');
-      await app.type('New');
-      await app.pressKey('Enter');
-      await app.leave();
-      await app.assertMap(
-          {contents: describeBox(text('text=New'), '1,1', '1,2')});
-    }, 'text is selected only when adding, so typing adds to existing text');
+    addToolTest('clicking places the cursor in existing text', {tool, map},
+        async app => {
+          await app.click('1,1');
+          await app.type('A');
+          await app.pressKey('Enter');
+          await app.leave();
+          await app.capture();
+          await app.assertMap(
+              {contents: describeBox(text('text=AOld'), '1,1', '1,2')});
+          await app.click('1,2');
+          await app.type('B');
+          await app.pressKey('Enter');
+          await app.leave();
+          await app.capture();
+          await app.assertMap(
+              {contents: describeBox(text('text=AOldB'), '1,1', '1,2')});
+        });
 
     addToolTest('edits existing text', {tool, map}, async app => {
       await app.click('1,1');

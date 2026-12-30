@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 
-const {addToolTest, describeState, setUp} = require('./helpers');
+const {App, addToolTest, describeState, setUp, wait} = require('./helpers');
 
 // A room with something from every layer.
 const MAP = {
@@ -178,14 +178,76 @@ describe('select', () => {
           });
         });
 
-    addToolTest('removes objects that are partially selected',
-        {tool, map: MAP}, async app => {
-          await app.click('1,2');
-          await app.choose('Select', 'Delete Selection');
+    // Every cell of an object points to its top-left one, so no matter which of
+    // them is selected, it should be possible to find and remove all of them.
+    const OBJECTS = [
+      ['text', 'text', 'text.standard', 'text=Hi'],
+      ['a token', 'images', 'image.black', 'imageHash=-663071863'],
+      ['stairs', 'elevation', 'horizontal.generic', ''],
+    ];
+    const BUG = 'the other cells still point to the object that was removed';
+    const createObject = (layer, type, value) => {
+      const contents = {};
+      for (const cell of ['1,2', '1,3', '2,1', '2,2', '2,3']) {
+        contents[cell] = {[layer]: `${type} startCell=1,1`};
+      }
+      contents['1,1'] = {[layer]: `${type} endCell=2,3 ${value}`.trim()};
+      return {contents};
+    };
+
+    for (const [name, layer, type, value] of OBJECTS) {
+      const objectMap = createObject(layer, type, value);
+      for (const [part, cell] of [['start', '1,1'], ['end', '2,3']]) {
+        addToolTest(`removes ${name} when only its ${part} is selected`,
+            {tool, map: objectMap}, async app => {
+              await app.click(cell);
+              await app.capture();
+              await app.choose('Select', 'Delete Selection');
+              await app.leave();
+              await app.capture();
+              await app.assertMap({contents: {}});
+            }, BUG);
+      }
+    }
+
+    addToolTest('removes a door when only a part of it is selected', {
+      tool,
+      map: {contents: {
+        '1,1.5': {separators: 'door.single endCell=3,1.5'},
+        '2,1.5': {separators: 'door.single startCell=1,1.5'},
+        '3,1.5': {separators: 'door.single startCell=1,1.5'},
+      }},
+    }, async app => {
+      await app.drag('1,1', '1,2');
+      await app.choose('Select', 'Delete Selection');
+      await app.leave();
+      await app.capture();
+      await app.assertMap({contents: {}});
+    }, BUG);
+
+    const tokenMap = createObject(...OBJECTS[1].slice(1));
+
+    addToolTest('cutting a part of an object removes all of it',
+        {tool, map: tokenMap}, async app => {
+          await app.drag('2,3', '3,4');
+          await app.choose('Select', 'Cut');
           await app.leave();
           await app.capture();
-          await app.assertMap({contents: without(MAP.contents, '1,2', '1,3')});
-        }, 'some of the cells of the object remain, though nothing is shown');
+          await app.assertMap({contents: {}});
+        }, BUG);
+
+    addToolTest('allows adding where an object was partially deleted',
+        {tool, map: tokenMap}, async app => {
+          await app.click('2,3');
+          await app.choose('Select', 'Delete Selection');
+          await app.choose('Tokens', 'Black', 'Upright');
+          await app.click('2,2');
+          await app.leave();
+          await app.capture();
+          const {contents} = describeState(await app.state());
+          assert.equal((contents['2,2'] || {}).images,
+              'image.black imageHash=-663071863');
+        }, 'nothing can be added to the cells that remained');
   });
 
   describe('copy and paste', () => {
@@ -329,6 +391,44 @@ describe('select', () => {
 
     addToolTest('can be redone', options, crop,
         'what was outside is not removed again, though it is not shown');
+
+    addToolTest('what was removed does not return when enlarging the map',
+        Object.assign({canRedo: false}, options), async app => {
+          await crop(app);
+          await app.pressKey('Control+z');
+          await app.pressKey('Control+y');
+          await app.page.evaluate(() => resizeGridBy(0, 0, 0, 1));
+          await app.settle();
+          await app.capture();
+          const {contents} = describeState(await app.state());
+          assert.deepStrictEqual(contents, without(MAP.contents, '3,1', '3,3'));
+        }, 'what was outside returns after undoing and redoing');
+
+    addToolTest('is the same for others who have the map open',
+        Object.assign({canRedo: false}, options), async app => {
+          await crop(app);
+          const operation = await app.page.evaluate(() => {
+            const {appliedOperations_: operations} = state.opCenter;
+            return JSON.parse(
+                JSON.stringify(operations[operations.length - 1].data));
+          });
+          const other = await App.open(options);
+          try {
+            // This is what happens when receiving it from the server.
+            await other.page.evaluate(data => {
+              state.opCenter.applyRemoteOperation_(
+                  state.getLastOpNum() + 1, new Operation(data));
+            }, operation);
+            await wait(50);
+            await other.settle();
+            const actual = describeState(await other.state());
+            const expected = describeState(await app.state());
+            assert.equal(actual.walls, expected.walls);
+            assert.deepStrictEqual(actual.contents, expected.contents);
+          } finally {
+            await other.close();
+          }
+        }, 'what was outside is not removed for others');
   });
 
   describe('eraser', () => {
