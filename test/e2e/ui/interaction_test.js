@@ -290,8 +290,7 @@ function addPinchTests(options, center) {
         await app.page.evaluate(() => {
           window.positions = [];
           const addPosition = () => {
-            positions.push(
-                document.getElementById('theMap').getBoundingClientRect().left);
+            positions.push(mapView.getMap().left);
             requestAnimationFrame(addPosition);
           };
           addPosition();

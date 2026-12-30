@@ -24,6 +24,13 @@ class State {
       scale: 1.0,
     };
 
+    // The visible part of the map, and moving it with a finger. Null unless
+    // rendering to a canvas; otherwise the browser is in charge of these.
+    this.mapViewport = null;
+    this.mapOverlay = null;
+    this.mapPointer = null;
+    this.touchPanning = null;
+
     this.defaultFloorContent_ = {
       [ck.kind]: ct.floors.floor.id,
       [ck.variation]: ct.floors.floor.generic.id,
@@ -80,6 +87,11 @@ class State {
 
     this.tilingEnabled = false;
     this.tilingCachingEnabled = false;
+
+    // Whether to render to a canvas unless the URL says otherwise.
+    this.isCanvasDefault = false;
+    // Only exists when rendering to a canvas.
+    this.canvasRenderer = null;
     this.cachedTilesGreyedOut = false;
 
     this.currentSightRange = 30;
@@ -246,6 +258,7 @@ class State {
       Promise.all(gridImagerPromises).then(() => {
         this.tileGridImager.recalculateStyleString();
         this.theMap.invalidateTiles();
+        if (this.canvasRenderer) this.canvasRenderer.reloadTheme();
         if (appliedCoverEffect !== this.shouldApplyCoverEffect()) {
           // When the cover effect toggles, cells need to redraw themselves.
           // Do so asynchronously, probably to ensure doms are up-to-date with
@@ -260,10 +273,18 @@ class State {
     });
   }
 
+  // The parameters for keeping the current rendering mode, if it isn't the
+  // default one.
+  getRenderingUrlParams_() {
+    if (this.canvasRenderer) return this.isCanvasDefault ? '' : '&canvas=yes';
+    return (this.isCanvasDefault ? '&canvas=no' : '') +
+        (this.tilingCachingEnabled ? '' : '&tc=no');
+  }
+
   setMid(mid) {
     this.mid_ = mid;
     let newUrl = 'index.html?mid=' + encodeURIComponent(this.mid_);
-    if (!this.tilingCachingEnabled) newUrl += '&tc=no';
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     // Whatever was known about the previous map, if any.
     this.metadata = null;
@@ -279,7 +300,7 @@ class State {
     }
     let newUrl = `index.html?mid=${encodeURIComponent(this.mid_)}` +
       `&secret=${encodeURIComponent(secret)}`;
-    if (!this.tilingCachingEnabled) newUrl += '&tc=no';
+    newUrl += this.getRenderingUrlParams_();
     window.history.replaceState(null, '', newUrl);
     document.getElementById('theMap').classList.add('editor-view');
     if (writeSecret) {

@@ -1,16 +1,7 @@
 // Checks how a map that has a bit of everything looks, in every theme and in
 // several zoom levels.
 
-const fs = require('fs');
-const path = require('path');
-const {addAppTest, assertScreenshot, setUp} = require('./helpers');
-
-// It isn't a module, and only exists in the app as a global.
-const themes = new Function(`
-  ${fs.readFileSync(
-      path.join(__dirname, '../../../public/app/themes.js'), 'utf8')}
-  return themes;
-`)();
+const {addAppTest, assertScreenshot, setUp, themes} = require('./helpers');
 
 // The first and last are the limits when zooming with the mouse.
 const ZOOM_LEVELS = [0.2, 0.5, 1, 2, 6];
@@ -32,7 +23,7 @@ describe('rendering', () => {
         addAppTest(`zoom x${zoom}`, {map}, async app => {
           await app.setZoom(zoom);
           await assertScreenshot(`rendering/${fileName}_x${zoom}`,
-              await app.takeScreenshot(zoom));
+              await app.takeScreenshot(zoom), zoom);
         });
       }
 

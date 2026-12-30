@@ -396,17 +396,17 @@ class BoxGesture extends Gesture {
   createHoverWidget_() {
     if (this.hoverWidget_) return;
     this.hoverWidget_ = createAndAppendDivWithClass(
-        this.startCell_.gridElement, this.getHoverWidgetCssClassName_());
-    this.startCell_.tile.boostZindex();
+        this.startCell_.getWidgetContainer(),
+        this.getHoverWidgetCssClassName_());
+    if (this.startCell_.tile) this.startCell_.tile.boostZindex();
     this.hoverWidget_.style.left =
         (this.startCell_.offsetLeft - this.startCell_.offsetLeft) + 'px';
     this.hoverWidget_.style.top =
         (this.startCell_.offsetTop - this.startCell_.offsetTop) + 'px';
-    const layerElement =
-        this.startCell_.getBaseElementAndMaybeCreateAllElements(
-            this.getLayer_(), this.createStartCellContent_(), true);
-    this.hoverWidget_.style.width = (layerElement.clientWidth - 1) + 'px';
-    this.hoverWidget_.style.height = (layerElement.clientHeight - 1) + 'px';
+    const size = this.startCell_.getContentSize(
+        this.getLayer_(), this.createStartCellContent_());
+    this.hoverWidget_.style.width = (size.clientWidth - 1) + 'px';
+    this.hoverWidget_.style.height = (size.clientHeight - 1) + 'px';
     this.hoverWidget_.onmousedown = e => {
       if (e.button == 0) {
         this.startEditing_();
@@ -422,18 +422,18 @@ class BoxGesture extends Gesture {
     if (this.hoverWidget_) {
       this.hoverWidget_.parentElement.removeChild(this.hoverWidget_);
       this.hoverWidget_ = null;
-      this.startCell_.tile.unboostZindex();
+      if (this.startCell_.tile) this.startCell_.tile.unboostZindex();
     }
   }
 
   createDeleteWidget_() {
     if (this.deleteWidget_) return;
     this.deleteWidget_ = createAndAppendDivWithClass(
-        this.startCell_.gridElement, this.getDeleteWidgetCssClassName_());
-    const layerElement =
-        this.startCell_.getBaseElementAndMaybeCreateAllElements(
-            this.getLayer_(), this.createStartCellContent_(), true);
-    this.deleteWidget_.style.left = layerElement.offsetWidth + 'px';
+        this.startCell_.getWidgetContainer(),
+        this.getDeleteWidgetCssClassName_());
+    const size = this.startCell_.getContentSize(
+        this.getLayer_(), this.createStartCellContent_());
+    this.deleteWidget_.style.left = size.offsetWidth + 'px';
     const deleteGesture = this.createNewGesture_();
     deleteGesture.mode_ = 'removing';
     deleteGesture.startCell_ = this.startCell_;
@@ -483,12 +483,12 @@ class BoxGesture extends Gesture {
   createResizeWidget_() {
     if (this.resizeWidget_) return;
     this.resizeWidget_ = createAndAppendDivWithClass(
-        this.startCell_.gridElement, this.getResizeWidgetCssClassName_());
-    const layerElement =
-        this.startCell_.getBaseElementAndMaybeCreateAllElements(
-            this.getLayer_(), this.createStartCellContent_(), true);
-    this.resizeWidget_.style.left = layerElement.offsetWidth + 'px';
-    this.resizeWidget_.style.top = layerElement.offsetHeight + 'px';
+        this.startCell_.getWidgetContainer(),
+        this.getResizeWidgetCssClassName_());
+    const size = this.startCell_.getContentSize(
+        this.getLayer_(), this.createStartCellContent_());
+    this.resizeWidget_.style.left = size.offsetWidth + 'px';
+    this.resizeWidget_.style.top = size.offsetHeight + 'px';
     this.resizeWidget_.onmousedown = e => {
       this.removeHoverWidget_();
       this.removeDeleteWidget_();
@@ -514,9 +514,7 @@ class BoxGesture extends Gesture {
   createMoveWidget_() {
     if (this.moveWidget_) return;
     this.moveWidget_ = createAndAppendDivWithClass(
-        this.startCell_.gridElement, this.getMoveWidgetCssClassName_());
-    this.startCell_.getBaseElementAndMaybeCreateAllElements(
-        this.getLayer_(), this.createStartCellContent_(), true);
+        this.startCell_.getWidgetContainer(), this.getMoveWidgetCssClassName_());
     this.moveWidget_.onmousedown = e => {
       this.removeHoverWidget_();
       this.removeDeleteWidget_();
@@ -557,18 +555,18 @@ class BoxGesture extends Gesture {
     this.createDeleteWidget_();
     this.originalValue_ =
         this.startCell_.getVal(this.getLayer_(), this.getValueKey_());
-    const layerElement =
-        this.startCell_.getBaseElementAndMaybeCreateAllElements(
-            this.getLayer_(), this.createStartCellContent_(), true);
+    const initialContent = this.createStartCellContent_();
+    const size =
+        this.startCell_.getContentSize(this.getLayer_(), initialContent);
     this.inputElement_ = this.createInputElement_();
-    this.inputElement_.style.width = (layerElement.offsetWidth + 2) + 'px';
-    this.inputElement_.style.height = (layerElement.offsetHeight + 2) + 'px';
+    this.inputElement_.style.width = (size.offsetWidth + 2) + 'px';
+    this.inputElement_.style.height = (size.offsetHeight + 2) + 'px';
     this.inputElement_.value =
         this.startCell_.hasLayerContent(this.getLayer_()) ?
           this.startCell_.getVal(this.getLayer_(), this.getValueKey_()) :
           this.getDefaultInputElementValue_();
     this.inputElement_.select();
-    this.startCell_.gridElement.appendChild(this.inputElement_);
+    this.startCell_.getWidgetContainer().appendChild(this.inputElement_);
     this.inputElement_.onkeydown = e => {
       e.stopPropagation();
       if (this.isInputFinishingEvent_(e)) {
@@ -586,11 +584,8 @@ class BoxGesture extends Gesture {
     this.inputElement_.onmousedown = e => e.stopPropagation();
     this.inputElement_.onmouseup = e => e.stopPropagation();
     const content = this.startCell_.getLayerContent(this.getLayer_());
-    this.setInputGeometry_(this.inputElement_, this.startCell_, content || {
-      [ck.kind]: this.getKind_().id,
-      [ck.variation]: this.getVariation_().id,
-      [ck.startCell]: this.startCell_.key,
-    });
+    this.setInputGeometry_(
+        this.inputElement_, this.startCell_, content || initialContent);
     this.inputElement_.focus();
     this.inputElement_.select();
   }

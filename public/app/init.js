@@ -107,6 +107,16 @@ function start() {
     state.tilingCachingEnabled = true;
   }
   mapContainer = document.getElementById('mapContainer');
+  state.isCanvasDefault = state.mode != 'prod';
+  if (params.canvas ? params.canvas == 'yes' : state.isCanvasDefault) {
+    // The canvas replaces tiles, which would also have hidden it.
+    state.tilingEnabled = false;
+    state.tilingCachingEnabled = false;
+    state.canvasRenderer = new CanvasRenderer(mapContainer);
+    state.mapViewport = new MapViewport(mapContainer, handleMapMoved);
+    state.touchPanning = new TouchPanning(state.mapViewport);
+    state.mapPointer = new MapPointer(document.getElementById('theMap'));
+  }
   initializeMenuAndStatus(hasUi);
   createTheMapAndUpdateElements();
   if (hasUi) createMapResizeButtons();

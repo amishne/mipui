@@ -14,6 +14,7 @@ const MINIMAP_DRAWING_SIZE = 2048;
 // hidden from users who can't edit the map is also hidden in their minimaps.
 async function renderMinimap() {
   const {mapWidth, mapHeight} = state.theMap;
+  if (state.canvasRenderer) return await renderMinimapFromCanvas_();
   const tiles = Array.from(state.theMap.tiles.values());
   // Tiles that already have an image are much faster to draw, so if a lot of
   // them don't then the map was probably just loaded and it's worth waiting.
@@ -53,6 +54,22 @@ async function renderMinimap() {
   }
   // JPEG since it's small, and unlike WebP all browsers can create it.
   return shrinkCanvas_(canvas, MINIMAP_SIZE).toDataURL('image/jpeg', 0.8);
+}
+
+async function renderMinimapFromCanvas_() {
+  const {mapWidth, mapHeight} = state.theMap;
+  const picture = await state.canvasRenderer.renderPicture({
+    scale: Math.min(1, MINIMAP_DRAWING_SIZE / Math.max(mapWidth, mapHeight)),
+    isExport: true,
+  });
+  // Whatever is behind the map shows through some of the themes.
+  const context = picture.getContext('2d');
+  context.globalCompositeOperation = 'destination-over';
+  context.fillStyle =
+      getComputedStyle(document.getElementById('app')).backgroundColor;
+  context.fillRect(0, 0, picture.width, picture.height);
+  // JPEG since it's small, and unlike WebP all browsers can create it.
+  return shrinkCanvas_(picture, MINIMAP_SIZE).toDataURL('image/jpeg', 0.8);
 }
 
 // Shrinks a canvas until its longer side is at most the given size. Never by

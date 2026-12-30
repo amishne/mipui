@@ -46,6 +46,7 @@ function invalidateCached(obj, fieldName) {
 function handleResizeEvent() {
   invalidateCached(mapContainer, 'offsetWidth');
   invalidateCached(mapContainer, 'offsetHeight');
+  if (state.mapViewport) state.mapViewport.handleResize();
 }
 
 function handleKeyDownEvent(keyDownEvent) {
@@ -112,6 +113,14 @@ function handleKeyDownEvent(keyDownEvent) {
 
 function updateMapTransform(shouldRefreshMapResizeButtonLocations) {
   const nav = state.navigation;
+  if (state.mapViewport) {
+    // The limits depend on the zoom level.
+    if (!state.mapViewport.moveBy(0, 0)) state.mapViewport.applyPosition();
+    if (shouldRefreshMapResizeButtonLocations) {
+      refreshMapResizeButtonLocations();
+    }
+    return;
+  }
   const theMap = document.getElementById('theMap');
   theMap.style.transform = `scale(${nav.scale})`;
   // For proper container sizing:
@@ -131,6 +140,27 @@ function updateMapTransform(shouldRefreshMapResizeButtonLocations) {
   }
 }
 
+// Which point of the map is in the middle of the screen, in pixels of the app
+// after applying the zoom level.
+function getMapCenter() {
+  if (state.mapViewport) {
+    return {x: state.mapViewport.x, y: state.mapViewport.y};
+  }
+  return {
+    x: getCached(mapContainer, 'scrollLeft'),
+    y: getCached(mapContainer, 'scrollTop'),
+  };
+}
+
+function setMapCenter(x, y) {
+  if (state.mapViewport) {
+    state.mapViewport.moveTo(x, y);
+    return;
+  }
+  setAndCache(mapContainer, 'scrollLeft', x);
+  setAndCache(mapContainer, 'scrollTop', y);
+}
+
 // Zoom limits.
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 6;
@@ -138,6 +168,7 @@ const MAX_SCALE = 6;
 let useWheelForZooming = true;
 function handleWheelEvent(wheelEvent) {
   wheelEvent.preventDefault();
+  if (state.mapViewport) state.mapViewport.stopGliding();
   if (wheelEvent.deltaX > 0 || wheelEvent.ctrlKey) {
     // The first time a horizontal scroll is encountered, or the first time
     // ctrl is held during a scroll, we assume trackpad / touchpad and stop
@@ -155,8 +186,9 @@ function zoom(wheelEvent, incremental = false) {
   const nav = state.navigation;
 
   // Calculate distance from mapContainer edges.
-  let distanceFromLeft = wheelEvent.x + getCached(mapContainer, 'scrollLeft');
-  let distanceFromTop = wheelEvent.y + getCached(mapContainer, 'scrollTop');
+  const center = getMapCenter();
+  let distanceFromLeft = wheelEvent.x + center.x;
+  let distanceFromTop = wheelEvent.y + center.y;
   distanceFromLeft -= getCached(mapContainer, 'offsetWidth') / 2;
   distanceFromTop -= getCached(mapContainer, 'offsetHeight') / 2;
 
@@ -197,9 +229,22 @@ function handleMouseMoveEvent(mouseEvent) {
 let scrollCallRequested = false;
 let prevCellKey = null;
 function handleScrollEvent(event) {
+  if (state.mapViewport) {
+    // Nothing should scroll. Browsers still do that sometimes, for example to
+    // show a text box while typing in it.
+    mapContainer.scrollLeft = 0;
+    mapContainer.scrollTop = 0;
+    return;
+  }
+  if (scrollCallRequested) return;
+  event.stopPropagation();
+  handleMapMoved();
+}
+
+// Should be called when a different part of the map becomes visible.
+function handleMapMoved() {
   if (scrollCallRequested) return;
   scrollCallRequested = true;
-  event.stopPropagation();
   window.requestAnimationFrame(() => {
     invalidateCached(mapContainer, 'scrollLeft');
     invalidateCached(mapContainer, 'scrollTop');
@@ -207,16 +252,8 @@ function handleScrollEvent(event) {
     scrollCallRequested = false;
 
     if (!isTouchDevice) return;
-    const theMap = document.getElementById('theMap');
-    invalidateCached(mapContainer, 'offsetWidth');
-    invalidateCached(mapContainer, 'offsetHeight');
-    const currentCellKey = getCellKey(
-        getCached(mapContainer, 'scrollLeft') +
-        getCached(mapContainer, 'offsetWidth') / 2 -
-        getCached(theMap, 'offsetLeft'),
-        getCached(mapContainer, 'scrollTop') +
-        getCached(mapContainer, 'offsetHeight') / 2 -
-        getCached(theMap, 'offsetTop'));
+    const center = getMapCenter();
+    const currentCellKey = getCellKey(center.x, center.y);
     if (!prevCellKey || prevCellKey != currentCellKey) {
       if (prevCellKey) {
         const prevCell = state.theMap.cells.get(prevCellKey);
@@ -238,6 +275,10 @@ function handleScrollEvent(event) {
 }
 
 function pan(x, y) {
+  if (state.mapViewport) {
+    state.mapViewport.moveBy(-x, -y);
+    return;
+  }
   incrementAndCache(mapContainer, 'scrollLeft', -x);
   incrementAndCache(mapContainer, 'scrollTop', -y);
 }
@@ -259,6 +300,14 @@ function calcCenter(x1, y1, x2, y2) {
 let currentPinch = null;
 let prevSingleTouchPos = null;
 function handleTouchStartEvent(touchEvent) {
+  if (state.touchPanning) {
+    state.touchPanning.cancel();
+    if (touchEvent.touches.length == 1 &&
+        !(touchEvent.target instanceof HTMLTextAreaElement)) {
+      state.touchPanning.start(touchEvent.touches[0], touchEvent.timeStamp);
+      return;
+    }
+  }
   if (touchEvent.touches.length == 2) {
     if (touchEvent.touches[0].target.classList.contains('action-pane') ||
         touchEvent.touches[1].target.classList.contains('action-pane')) {
@@ -341,6 +390,10 @@ function handleTouchMoveEvent(touchEvent) {
       // The fingers might have been lifted since.
       if (currentPinch) applyPinch();
     });
+  } else if (state.touchPanning && touchEvent.touches.length == 1) {
+    if (!(touchEvent.target instanceof HTMLTextAreaElement)) {
+      state.touchPanning.move(touchEvent.touches[0], touchEvent.timeStamp);
+    }
   } else {
     if (!panRequested) {
       // If exactly one touch is over the map container, use it to pan.
@@ -366,10 +419,16 @@ function handleTouchMoveEvent(touchEvent) {
 function getMapContainerTouches(touchList) {
   return Array.from(touchList).filter(
       touch => touch.target.id == 'mapContainer' ||
+          touch.target.id == 'theMap' ||
           touch.target.classList.contains('grid-cell'));
 }
 
-function handleTouchEndEvent() {
+function handleTouchEndEvent(touchEvent) {
+  if (state.touchPanning) {
+    // When lifting one of two fingers, the other one continues from there.
+    if (touchEvent.touches.length == 0) state.touchPanning.end(touchEvent.timeStamp);
+    else state.touchPanning.cancel();
+  }
   currentPinch = null;
   prevSingleTouchPos = null;
 }
@@ -421,11 +480,10 @@ function resizeGridBy(
       refreshMapResizeButtonLocationsTimeout = -1;
     }
     const nav = state.navigation;
-    incrementAndCache(mapContainer, 'scrollLeft',
-        -firstColumnDiff * nav.scale *
-        (state.theMap.cellWidth + state.theMap.dividerWidth));
-    incrementAndCache(mapContainer, 'scrollTop',
-        -firstRowDiff * nav.scale *
+    pan(
+        firstColumnDiff * nav.scale *
+        (state.theMap.cellWidth + state.theMap.dividerWidth),
+        firstRowDiff * nav.scale *
         (state.theMap.cellHeight + state.theMap.dividerHeight));
   }
   updateMapTransform(false);
@@ -497,8 +555,7 @@ function resetView() {
   nav.scale = 1.0;
   updateMapTransform(false);
   const theMap = document.getElementById('theMap');
-  setAndCache(mapContainer, 'scrollLeft', theMap.clientWidth / 2);
-  setAndCache(mapContainer, 'scrollTop', theMap.clientHeight / 2);
+  setMapCenter(theMap.clientWidth / 2, theMap.clientHeight / 2);
   updateMapTransform(true);
 }
 
@@ -531,16 +588,19 @@ function refreshMapResizeButtonLocations() {
     const theMap = document.getElementById('theMap');
     document.getElementById('app').classList.remove('transforming-map');
     const nav = state.navigation;
-    const left = theMap.offsetLeft;
+    const {left, top} = state.mapViewport ?
+      state.mapViewport.getMapPosition() :
+      {left: theMap.offsetLeft, top: theMap.offsetTop};
+    // The buttons are inside of what scrolls, when the browser scrolls.
+    const scrolled = state.mapViewport ? {x: 0, y: 0} : getMapCenter();
     const right = left + (theMap.offsetWidth * nav.scale);
-    const top = theMap.offsetTop;
     const bottom = top + (theMap.offsetHeight * nav.scale);
     const rect = {left, right, top, bottom};
     mapResizeButtons.forEach(button => {
       if (!button.element) return;
-      let x = clamp(rect.left + 70, getCached(mapContainer, 'scrollLeft') +
+      let x = clamp(rect.left + 70, scrolled.x +
           getCached(mapContainer, 'offsetWidth') / 2, rect.right - 70);
-      let y = clamp(rect.top + 70, getCached(mapContainer, 'scrollTop') +
+      let y = clamp(rect.top + 70, scrolled.y +
           getCached(mapContainer, 'offsetHeight') / 2, rect.bottom - 70);
       let offsetX = button.place == 0 ? -70 : 40;
       let offsetY = offsetX;
@@ -569,6 +629,7 @@ function switchToMobileMode() {
   createAndAppendDivWithClass(mapContainer, 'mobile-cursor');
   invalidateCached(mapContainer, 'offsetWidth');
   invalidateCached(mapContainer, 'offsetHeight');
+  if (state.mapViewport) state.mapViewport.handleResize();
   updateMapTransform(true);
   const actionPane =
       createAndAppendDivWithClass(

@@ -125,7 +125,11 @@ class SelectGesture extends Gesture {
 
   clearSelection() {
     this.selectedCells_.forEach(cell => {
-      cell.gridElement.classList.remove('selected-cell');
+      if (state.canvasRenderer) {
+        state.canvasRenderer.setSelected(cell, false);
+      } else {
+        cell.gridElement.classList.remove('selected-cell');
+      }
     });
     this.selectedTiles_.forEach(tile => {
       tile.unlock_('selection');
@@ -136,6 +140,10 @@ class SelectGesture extends Gesture {
   addSelectedCell_(cell) {
     if (!cell) return;
     this.selectedCells_.add(cell);
+    if (state.canvasRenderer) {
+      state.canvasRenderer.setSelected(cell, true);
+      return;
+    }
     this.selectedTiles_.add(cell.tile);
     cell.tile.lock_('selection');
     cell.tile.invalidate();
