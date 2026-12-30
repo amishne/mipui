@@ -79,6 +79,8 @@ body {
   width: 100%;
   height: 100%;
   overflow: auto;
+  /* The browser may scroll, but pinching zooms the map rather than the page. */
+  touch-action: pan-x pan-y;
 }
 
 #mapFrame {
