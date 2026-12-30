@@ -1,95 +1,105 @@
 // Renders the map to a canvas instead of to DOM elements.
 //
 // This is a work in progress, enabled by adding "canvas=yes" to the URL. Until
-// it's complete, the DOM elements remain and are in charge of everything that
-// the canvas doesn't do yet. The canvas is behind them, and whatever it already
-// draws is hidden from the DOM; see .canvas-rendering in grid_interactions.css.
+// it's complete, the DOM elements still exist and are in charge of whatever the
+// canvas doesn't do yet: tools, widgets and exporting. The canvas is behind
+// them, and what it already draws is hidden from the DOM; see .canvas-rendering
+// in grid_interactions.css.
 //
 // The canvas always has the size of the viewport, no matter how large the map
 // is. It never moves; instead, the visible part of the map is drawn again
-// whenever the position or the zoom level changes.
+// whenever anything changes, including the position and the zoom level.
 class CanvasRenderer {
   constructor(mapContainer) {
     this.canvas_ = document.createElement('canvas');
     this.canvas_.className = 'map-canvas';
     mapContainer.parentElement.insertBefore(this.canvas_, mapContainer);
-    document.getElementById('theMap').classList.add('canvas-rendering');
+    const mapElement = document.getElementById('theMap');
+    mapElement.classList.add('canvas-rendering');
 
-    // Never visible. Used for finding what the CSS of the current theme says.
-    this.styleProbe_ = createAndAppendDivWithClass(
-        mapContainer.parentElement, 'canvas-style-probe');
+    // What's drawn next, and only copied to the visible canvas when complete.
+    this.buffer_ = document.createElement('canvas');
+    // For layers that have shadows, which apply to the entire layer at once.
+    this.layerCanvases_ =
+        [document.createElement('canvas'), document.createElement('canvas')];
 
     this.redrawRequested_ = false;
-    // URL -> promise of a loaded image, or of null if it can't be loaded.
-    this.images_ = new Map();
-    // How the current theme looks, or null while it's loading.
-    this.theme_ = null;
-    this.themePromise_ = null;
-    this.reloadTheme();
+    this.images_ = new CanvasImages(() => { this.requestRedraw(); });
+    this.styles_ = new CanvasStyles(mapContainer.parentElement);
+    this.painter_ = new CanvasCellPainter(this.styles_, this.images_);
+    this.resetCells();
+
+    // Whether it's an editor affects what's visible.
+    new MutationObserver(() => { this.requestRedraw(); })
+        .observe(mapElement, {attributes: true, attributeFilter: ['class']});
+  }
+
+  // -------------------------------------------------------------------------
+  // What to draw
+  // -------------------------------------------------------------------------
+
+  // Should be called when the map is about to have entirely different cells.
+  resetCells() {
+    // Layer -> array with what each cell shows in that layer, if anything. It's
+    // in the same order as cells are created, from left to right and then from
+    // top to bottom. This makes it fast to find those that are visible.
+    this.views_ = new Map(ct.children.map(layer => [layer, []]));
+    // Layer -> indices of what's larger than a single cell. These need to be
+    // checked separately, since they can be visible even if the cell isn't.
+    this.largeViews_ = new Map(ct.children.map(layer => [layer, new Set()]));
+    this.requestRedraw();
+  }
+
+  // Sets what's shown in a cell. This isn't always its actual content, since
+  // tools also show what's about to change.
+  setContent(cell, layer, content) {
+    const index = this.getIndex_(cell.row, cell.column);
+    // Whatever has a start cell is a part of what's shown in that cell.
+    if (content && !content[ck.startCell]) {
+      this.views_.get(layer)[index] = {cell, layer, content, actions: []};
+    } else {
+      delete this.views_.get(layer)[index];
+    }
+    if (content && content[ck.endCell]) {
+      this.largeViews_.get(layer).add(index);
+    } else {
+      this.largeViews_.get(layer).delete(index);
+    }
+    this.requestRedraw();
+  }
+
+  // Sets whether a tool is about to change what's shown in a cell: 'adding',
+  // 'removing' or 'editing'. They accumulate until the next setContent, for
+  // example when moving from the middle of a text to its delete button.
+  setAction(cell, layer, action) {
+    const view = this.views_.get(layer)[this.getIndex_(cell.row, cell.column)];
+    if (!view) return;
+    if (!view.actions.includes(action)) view.actions.push(action);
+    view.className = null;
+    this.requestRedraw();
+  }
+
+  hasView(cell, layer) {
+    return !!this.views_.get(layer)[this.getIndex_(cell.row, cell.column)];
+  }
+
+  getIndex_(row, column) {
+    const {minRow, minColumn, maxColumn} = state.theMap;
+    // Dividers are also cells, which are at the halves.
+    const cellsInRow = 2 * (maxColumn - minColumn) + 1;
+    return 2 * (row - minRow) * cellsInRow + 2 * (column - minColumn);
   }
 
   // Should be called whenever the CSS changes.
   reloadTheme() {
-    const promise = this.loadTheme_().then(theme => {
-      // Ignore it if the theme was changed again in the meantime.
-      if (this.themePromise_ != promise) return;
-      this.theme_ = theme;
-      this.requestRedraw();
-    });
-    this.themePromise_ = promise;
+    this.styles_.reset();
+    this.images_.clear();
+    this.requestRedraw();
   }
 
-  // Resolves once everything required for drawing the current theme is loaded.
-  async whenReady() {
-    let promise = null;
-    while (promise != this.themePromise_) {
-      promise = this.themePromise_;
-      await promise;
-    }
-  }
-
-  async loadTheme_() {
-    const probe = createAndAppendDivWithClass(this.styleProbe_, 'the-map');
-    // These are only valid as long as the element is in the page.
-    const {
-      backgroundColor, backgroundImage, backgroundSize, backgroundPosition,
-    } = getComputedStyle(probe);
-    this.styleProbe_.removeChild(probe);
-    // Both are always in pixels, for example '32px 32px'.
-    const [width, height] = backgroundSize.split(' ').map(parseFloat);
-    const [x, y] = backgroundPosition.split(' ').map(parseFloat);
-    return {
-      floor: {
-        color: backgroundColor,
-        image: await this.loadCssImage_(backgroundImage),
-        imageWidth: width,
-        imageHeight: height,
-        imageX: x,
-        imageY: y,
-      },
-    };
-  }
-
-  // Loads an image from a CSS value such as 'url("image.png")'.
-  loadCssImage_(cssValue) {
-    const match = /^url\("(.*)"\)$/.exec(cssValue);
-    if (!match) return Promise.resolve(null);
-    const url = match[1].replace(/\\(.)/g, '$1');
-    if (!this.images_.has(url)) {
-      this.images_.set(url, new Promise(resolve => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => {
-          debug(`Failed loading ${url}`);
-          // Allow trying again the next time it's needed.
-          this.images_.delete(url);
-          resolve(null);
-        };
-        image.src = url;
-      }));
-    }
-    return this.images_.get(url);
-  }
+  // -------------------------------------------------------------------------
+  // When to draw
+  // -------------------------------------------------------------------------
 
   // Redraws the visible part of the map before the next frame is shown. It's
   // fine to call this many times.
@@ -100,6 +110,14 @@ class CanvasRenderer {
       this.redrawRequested_ = false;
       this.redraw_();
     });
+  }
+
+  // Resolves once everything that was requested is on the screen.
+  async whenReady() {
+    while (this.redrawRequested_ || this.images_.hasPending()) {
+      await this.images_.whenLoaded();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
   }
 
   redraw_() {
@@ -113,50 +131,195 @@ class CanvasRenderer {
 
     const width = Math.round(canvasRect.width * pixelRatio);
     const height = Math.round(canvasRect.height * pixelRatio);
-    const context = canvas.getContext('2d');
+    if (width == 0 || height == 0 || mapElement.offsetWidth == 0) return;
+    const buffer = this.buffer_.getContext('2d');
+    this.prepareCanvas_(this.buffer_, width, height);
+    // Like browsers do when scrolling, always start from a whole pixel.
+    const isComplete = this.drawMap_(
+        buffer,
+        Math.round((mapRect.left - canvasRect.left) * pixelRatio),
+        Math.round((mapRect.top - canvasRect.top) * pixelRatio),
+        mapRect.width / mapElement.offsetWidth * pixelRatio);
+    // Avoids flickering. There will be another redraw in a moment.
+    if (!isComplete) return;
+    this.prepareCanvas_(canvas, width, height);
+    canvas.getContext('2d').drawImage(this.buffer_, 0, 0);
+  }
+
+  // Makes a canvas empty, and with the given size.
+  prepareCanvas_(canvas, width, height) {
     if (canvas.width != width || canvas.height != height) {
       // This also clears it.
       canvas.width = width;
       canvas.height = height;
     } else {
-      context.clearRect(0, 0, width, height);
+      canvas.getContext('2d').clearRect(0, 0, width, height);
     }
-    // Like browsers do when scrolling, always start from a whole pixel.
-    this.drawMap(
-        context,
-        Math.round((mapRect.left - canvasRect.left) * pixelRatio),
-        Math.round((mapRect.top - canvasRect.top) * pixelRatio),
-        mapRect.width / mapElement.offsetWidth * pixelRatio);
   }
 
+  // Returns a new canvas with the entire map, once everything in it is loaded.
+  // Scale is the number of canvas pixels in each pixel of the map.
+  async renderEntireMap(scale) {
+    const {mapWidth, mapHeight} = state.theMap;
+    const canvas = document.createElement('canvas');
+    do {
+      await this.images_.whenLoaded();
+      this.prepareCanvas_(canvas, Math.round(mapWidth * scale),
+          Math.round(mapHeight * scale));
+      this.drawMap_(canvas.getContext('2d'), 0, 0, scale);
+    } while (this.images_.isMissingImages);
+    return canvas;
+  }
+
+  // -------------------------------------------------------------------------
+  // Drawing
+  // -------------------------------------------------------------------------
+
   // Draws the map to any canvas, such that its top-left corner is at the given
-  // position. Scale is the number of canvas pixels in each pixel of the map.
-  drawMap(context, left, top, scale) {
-    if (!this.theme_) return;
+  // position. Returns false if it's better to try again soon, when more images
+  // are loaded.
+  drawMap_(context, left, top, scale) {
+    this.images_.resetMissing();
+    const {mapWidth, mapHeight} = state.theMap;
+    const isEditor =
+        document.getElementById('theMap').classList.contains('editor-view');
     context.save();
     context.translate(left, top);
     context.scale(scale, scale);
+    // Nothing is ever visible outside of the map.
+    context.beginPath();
+    context.rect(0, 0, mapWidth, mapHeight);
+    context.clip();
     this.drawFloor_(context);
+    // There's a margin of a single pixel around the cells.
+    context.translate(1, 1);
+    // From the bottom to the top. It isn't the order in which they're defined.
+    [
+      ct.floors, ct.walls, ct.elevation, ct.shapes, ct.images, ct.separators,
+      ct.text, ct.gmoverlay, ct.mask,
+    ].forEach(layer => { this.drawLayer_(context, layer, isEditor); });
     context.restore();
+    return !this.images_.isMissingRequiredImages;
   }
 
   drawFloor_(context) {
     const {mapWidth, mapHeight} = state.theMap;
-    const {
-      color, image, imageWidth, imageHeight, imageX, imageY,
-    } = this.theme_.floor;
+    const {color, image, size, position} = this.styles_.getFloor();
     context.fillStyle = color;
     context.fillRect(0, 0, mapWidth, mapHeight);
-    if (!image) return;
-    const pattern = context.createPattern(image, 'repeat');
+    const picture = this.images_.getCssImage(image, mapWidth, mapHeight);
+    if (!picture) return;
+    const pattern = context.createPattern(picture.image, 'repeat');
     pattern.setTransform(new DOMMatrix([
-      imageWidth / image.naturalWidth, 0,
-      0, imageHeight / image.naturalHeight,
-      imageX, imageY,
+      size[0] / picture.width, 0, 0, size[1] / picture.height, ...position,
     ]));
+    context.save();
     // Same as "image-rendering: pixelated".
     context.imageSmoothingEnabled = false;
     context.fillStyle = pattern;
     context.fillRect(0, 0, mapWidth, mapHeight);
+    context.restore();
+  }
+
+  drawLayer_(context, layer, isEditor) {
+    const layerStyle = this.styles_.getLayer(layer, isEditor);
+    if (!layerStyle.isVisible) return;
+    const items = [];
+    this.getVisibleViews_(context, layer).forEach(view => {
+      this.painter_.addItems(view, isEditor, items);
+    });
+    if (items.length == 0) return;
+    // Sorting keeps the order of those with the same index.
+    items.sort((item1, item2) => item1.zIndex - item2.zIndex);
+
+    context.save();
+    if (layerStyle.clipInset > -Infinity) {
+      const {mapWidth, mapHeight} = state.theMap;
+      const inset = layerStyle.clipInset;
+      context.beginPath();
+      context.rect(inset, inset,
+          mapWidth - 1 - 2 * inset, mapHeight - 1 - 2 * inset);
+      context.clip();
+    }
+    if (layerStyle.shadows.length == 0) {
+      items.forEach(item => { item.draw(context); });
+    } else {
+      this.drawWithShadows_(context, layerStyle.shadows, layerContext => {
+        items.forEach(item => { item.draw(layerContext); });
+      });
+    }
+    context.restore();
+  }
+
+  // Draws to a separate canvas, and then adds the shadows of the result.
+  drawWithShadows_(context, shadows, draw) {
+    const transform = context.getTransform();
+    const scale = transform.a;
+    // What's right outside of the canvas can have a shadow inside of it.
+    const margin = Math.ceil(scale * shadows.reduce((sum, {x, y, blur}) =>
+      sum + Math.max(Math.abs(x), Math.abs(y)) + 2 * blur, 0)) + 1;
+    const width = context.canvas.width + 2 * margin;
+    const height = context.canvas.height + 2 * margin;
+    let [current, next] = this.layerCanvases_;
+    this.prepareCanvas_(current, width, height);
+    const layerContext = current.getContext('2d');
+    layerContext.save();
+    layerContext.setTransform(
+        new DOMMatrix().translate(margin, margin).multiply(transform));
+    draw(layerContext);
+    layerContext.restore();
+    shadows.forEach(({color, x, y, blur}) => {
+      this.prepareCanvas_(next, width, height);
+      const nextContext = next.getContext('2d');
+      nextContext.save();
+      nextContext.shadowColor = color;
+      // None of these are affected by the transform.
+      nextContext.shadowOffsetX = x * scale;
+      nextContext.shadowOffsetY = y * scale;
+      nextContext.shadowBlur = 2 * blur * scale;
+      nextContext.drawImage(current, 0, 0);
+      nextContext.restore();
+      [current, next] = [next, current];
+    });
+    context.save();
+    context.resetTransform();
+    context.drawImage(current, -margin, -margin);
+    context.restore();
+  }
+
+  // Returns what's in the part of the map that fits in the canvas.
+  getVisibleViews_(context, layer) {
+    const {
+      minRow, maxRow, minColumn, maxColumn, cellWidth, cellHeight,
+      dividerWidth, dividerHeight,
+    } = state.theMap;
+    const inverse = context.getTransform().inverse();
+    const start = inverse.transformPoint(new DOMPoint(0, 0));
+    const end = inverse.transformPoint(
+        new DOMPoint(context.canvas.width, context.canvas.height));
+    // Some things are drawn outside of their cell, especially shadows.
+    const margin = 50;
+    const getFirst = (position, size, min) => Math.max(
+        min, min + Math.floor((position - margin) / size));
+    const getLast = (position, size, min, max) => Math.min(
+        max, min + Math.ceil((position + margin) / size));
+    const firstRow = getFirst(start.y, cellHeight + dividerHeight, minRow);
+    const lastRow = getLast(end.y, cellHeight + dividerHeight, minRow, maxRow);
+    const firstColumn = getFirst(start.x, cellWidth + dividerWidth, minColumn);
+    const lastColumn =
+        getLast(end.x, cellWidth + dividerWidth, minColumn, maxColumn);
+
+    const views = this.views_.get(layer);
+    const largeViews = this.largeViews_.get(layer);
+    const result = Array.from(largeViews, index => views[index]);
+    for (let row = firstRow; row <= lastRow; row += 0.5) {
+      const rowStart = this.getIndex_(row, firstColumn);
+      const rowEnd = rowStart + 2 * (lastColumn - firstColumn);
+      for (let index = rowStart; index <= rowEnd; index++) {
+        const view = views[index];
+        if (view && !largeViews.has(index)) result.push(view);
+      }
+    }
+    return result;
   }
 }

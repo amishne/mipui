@@ -163,6 +163,9 @@ class Cell {
 
   createElementsFromContent_(layer, content, isHighlight) {
     if (!this.contentShouldHaveElement_(content)) return [];
+    if (state.canvasRenderer) {
+      state.canvasRenderer.setContent(this, layer, content);
+    }
     this.tile.invalidate();
     const baseElement =
         this.createElementInOwnerTile_(layer, content, isHighlight);
@@ -664,6 +667,13 @@ class Cell {
     }
   }
 
+  // Returns how to hide the inside of the wall when using the cover effect:
+  // 'inner', 'boundary', or null to not hide it.
+  getWallCoverType() {
+    return {'max': 'inner', 'max-boundary': 'boundary'}[
+        this.getNeighboringWallsStatus_()] || null;
+  }
+
   getNeighboringWallsStatus_() {
     if (Math.abs(
         this.numNeighboringWalls_ - this.maxNumNeighboringWalls) < 0.001) {
@@ -713,6 +723,9 @@ class Cell {
   }
 
   updateElementsWithoutEffects_(layer, oldContent, newContent, isHighlight) {
+    if (state.canvasRenderer) {
+      state.canvasRenderer.setContent(this, layer, newContent);
+    }
     if (!this.contentShouldHaveElement_(newContent)) {
       this.removeElements(layer, isHighlight);
       return [];
@@ -975,6 +988,9 @@ class Cell {
       this.updateElements_(
           layer, this.getLayerContent(layer), content, 'showHighlight') :
       this.getLayerElements_(layer);
+    if (state.canvasRenderer) {
+      state.canvasRenderer.setAction(this, layer, action);
+    }
     if (elements.length == 0) return;
     elements.forEach(element => {
       if (action == 'adding') {

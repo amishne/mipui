@@ -92,8 +92,17 @@ body {
   height: 100%;
 }
 
-.canvas-style-probe {
-  display: none;
+/* These can't be hidden using other properties, since that would have also
+changed the styles that are read from the elements inside of them. */
+.canvas-style-probe, .canvas-text-probe.the-map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 #mapFrame {

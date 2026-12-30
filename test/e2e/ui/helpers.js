@@ -356,8 +356,7 @@ async function takeScreenshotInPage({scale, fontFace}) {
       getComputedStyle(document.getElementById('app')).backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
   if (state.canvasRenderer) {
-    await state.canvasRenderer.whenReady();
-    state.canvasRenderer.drawMap(context, 0, 0, scale);
+    context.drawImage(await state.canvasRenderer.renderEntireMap(scale), 0, 0);
   }
   context.drawImage(mapCanvas, 0, 0);
   return canvas.toDataURL();
@@ -547,7 +546,6 @@ class App {
     await this.page.evaluate(async () => {
       if (!state.canvasRenderer) return;
       await state.canvasRenderer.whenReady();
-      await new Promise(resolve => requestAnimationFrame(resolve));
     });
   }
 

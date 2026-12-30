@@ -217,7 +217,12 @@ here. */
   transition: unset;
 }
 
-/* What the canvas already draws, when it's enabled. */
+/* What the canvas already draws, when it's enabled. The elements still exist
+since tools use their size. */
 .the-map.canvas-rendering {
   background: none;
+}
+
+.canvas-rendering .layer-container {
+  visibility: hidden;
 }

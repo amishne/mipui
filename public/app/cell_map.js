@@ -100,6 +100,7 @@ class CellMap {
     this.globalTileLock_ = false;
     this.tileLockListeners_ = new Map();
     this.concurrentTileCachingOperations = 0;
+    if (state.canvasRenderer) state.canvasRenderer.resetCells();
     document.getElementById('theMap').innerHTML = '';
   }
 
