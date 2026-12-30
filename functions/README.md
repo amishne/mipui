@@ -68,26 +68,10 @@ is considered old.
 
 `content.js` is copied from the web app before deploying and before testing.
 
-## Rollout
+## Deploying
 
-1. Deploy everything to `mipui-dev`, and try all of the modes there.
-2. Deploy the functions to `mipui-prod`. They're off until the mode is set.
-3. In the Google Cloud console, check that the bucket has soft delete or object
-   versioning, as another way to recover files.
-4. Deploy the site to `mipui-prod`.
-5. Wait, ideally for 90 days. Maps edited only in Mipui 1.0 have no
-   `lastModified`, so until they're edited again even active ones look old. They
-   would be restored when opened, but pages still running Mipui 1.0 can't do that.
-6. Set the mode to `dryRun`, and check that the stats are reasonable.
-7. Set `offloadLimit` to 100 and the mode to `on`. Open some of the maps that were
-   offloaded.
-8. Delete `offloadLimit` and set the mode to `on`.
-
-Always deploy with an explicit project, since the default one is `mipui-prod`:
-
-```bash
-firebase deploy --only functions --project mipui-dev
-```
+See [DEPLOYMENT.md](DEPLOYMENT.md). Always deploy with an explicit project, since the
+default one is `mipui-prod`.
 
 ## Testing
 
