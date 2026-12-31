@@ -151,6 +151,47 @@ async function assertScreenIsCorrect(options, ...steps) {
   }
 }
 
+// Changes the theme while files of themes are slow, and returns the different
+// colors that the floor had on the screen in the meantime, in order.
+async function getFloorColors(app, {theme, isNewMap, failingFile}) {
+  await app.page.route('**/themes/**', async route => {
+    await wait(200);
+    // Fails if the page was closed in the meantime.
+    await (failingFile && route.request().url().endsWith(failingFile) ?
+      route.abort() : route.continue()).catch(() => {});
+  });
+  return await app.page.evaluate(async ({theme, isNewMap}) => {
+    const colors = [];
+    let isDone = false;
+    const record = () => {
+      const {left, top, scale} = state.canvasRenderer.getView_();
+      const {offsetLeft, offsetTop, width, height} =
+          state.theMap.cells.get('1,1');
+      // Not in the middle, where there might be a line of the grid.
+      const [r, g, b] = document.querySelector('.map-canvas')
+          .getContext('2d').getImageData(
+              left + (offsetLeft + width * 0.3) * scale,
+              top + (offsetTop + height * 0.3) * scale, 1, 1).data;
+      const color = `${r},${g},${b}`;
+      if (colors[colors.length - 1] != color) colors.push(color);
+      if (!isDone) requestAnimationFrame(record);
+    };
+    record();
+    if (isNewMap) {
+      const pstate = JSON.parse(JSON.stringify(state.pstate_));
+      pstate.props = Object.assign({}, pstate.props, {[pk.theme]: theme});
+      state.load(pstate);
+    } else {
+      state.setProperty(pk.theme, theme, true);
+      state.reloadTheme();
+    }
+    await state.canvasRenderer.whenReady();
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    isDone = true;
+    return colors;
+  }, {theme, isNewMap});
+}
+
 const zoomTo = zoom => app => app.setZoom(zoom);
 const scrollBy = (x, y) => app =>
   app.page.evaluate(({x, y}) => mapView.scrollBy(x, y), {x, y});
@@ -223,6 +264,28 @@ describe('canvas', () => {
         state.setProperty(pk.theme, 6, true);
         return state.reloadTheme();
       })));
+
+  describe('while a theme is loading', () => {
+    const DEFAULT = '245,245,220';
+    const WHITE = '255,255,255';
+    const LOADING = '185,185,181';
+    const options = {map: {walls: emptyWalls(4, 5)}, useCanvas: true};
+
+    addAppTest('never shows a new map in the default theme', options,
+        async app => assert.deepStrictEqual(
+            await getFloorColors(app, {theme: 5, isNewMap: true}),
+            [DEFAULT, LOADING, WHITE]));
+
+    addAppTest('keeps showing the previous theme', options,
+        async app => assert.deepStrictEqual(
+            await getFloorColors(app, {theme: 5}), [DEFAULT, WHITE]));
+
+    addAppTest('shows the map even if that fails', options,
+        async app => assert.deepStrictEqual(
+            await getFloorColors(
+                app, {theme: 5, isNewMap: true, failingFile: '.css'}),
+            [DEFAULT, LOADING, DEFAULT]));
+  });
 
   const DIFFERENT_WALLS = {walls: emptyWalls(9, 10), draw: async app => {
     await app.choose('Walls', 'Line');

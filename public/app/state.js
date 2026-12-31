@@ -226,6 +226,8 @@ class State {
       this.appliedThemeElements_ = new Map();
       const head = document.getElementsByTagName('head')[0];
       const gridImagerPromises = [];
+      const cssPromises = [];
+      if (this.canvasRenderer) this.canvasRenderer.startLoadingTheme();
       this.currentTheme.files.forEach((path, index) => {
         const css = document.createElement('link');
         css.type = 'text/css';
@@ -242,9 +244,24 @@ class State {
           }
         });
         gridImagerPromises.push(gridImagerPromise);
+        cssPromises.push(new Promise(cssResolve => {
+          css.addEventListener('load', cssResolve);
+          // The map should still be shown, even if not in the right theme.
+          css.addEventListener('error', cssResolve);
+        }));
         this.appliedThemeElements_.set(path, css);
         css.href = path;
         head.appendChild(css);
+      });
+      // The canvas only needs the CSS itself. Preparing it for tiles and for
+      // exporting, below, takes longer since it also loads all of the images.
+      const themeElements = this.appliedThemeElements_;
+      Promise.all(cssPromises).then(() => {
+        // Another theme might have been chosen in the meantime.
+        if (this.canvasRenderer &&
+            themeElements == this.appliedThemeElements_) {
+          this.canvasRenderer.reloadTheme();
+        }
       });
       const menuIconsFromMap =
         Array.from(document.getElementsByClassName('menu-icon-from-map'));
@@ -256,7 +273,6 @@ class State {
       Promise.all(gridImagerPromises).then(() => {
         this.tileGridImager.recalculateStyleString();
         this.theMap.invalidateTiles();
-        if (this.canvasRenderer) this.canvasRenderer.reloadTheme();
         if (appliedCoverEffect !== this.shouldApplyCoverEffect()) {
           // When the cover effect toggles, cells need to redraw themselves.
           // Do so asynchronously, probably to ensure doms are up-to-date with
@@ -360,6 +376,12 @@ class State {
     }
     if (this.menu) {
       this.menu.descChanged();
+    }
+    if (this.canvasRenderer &&
+        this.currentTheme.propertyIndex != this.getProperty(pk.theme)) {
+      // Whatever is on the screen is in the wrong theme, and is usually the
+      // empty map from before this one was loaded.
+      this.canvasRenderer.discardPicture();
     }
     this.reloadTheme();
   }

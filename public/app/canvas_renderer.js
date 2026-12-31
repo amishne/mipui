@@ -37,6 +37,7 @@ class CanvasRenderer {
     // A guess of how long it takes, according to the last time.
     this.durationPerPixel_ = 0;
     this.isWaitingForImages_ = false;
+    this.isLoadingTheme_ = false;
     // For layers that have shadows, which apply to the entire layer at once.
     this.layerCanvases_ =
         [document.createElement('canvas'), document.createElement('canvas')];
@@ -210,8 +211,25 @@ class CanvasRenderer {
     return 2 * (row - minRow) * cellsInRow + 2 * (column - minColumn);
   }
 
+  // Should be called when the CSS is about to change. Nothing is drawn until
+  // reloadTheme is called, since meanwhile it would have used the CSS of the
+  // default theme. The previous picture stays, unless it's of another map.
+  startLoadingTheme() {
+    this.isLoadingTheme_ = true;
+    this.requestRedraw();
+  }
+
+  // Forgets what's on the screen, for when it's better to show a gray area than
+  // to keep showing it until there's a new picture.
+  discardPicture() {
+    this.picture_.scale = 0;
+    this.nextPicture_ = null;
+    this.redrawAll();
+  }
+
   // Should be called whenever the CSS changes.
   reloadTheme() {
+    this.isLoadingTheme_ = false;
     this.styles_.reset();
     this.images_.clear();
     this.redrawAll();
@@ -234,7 +252,8 @@ class CanvasRenderer {
 
   // Resolves once everything that was requested is on the screen.
   async whenReady() {
-    while (this.redrawRequested_ || this.images_.hasPending()) {
+    while (this.redrawRequested_ || this.isLoadingTheme_ ||
+        this.images_.hasPending()) {
       await this.images_.whenLoaded();
       await new Promise(resolve => requestAnimationFrame(resolve));
     }
@@ -248,6 +267,10 @@ class CanvasRenderer {
   redraw_() {
     const view = this.getView_();
     if (!view) return;
+    if (this.isLoadingTheme_) {
+      this.showPicture_(this.picture_, view);
+      return;
+    }
     if (!this.nextPicture_) {
       if (this.picture_.canMoveTo(view)) {
         this.picture_.moveTo(view);
@@ -278,7 +301,6 @@ class CanvasRenderer {
     } else {
       this.updatePicture_(this.picture_, MAX_DRAW_DURATION);
     }
-    if (this.picture_.scale == 0) return;
     this.showPicture_(this.picture_, view);
     const isComplete = !this.nextPicture_ && this.picture_.isComplete();
     if (!this.isWaitingForImages_ &&
@@ -381,6 +403,8 @@ class CanvasRenderer {
       context.fillRect(left, top,
           state.theMap.mapWidth * scale, state.theMap.mapHeight * scale);
     }
+    // There's no picture yet.
+    if (picture.scale == 0) return;
     const ratio = scale / picture.scale;
     context.drawImage(picture.canvas,
         left - picture.left * ratio, top - picture.top * ratio,
