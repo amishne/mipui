@@ -22,40 +22,7 @@ class NewPaintBucketGesture extends Gesture {
     this.areas_ = new Map();
     this.lastOp_ = null;
     this.timer_ = null;
-    NewPaintBucketGesture.trackPointer_();
-  }
-
-  // Gestures only know the cell, but here the exact position matters.
-  static trackPointer_() {
-    if (this.pointer_) return;
-    this.pointer_ = {x: null, y: null};
-    const update = e => {
-      const {clientX, clientY} = e.touches ? e.touches[0] || {} : e;
-      if (clientX === undefined) return;
-      this.pointer_ = {x: clientX, y: clientY};
-      if (!(state.gesture instanceof NewPaintBucketGesture)) return;
-      // When it's the map that moves, wait until it does.
-      if (isTouchDevice) {
-        requestAnimationFrame(() => {
-          if (state.gesture instanceof NewPaintBucketGesture) {
-            state.gesture.onPointerMove_();
-          }
-        });
-      } else {
-        state.gesture.onPointerMove_();
-      }
-    };
-    ['mousemove', 'mousedown', 'touchmove'].forEach(type => {
-      document.addEventListener(type, update, {capture: true, passive: true});
-    });
-  }
-
-  // Returns the position in the page that's being hovered.
-  static getPointer_() {
-    if (!isTouchDevice) return this.pointer_;
-    // Touch devices always use what's in the middle of the screen.
-    const {left, top, width, height} = mapContainer.getBoundingClientRect();
-    return {x: left + width / 2, y: top + height / 2};
+    ExactPointer.track();
   }
 
   startHover(cell) {
@@ -66,7 +33,7 @@ class NewPaintBucketGesture extends Gesture {
   }
 
   // The mouse might have moved to another area of the same cell.
-  onPointerMove_() {
+  onPointerMove() {
     if (this.hoveredCell_ && this.getAreas_(this.hoveredCell_)) this.update_();
   }
 
@@ -137,19 +104,9 @@ class NewPaintBucketGesture extends Gesture {
   findHoveredArea_(cell) {
     const areas = this.getAreas_(cell);
     if (!areas) return 0;
-    const {x, y} = NewPaintBucketGesture.getPointer_();
-    const {left, top, width} =
-        document.getElementById('theMap').getBoundingClientRect();
-    const scale = width / state.theMap.mapWidth;
-    // There's a margin of a single pixel around the cells.
-    const cellX = (x - left) / scale - 1 - cell.offsetLeft;
-    const cellY = (y - top) / scale - 1 - cell.offsetTop;
-    if (x === null || cellX < -1 || cellY < -1 || cellX > cell.width + 1 ||
-        cellY > cell.height + 1) {
-      const floor = areas.getLargestArea(false);
-      return floor >= 0 ? floor : 0;
-    }
-    return areas.getAreaAt(cellX, cellY);
+    const position = ExactPointer.getPositionIn(cell);
+    if (!position) return Math.max(0, areas.getLargestArea(false));
+    return areas.getAreaAt(position.x, position.y);
   }
 
   // Highlights as much as possible without blocking the app, and continues

@@ -3,6 +3,87 @@ class AngledWallGesture extends ShapeGesture {
     super(layer, kind, variation, 4);
     this.wallRemovingGesture_ = new WallGesture(1, false);
     this.wallRemovingGesture_.toWall = false;
+    this.highlightedCells_ = new Set();
+    // Cells that had other shapes before adding angled walls to them.
+    this.combinedCells_ = new Set();
+  }
+
+  startHover(cell) {
+    this.combinedCells_.clear();
+    super.startHover(cell);
+    if (!cell || !this.isShape_(cell)) return;
+    // There are already other walls in this cell. Only remove them if there's
+    // nothing to add.
+    this.hideHighlight_();
+    this.mode_ = 'adding';
+    this.populateCellMasks_(cell);
+    if (this.calcFinalContents_().size == 0) {
+      this.mode_ = 'removing';
+      this.populateCellMasks_(cell);
+    }
+    this.showHighlight_();
+  }
+
+  // Whether the walls in a cell are ellipses, lines, or other shapes that
+  // aren't angled walls.
+  isShape_(cell) {
+    const content = cell.getLayerContent(this.layer_);
+    return WallAreas.isPartial(content) && !WallAreas.isAngled(content);
+  }
+
+  apply_() {
+    this.calcFinalContents_().forEach((content, cell) => {
+      cell.setLayerContent(this.layer_, content, true);
+    });
+  }
+
+  showHighlight_() {
+    this.calcFinalContents_().forEach((content, cell) => {
+      this.highlightedCells_.add(cell);
+      cell.showHighlight(this.layer_, content);
+    });
+  }
+
+  hideHighlight_() {
+    this.highlightedCells_.forEach(cell => {
+      cell.hideHighlight(this.layer_);
+    });
+    this.highlightedCells_.clear();
+  }
+
+  calcFinalContents_() {
+    const contents = new Map();
+    const combinedCells = [];
+    this.calcNewContent_().forEach((newContent, cell) => {
+      if (cell.role != 'primary' || !this.isShape_(cell)) {
+        contents.set(cell, this.calcFinalContent_(cell, newContent));
+      } else if (this.mode_ == 'adding') {
+        this.combinedCells_.add(cell);
+        combinedCells.push(cell);
+      } else if (!newContent) {
+        contents.set(cell, null);
+      }
+    });
+    // Cells that already have other shapes keep them, so the angled wall has to
+    // become a regular shape as well. It's slightly larger than its cell, so
+    // this includes the cells around it.
+    combinedCells.forEach(cell => {
+      const connections = this.cellMasks_.get(cell);
+      const angledContent = {[ck.connections]: connections};
+      const finalContent = this.calcFinalContent_(cell, angledContent);
+      if (finalContent !== angledContent) {
+        contents.set(cell, finalContent);
+        return;
+      }
+      [cell, ...WallAreas.getCellsAround(cell)].forEach(other => {
+        const content = contents.has(other) ?
+          contents.get(other) : other.getLayerContent(this.layer_);
+        const newContent =
+            WallAreas.addAngledParts(other, content, cell, angledContent);
+        if (!sameContent(newContent, content)) contents.set(other, newContent);
+      });
+    });
+    return contents;
   }
 
   populateCellMasks_(cell) {
@@ -61,7 +142,8 @@ class AngledWallGesture extends ShapeGesture {
 
   connectIfWallOrWillBecomeWall_(cell, mask) {
     if (!cell) return;
-    if (this.isWall_(cell) || this.cellMasks_.has(cell)) {
+    if (this.isWall_(cell) || this.cellMasks_.has(cell) ||
+        this.combinedCells_.has(cell)) {
       this.populateCellMask_(cell, mask);
     }
   }

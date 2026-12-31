@@ -78,6 +78,16 @@ describe('phone', () => {
         await app.capture();
       });
 
+  addToolTest('draws a line between the closest corners',
+      {context, tool: ['Debug', 'Line']}, async app => {
+        // None of these are corners.
+        await app.moveToCenter('0,0');
+        await app.capture();
+        await app.holdApply('0,0', '1.5,2', '3,3');
+        await app.moveToCenter('2,1');
+        await app.capture();
+      });
+
   addToolTest('adds a door', {context, tool: ['Separators', 'Single door']},
       async app => {
         await app.moveToCenter('1,1.5');

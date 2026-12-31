@@ -175,12 +175,10 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
 
 Main idea: The line tool draws a straight wall between any two corners. It has only been available in the debug menu, but it works well. Make it a regular tool.
 
-* First fix the remaining bugs. Each has a test that's marked as a known bug, in test/e2e/ui/wall_tools_test.js:
-  * Lines have gaps where they pass through angled walls.
-  * Clicking somewhere that isn't a corner, right after hovering over a corner, draws a wall in that corner. The rectangle tool has the same bug.
-  * Drawing the same line again stores it again each time, so the map becomes larger for no reason.
+* First fix how it interacts with other walls (done): it now continues through angled walls, and drawing the same line again doesn't store it again.
+* Lines start and end at the corner that's closest to the pointer (done). Corners are too small for having to be exactly on them, especially on phones.
+* Tests are in "line" in test/e2e/ui/wall_tools_test.js, and test/e2e/ui/wall_combinations_test.js has every combination with other tools.
 * Then move it from the debug menu to the "Walls" menu, with its own icon.
-* Lines start and end at corners, which are small. Check that it's convenient to use on phones.
 * Lines must remain in the existing data format (polygons in `clipInclude`), so that maps with lines still work everywhere.
 
 ## Task 7: Port the new paint bucket
@@ -189,6 +187,7 @@ Main idea: The existing paint bucket only works with entire cells, so it spills 
 
 * The new paint bucket used to guess how to extend the shapes in each cell, based on the direction from which it was reached. That left holes. Instead, it now finds the separate areas in each cell (public/app/wall_areas.js), and continues between areas that touch each other across the border of their cells.
 * What's filled is stored as additional polygons in the existing data format. No changes to how maps are stored or rendered.
+* Other tools have to work on what was filled (done): ellipses remove exactly what's inside of them, and angled walls are added to other shapes instead of replacing them.
 * Compare it to the existing paint bucket in regular use: speed on large maps, the highlight while hovering, phones, and maps with separators.
 * Then replace the existing paint bucket in the "Walls" menu, and remove its code.
-* Critical: "fills exactly what is enclosed" in test/e2e/ui/wall_tools_test.js compares it to an independent calculation, on random maps. It has to pass throughout.
+* Critical: "random maps" in test/e2e/ui/wall_combinations_test.js compares these tools to an independent calculation. These tests have to pass throughout.

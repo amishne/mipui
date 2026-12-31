@@ -22,9 +22,10 @@ const AREA_BLEED = 8;
 // The samples only determine what's connected to what. The shapes that were
 // already in the cell remain exactly as they were when something is filled.
 class WallAreas {
-  // Angled walls are slightly larger than their cell, so what's in the cells
-  // around this one has to be known as well.
-  constructor(cell, content) {
+  // Angled walls are slightly larger than their cell, so the parts of the ones
+  // around this cell are also included. When isOnlyContent is true they aren't,
+  // and there's no division to areas.
+  constructor(cell, content, isOnlyContent = false) {
     this.cell = cell;
     this.content = content;
     this.columns = Math.round(cell.width * AREA_SAMPLES);
@@ -32,6 +33,7 @@ class WallAreas {
     // 1 for each sample that's a wall.
     this.walls_ = new Uint8Array(this.columns * this.rows);
     this.addContent_();
+    if (isOnlyContent) return;
     this.addAngledNeighbors_();
     // The index of the area of each sample.
     this.areaOfSample_ = new Int32Array(this.columns * this.rows).fill(-1);
@@ -82,6 +84,207 @@ class WallAreas {
       }));
   }
 
+  // Returns the content of a cell after adding a shape to its walls, which is
+  // an ellipse or a polygon in the format of ck.clipInclude.
+  static addShape(cell, content, shape) {
+    if (!content) return WallAreas.createContent_([shape], []);
+    const areas = new WallAreas(cell, content, true);
+    const added = areas.getShapeSamples_(shape);
+    if (added.every((value, sample) => !value || areas.walls_[sample])) {
+      return content;
+    }
+    const expected =
+        areas.walls_.map((value, sample) => value || added[sample]);
+    const {ellipses, excluded, polygons} = areas.getShapes_();
+    const included = ellipses.concat(polygons);
+    const result = WallAreas.createContent_(included.concat(shape), excluded);
+    if (shape.startsWith('p') || areas.isSame_(result, expected)) return result;
+    // Whatever is excluded is also excluded from new ellipses. Polygons don't
+    // have this problem.
+    const polygon = areas.convertEllipse_(shape);
+    return polygon ?
+      WallAreas.createContent_(included.concat(polygon), excluded) : content;
+  }
+
+  // Returns the content of a cell after removing an ellipse from its walls.
+  static cutEllipse(cell, content, shape) {
+    if (!content) return null;
+    if (!WallAreas.isPartial(content)) {
+      return WallAreas.createContent_([], [shape]);
+    }
+    const areas = new WallAreas(cell, content, true);
+    const cut = areas.getShapeSamples_(shape);
+    if (!cut.some((value, sample) => value && areas.walls_[sample])) {
+      return content;
+    }
+    const expected =
+        areas.walls_.map((value, sample) => value && !cut[sample] ? 1 : 0);
+    if (!expected.some(value => value)) return null;
+
+    const {ellipses, excluded, polygons} = areas.getShapes_();
+    // Without any ellipses, excluding something would have included the rest of
+    // the cell.
+    const hasEllipses = ellipses.length > 0 || excluded.length > 0;
+    const newExcluded = hasEllipses ? excluded.concat(shape) : [];
+    // Polygons are never affected by what's excluded, so they have to change.
+    const remaining = [];
+    const changed = [];
+    const samples = new Uint8Array(cut.length);
+    polygons.forEach(polygon => {
+      const polygonSamples = areas.getShapeSamples_(polygon);
+      if (!polygonSamples.some((value, sample) => value && cut[sample])) {
+        remaining.push(polygon);
+        return;
+      }
+      changed.push(polygon);
+      polygonSamples.forEach((value, sample) => {
+        if (value && !cut[sample]) samples[sample] = 1;
+      });
+    });
+    return WallAreas.createContent_(
+        ellipses.concat(remaining, areas.trace_(samples, [shape, ...changed])),
+        newExcluded);
+  }
+
+  // Whether the part of an angled wall that's in a cell is already entirely
+  // inside its walls. That angled wall can be of another cell.
+  static includesAngledWall(cell, content, angledCell, connections) {
+    const areas = new WallAreas(cell, content, true);
+    // It might have been traced, which is slightly less accurate. That's why it
+    // can also be right next to the walls.
+    return areas.getAngledSamples_(angledCell, connections)
+        .every((value, sample) => {
+          let isIncluded = !value || areas.walls_[sample];
+          areas.forEachNeighbor_(sample, neighbor => {
+            if (areas.walls_[neighbor]) isIncluded = true;
+          });
+          return isIncluded;
+        });
+  }
+
+  // Whether adding a shape and then removing another one wouldn't change what
+  // the cell looks like. Both are optional. This is how drawing something again
+  // doesn't store it again.
+  static isAlreadyChanged(cell, content, added, removed) {
+    const areas = new WallAreas(cell, content, true);
+    const addedSamples = added ? areas.getShapeSamples_(added) : null;
+    const removedSamples = removed ? areas.getShapeSamples_(removed) : null;
+    const count = areas.walls_.reduce((sum, value, sample) => {
+      let expected = value;
+      if (addedSamples && addedSamples[sample]) expected = 1;
+      if (removedSamples && removedSamples[sample]) expected = 0;
+      return sum + (value != expected ? 1 : 0);
+    }, 0);
+    // Up to a quarter of a square pixel.
+    return count <= AREA_SAMPLES;
+  }
+
+  // Whether removing an ellipse from a cell also removes a part of an angled
+  // wall of another cell.
+  static isAngledPartCut(cell, shape, angledCell, connections) {
+    const areas = new WallAreas(cell, null, true);
+    const cut = areas.getShapeSamples_(shape);
+    return areas.getAngledSamples_(angledCell, connections)
+        .some((value, sample) => value && cut[sample]);
+  }
+
+  // Returns null if there are no shapes.
+  static createContent_(included, excluded) {
+    if (included.length == 0 && excluded.length == 0) return null;
+    const result = {
+      [ck.kind]: ct.walls.smooth.id,
+      [ck.variation]: ct.walls.smooth.oval.id,
+    };
+    if (included.length > 0) result[ck.clipInclude] = included.join('|');
+    if (excluded.length > 0) result[ck.clipExclude] = excluded.join('|');
+    return result;
+  }
+
+  // Returns the shapes in the cell, converting its angled wall if it has one.
+  getShapes_() {
+    if (!WallAreas.isAngled(this.content)) {
+      return WallAreas.parse_(this.content || {});
+    }
+    return {
+      ellipses: [],
+      excluded: [],
+      polygons:
+          this.traceAngledWall_(this.cell, this.content[ck.connections]),
+    };
+  }
+
+  getShapeSamples_(shape) {
+    const samples = new Uint8Array(this.columns * this.rows);
+    if (shape.startsWith('e')) {
+      this.setEllipse_(samples, shape, 1);
+    } else {
+      this.setPolygon_(samples, WallAreas.parsePolygon_(shape), 1);
+    }
+    return samples;
+  }
+
+  isSame_(content, samples) {
+    const other = new WallAreas(this.cell, content, true).walls_;
+    return other.every((value, sample) => value == samples[sample]);
+  }
+
+  // Returns the angled wall of another cell, relative to this one.
+  getAngledPolygonsOf_(cell, connections) {
+    const left = cell.offsetLeft - this.cell.offsetLeft;
+    const top = cell.offsetTop - this.cell.offsetTop;
+    return WallAreas.getAngledPolygons_(connections)
+        .map(polygon => polygon.map(([x, y]) => [x + left, y + top]));
+  }
+
+  getAngledSamples_(cell, connections) {
+    const samples = new Uint8Array(this.columns * this.rows);
+    this.getAngledPolygonsOf_(cell, connections)
+        .forEach(polygon => { this.setPolygon_(samples, polygon, 1); });
+    return samples;
+  }
+
+  // Returns polygons with the part of an angled wall that's in this cell. The
+  // cell of that wall can be another one. It's made of many parts, but there
+  // would have been visible gaps between them if they remained separate.
+  traceAngledWall_(cell, connections) {
+    return this.trace_(this.getAngledSamples_(cell, connections),
+        this.getAngledPolygonsOf_(cell, connections)
+            .map(WallAreas.formatPolygon_));
+  }
+
+  // Returns the part of an ellipse that's in the cell as a polygon, or null if
+  // there isn't any.
+  convertEllipse_(shape) {
+    const [radiusX, radiusY, centerX, centerY] =
+        shape.substr(2).split(',').map(Number);
+    // Enough points for being closer to the ellipse than what's visible.
+    const count = Math.ceil(20 * Math.sqrt(Math.max(radiusX, radiusY)));
+    let points = [];
+    for (let i = 0; i < count; i++) {
+      const angle = i / count * 2 * Math.PI;
+      points.push([centerX + radiusX * Math.cos(angle),
+        centerY + radiusY * Math.sin(angle)]);
+    }
+    // Only keep what's in the cell and slightly around it, one side at a time.
+    const {width, height} = this.cell;
+    [[0, -AREA_BLEED, 1], [0, width + AREA_BLEED, -1],
+      [1, -AREA_BLEED, 1], [1, height + AREA_BLEED, -1],
+    ].forEach(([axis, limit, direction]) => {
+      const isInside = point => (point[axis] - limit) * direction >= 0;
+      const result = [];
+      points.forEach((point, index) => {
+        const next = points[(index + 1) % points.length];
+        if (isInside(point)) result.push(point);
+        if (isInside(point) == isInside(next)) return;
+        const ratio = (limit - point[axis]) / (next[axis] - point[axis]);
+        result.push([0, 1].map(
+            other => point[other] + ratio * (next[other] - point[other])));
+      });
+      points = result;
+    });
+    return points.length > 2 ? WallAreas.formatPolygon_(points) : null;
+  }
+
   // Follows the order in which these are drawn. See Cell.createMaskSvgFromClip_
   // and CanvasCellPainter.createMaskShapes_.
   addContent_() {
@@ -96,8 +299,8 @@ class WallAreas {
     if (ellipses.length == 0 && (excluded.length > 0 || polygons.length == 0)) {
       this.walls_.fill(1);
     }
-    ellipses.forEach(shape => { this.setEllipse_(shape, 1); });
-    excluded.forEach(shape => { this.setEllipse_(shape, 0); });
+    ellipses.forEach(shape => { this.setEllipse_(this.walls_, shape, 1); });
+    excluded.forEach(shape => { this.setEllipse_(this.walls_, shape, 0); });
     polygons.forEach(shape => {
       this.setPolygon_(this.walls_, WallAreas.parsePolygon_(shape), 1);
     });
@@ -108,12 +311,8 @@ class WallAreas {
     WallAreas.getCellsAround(this.cell).forEach(other => {
       const content = other.getLayerContent(ct.walls);
       if (!WallAreas.isAngled(content)) return;
-      const left = other.offsetLeft - this.cell.offsetLeft;
-      const top = other.offsetTop - this.cell.offsetTop;
-      WallAreas.getAngledPolygons_(content[ck.connections]).forEach(polygon => {
-        this.setPolygon_(
-            this.walls_, polygon.map(([x, y]) => [x + left, y + top]), 1);
-      });
+      this.getAngledPolygonsOf_(other, content[ck.connections])
+          .forEach(polygon => { this.setPolygon_(this.walls_, polygon, 1); });
     });
   }
 
@@ -132,7 +331,7 @@ class WallAreas {
         .map(point => point.split(',').map(Number));
   }
 
-  setEllipse_(shape, value) {
+  setEllipse_(samples, shape, value) {
     const [radiusX, radiusY, centerX, centerY] =
         shape.substr(2).split(',').map(Number);
     for (let row = 0; row < this.rows; row++) {
@@ -140,7 +339,7 @@ class WallAreas {
       if (Math.abs(y) > 1) continue;
       const halfWidth = radiusX * Math.sqrt(1 - y * y);
       this.setSamples_(
-          this.walls_, row, centerX - halfWidth, centerX + halfWidth, value);
+          samples, row, centerX - halfWidth, centerX + halfWidth, value);
     }
   }
 
@@ -257,23 +456,10 @@ class WallAreas {
       if (connected) return connected;
     }
 
-    // The shapes that are already in the cell.
-    let included = [];
-    if (WallAreas.isAngled(this.content)) {
-      included = WallAreas.getAngledPolygons_(this.content[ck.connections])
-          .map(WallAreas.formatPolygon_);
-    } else if (this.content && this.content[ck.clipInclude]) {
-      included = this.content[ck.clipInclude].split('|');
-    }
-    const result = Object.assign({}, square, {
-      [ck.variation]: ct.walls.smooth.oval.id,
-      [ck.clipInclude]:
-          included.concat(this.createFilledPolygons_(filledAreas)).join('|'),
-    });
-    if (this.content && this.content[ck.clipExclude]) {
-      result[ck.clipExclude] = this.content[ck.clipExclude];
-    }
-    return result;
+    const {ellipses, excluded, polygons} = this.getShapes_();
+    return WallAreas.createContent_(
+        ellipses.concat(polygons, this.createFilledPolygons_(filledAreas)),
+        excluded);
   }
 
   // Angled walls already know how to continue towards walls that are around
@@ -304,71 +490,41 @@ class WallAreas {
 
   // Returns the content of the cell after removing some of its walls.
   clear(clearedAreas) {
-    const isCleared = sample => clearedAreas.has(this.areaOfSample_[sample]);
     if (this.areas.every((area, index) =>
       !area.isWall || clearedAreas.has(index))) {
       return null;
     }
-    // Keep the shapes that are entirely in the other walls.
-    const samples = new Uint8Array(this.walls_.length);
-    const touches = (shapes, setShape) => {
-      samples.fill(0);
-      shapes.forEach(setShape);
-      return samples.some((value, sample) => value && isCleared(sample));
-    };
-    const {ellipses, excluded, polygons} = WallAreas.parse_(this.content);
-    const hasEllipses = ellipses.length > 0 || excluded.length > 0;
-    const remaining = polygons.filter(shape => !touches([shape], () => {
-      this.setPolygon_(samples, WallAreas.parsePolygon_(shape), 1);
-    }));
-    const result = {
-      [ck.kind]: ct.walls.smooth.id,
-      [ck.variation]: ct.walls.smooth.oval.id,
-    };
-    if (hasEllipses || WallAreas.isAngled(this.content)) {
+    const {ellipses, excluded, polygons} = this.getShapes_();
+    if (ellipses.length > 0 || excluded.length > 0) {
       // There's no simple way to tell which walls come from which ellipse. So
       // draw whatever remains.
-      const areas = new Set();
-      this.areas.forEach((area, index) => {
-        if (area.isWall && !clearedAreas.has(index)) areas.add(index);
-      });
-      result[ck.clipInclude] = this.createPolygons_(
-          this.walls_.map((_, sample) =>
-            areas.has(this.areaOfSample_[sample]) ? 1 : 0),
-          null).join('|');
-    } else {
-      result[ck.clipInclude] = remaining.join('|');
+      const samples = this.walls_.map((value, sample) =>
+        value && !clearedAreas.has(this.areaOfSample_[sample]) ? 1 : 0);
+      return WallAreas.createContent_(
+          this.trace_(samples, ellipses.concat(excluded, polygons)), []);
     }
-    return result;
+    // Keep the shapes that are entirely in the other walls.
+    return WallAreas.createContent_(polygons.filter(polygon =>
+      !this.getShapeSamples_(polygon).some((value, sample) =>
+        value && clearedAreas.has(this.areaOfSample_[sample]))), []);
   }
 
-  // Returns the content of a cell after adding the parts of an angled wall that
-  // are outside of its own cell. This is for when it's no longer an angled
-  // wall, which would have otherwise removed these.
+  // Returns the content of a cell after adding whatever is in it of an angled
+  // wall. This is for when that wall can't be an angled wall anymore: both for
+  // its own cell, and for the ones around it since it's slightly larger.
   static addAngledParts(cell, content, angledCell, angledContent) {
     if (content && !content[ck.clipInclude] && !content[ck.clipExclude]) {
       return content;
     }
-    const left = angledCell.offsetLeft - cell.offsetLeft;
-    const top = angledCell.offsetTop - cell.offsetTop;
-    const shapes =
-        WallAreas.getAngledPolygons_(angledContent[ck.connections])
-            .map(polygon => polygon.map(([x, y]) => [x + left, y + top]))
-            // They're all convex, and only the ones between the cells matter.
-            .filter(polygon => [0, 1].every(axis => {
-              const positions = polygon.map(point => point[axis]);
-              return Math.max(...positions) > 0 && Math.min(...positions) <
-                  (axis == 0 ? cell.width : cell.height);
-            }))
-            .map(WallAreas.formatPolygon_);
-    if (shapes.length == 0) return content;
-    const included = content && content[ck.clipInclude];
-    return Object.assign({
-      [ck.kind]: ct.walls.smooth.id,
-      [ck.variation]: ct.walls.smooth.oval.id,
-    }, content, {
-      [ck.clipInclude]: (included ? [included] : []).concat(shapes).join('|'),
-    });
+    const connections = angledContent[ck.connections];
+    if (WallAreas.includesAngledWall(cell, content, angledCell, connections)) {
+      return content;
+    }
+    const areas = new WallAreas(cell, content, true);
+    const polygons = areas.traceAngledWall_(angledCell, connections);
+    const {ellipses, excluded, polygons: others} = areas.getShapes_();
+    return WallAreas.createContent_(
+        ellipses.concat(others, polygons), excluded);
   }
 
   // Returns polygons that cover the filled areas, as strings.
@@ -416,34 +572,114 @@ class WallAreas {
   // Returns polygons for samples, as strings. The polygons are as simple as
   // possible while still covering everything that's required, and nothing
   // that's forbidden.
-  createPolygons_(samples, forbidden, required = samples) {
+  createPolygons_(samples, forbidden, required) {
     const outlines = this.findOutlines_(samples);
-    if (!outlines) {
-      // There's a hole, which a single polygon can't have. Divide it.
-      const [left, right] = [0, 1].map(() => new Uint8Array(samples.length));
-      const middle = Math.max(1, this.holePosition_[0]);
-      samples.forEach((value, sample) => {
-        if (!value) return;
-        (sample % this.columns < middle ? left : right)[sample] = 1;
-      });
-      return [left, right].reduce((polygons, half) =>
-        polygons.concat(this.createPolygons_(half, forbidden)), []);
-    }
     return outlines.map(outline => {
       const polygonSamples = new Uint8Array(samples.length);
-      for (const tolerance of forbidden ? [3, 2, 1, 0.5] : [1, 0.5]) {
+      for (const tolerance of [3, 2, 1, 0.5]) {
         const points = this.simplify_(outline, tolerance)
             .map(point => point.map(position => position / AREA_SAMPLES));
         polygonSamples.fill(0);
         this.setPolygon_(polygonSamples, points, 1);
         const isValid = polygonSamples.every((value, sample) => value ?
-          !(forbidden && forbidden[sample]) :
+          !forbidden[sample] :
           !(required[sample] && this.isInOutline_(outlines, outline, sample)));
         if (isValid || tolerance == 0.5) {
           return WallAreas.formatPolygon_(this.bleed_(points));
         }
       }
     });
+  }
+
+  // Returns polygons for samples, as strings. Unlike createPolygons_, their
+  // edges are visible. So they have to be exactly on the edges of the shapes
+  // that these samples come from, and not only as accurate as the samples.
+  trace_(samples, shapes) {
+    const edges = shapes.map(shape => this.createEdge_(shape));
+    return this.findOutlines_(samples).map(outline => {
+      const points = [];
+      outline.forEach(point => {
+        const moved = this.moveToEdge_(point, edges);
+        const last = points[points.length - 1];
+        if (!last || Math.hypot(moved[0] - last[0], moved[1] - last[1]) > 0.1) {
+          points.push(moved);
+        }
+      });
+      return WallAreas.formatPolygon_(this.bleed_(
+          this.simplify_(points, 0.12)
+              .map(point => point.map(position => position / AREA_SAMPLES))));
+    }).filter(polygon => polygon.split(';').length > 2);
+  }
+
+  // Returns a function that finds the closest point on the edge of a shape. All
+  // of the positions are in samples.
+  createEdge_(shape) {
+    if (shape.startsWith('e')) {
+      const [radiusX, radiusY, centerX, centerY] = shape.substr(2).split(',')
+          .map(value => Number(value) * AREA_SAMPLES);
+      return ([x, y]) => {
+        // Follow the slope. It's already very close after two times.
+        for (let i = 0; i < 3; i++) {
+          const dx = (x - centerX) / radiusX;
+          const dy = (y - centerY) / radiusY;
+          const slopeX = 2 * dx / radiusX;
+          const slopeY = 2 * dy / radiusY;
+          const length = slopeX * slopeX + slopeY * slopeY;
+          if (length == 0) return [Infinity, Infinity];
+          const ratio = (dx * dx + dy * dy - 1) / length;
+          x -= slopeX * ratio;
+          y -= slopeY * ratio;
+        }
+        return [x, y];
+      };
+    }
+    const points = WallAreas.parsePolygon_(shape)
+        .map(point => point.map(position => position * AREA_SAMPLES));
+    return ([x, y]) => {
+      let best = [Infinity, Infinity];
+      let bestDistance = Infinity;
+      points.forEach(([x1, y1], index) => {
+        const [x2, y2] = points[(index + 1) % points.length];
+        const length = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (length == 0) return;
+        const ratio = clamp(
+            0, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length, 1);
+        const closest = [x1 + ratio * (x2 - x1), y1 + ratio * (y2 - y1)];
+        const distance = Math.hypot(closest[0] - x, closest[1] - y);
+        if (distance < bestDistance) {
+          best = closest;
+          bestDistance = distance;
+        }
+      });
+      return best;
+    };
+  }
+
+  // Returns the closest point on any of the edges. Whatever is on a side of the
+  // cell remains there.
+  moveToEdge_([x, y], edges) {
+    const isOnSideX = x == 0 || x == this.columns;
+    const isOnSideY = y == 0 || y == this.rows;
+    if (isOnSideX && isOnSideY) return [x, y];
+    let best = [x, y];
+    let bestDistance = 1.5;
+    edges.forEach(getClosest => {
+      let point = [x, y];
+      for (let i = 0; i < (isOnSideX || isOnSideY ? 8 : 1); i++) {
+        point = getClosest(point);
+        if (isOnSideX) point[0] = x;
+        if (isOnSideY) point[1] = y;
+      }
+      const distance = Math.hypot(point[0] - x, point[1] - y);
+      if (distance < bestDistance) {
+        best = [
+          clamp(0, point[0], this.columns),
+          clamp(0, point[1], this.rows),
+        ];
+        bestDistance = distance;
+      }
+    });
+    return best;
   }
 
   // Whether a sample is in this outline and not in another one.
@@ -493,8 +729,19 @@ class WallAreas {
   }
 
   // Returns the outline of each group of samples, as lists of points in
-  // samples, or null if there's a hole in one of them.
+  // samples. Polygons can't have holes, so groups with a hole are divided.
   findOutlines_(samples) {
+    const {outlines, hole} = this.findOutlinesUpToHole_(samples);
+    if (!hole) return outlines;
+    const middle = Math.max(1, hole[0]);
+    return [column => column < middle, column => column >= middle]
+        .reduce((result, isIncluded) => result.concat(this.findOutlines_(
+            samples.map((value, sample) =>
+              value && isIncluded(sample % this.columns) ? 1 : 0))), []);
+  }
+
+  // Stops when there's a hole, and also returns its position.
+  findOutlinesUpToHole_(samples) {
     const {columns, rows} = this;
     const has = (x, y) =>
       x >= 0 && y >= 0 && x < columns && y < rows && samples[y * columns + x];
@@ -546,13 +793,10 @@ class WallAreas {
         previous = [x, y];
         [x, y] = next;
       } while (x != first[0] || y != first[1]);
-      if (area < 0) {
-        this.holePosition_ = first;
-        return null;
-      }
+      if (area < 0) return {outlines, hole: first};
       outlines.push(outline);
     }
-    return outlines;
+    return {outlines, hole: null};
   }
 
   // The Ramer-Douglas-Peucker algorithm: removes points that are close to a

@@ -25,13 +25,6 @@ class OvalRoomGesture extends RoomGesture {
     }
   }
 
-  hasWallContentWithoutClipping_(cell) {
-    if (!cell) return false;
-    const content = cell.getLayerContent(ct.walls);
-    if (!content) return false;
-    return !(content[ck.clipInclude] || content[ck.clipExclude]);
-  }
-
   mapCellsToValues_(includeBoundaries, mapKey) {
     // Outline:
     // 1. Find the ellipse center point.
@@ -71,13 +64,6 @@ class OvalRoomGesture extends RoomGesture {
       this.cellValues_.set(cell, cellValue);
       const keyedValue = {};
       cellValue[mapKey] = keyedValue;
-      if ((this.mode_ == 'toWall' &&
-           this.hasWallContentWithoutClipping_(cell)) ||
-          (this.mode_ == 'toFloor' &&
-           !cell.getLayerContent(ct.walls))) {
-        keyedValue.pos = 'outside';
-        return;
-      }
       const closestPixel = {
         x: clamp(cell.offsetLeft, centerPoint.x, cell.offsetLeft + cell.width),
         y: clamp(cell.offsetTop, centerPoint.y, cell.offsetTop + cell.height),
@@ -94,12 +80,11 @@ class OvalRoomGesture extends RoomGesture {
         keyedValue.pos = 'inside';
         return;
       }
-      keyedValue.rx = axes.x / 2;
-      keyedValue.ry = axes.y / 2;
-      keyedValue.cx = centerPoint.x;
-      keyedValue.cy = centerPoint.y;
+      keyedValue.pos = 'intersects';
+      keyedValue.shape = `e:${axes.x / 2},${axes.y / 2},` +
+          `${centerPoint.x - cell.offsetLeft},` +
+          `${centerPoint.y - cell.offsetTop}`;
     });
-
   }
 
   ellipseEquation_(x, y, h, k, rx, ry) {
@@ -107,48 +92,85 @@ class OvalRoomGesture extends RoomGesture {
         Math.pow(y - k, 2) / Math.pow(ry, 2);
   }
 
-  shouldApplyContentTo_(cell) {
-    const val = this.cellValues_.get(cell);
-    return (val.w && val.w.pos != 'outside') ||
-        (val.f && val.f.pos != 'outside');
-  }
-
-  calculateContent_(cell) {
-    const val = this.cellValues_.get(cell);
-    if ((!val.w || val.w.pos == 'inside') &&
-        (!val.f || val.f.pos == 'inside')) {
-      return this.mode_ == 'toWall' ? this.wallContent_ : null;
-    }
-
-    const result = {
-      [ck.kind]: ct.walls.smooth.id,
-      [ck.variation]: ct.walls.smooth.oval.id,
+  // Returns what's added to the walls of a cell and then what's removed from
+  // them. Each of these can be null, a shape in the format of ck.clipInclude,
+  // or 'all' for the entire cell.
+  getChange_(cell) {
+    const getShape = value => {
+      if (!value || value.pos == 'outside') return null;
+      return value.pos == 'inside' ? 'all' : value.shape;
     };
-    const existingContent = cell.getLayerContent(ct.walls);
-    if (existingContent && existingContent[ck.clipInclude]) {
-      result[ck.clipInclude] = existingContent[ck.clipInclude];
-    }
-    if (existingContent && existingContent[ck.clipExclude]) {
-      result[ck.clipExclude] = existingContent[ck.clipExclude];
-    }
-
-    if (val.w && val.w.cx) {
-      result[ck.clipInclude] =
-          this.calculateEllipse_(val.w, cell, ck.clipInclude);
-    }
-    if (val.f && val.f.cx) {
-      result[ck.clipExclude] =
-          this.calculateEllipse_(val.f, cell, ck.clipExclude);
-    }
-    return result;
+    const {w, f} = this.cellValues_.get(cell) || {};
+    return {added: getShape(w), removed: getShape(f)};
   }
 
-  calculateEllipse_(val, cell, key) {
-    const newEllipse = `e:${val.rx},${val.ry},` +
-        `${val.cx - cell.offsetLeft},${val.cy - cell.offsetTop}`;
-    const existingContent = cell.getLayerContent(ct.walls);
-    const existingClip = (existingContent || {})[key];
-    return existingClip ? existingClip + '|' + newEllipse : newEllipse;
+  changeContent_(cell, content) {
+    const {added, removed} = this.getChange_(cell);
+    if (removed == 'all') return null;
+    if (WallAreas.isPartial(content) && added != 'all' &&
+        WallAreas.isAlreadyChanged(cell, content, added, removed)) {
+      return content;
+    }
+    if (added == 'all') content = this.wallContent_;
+    else if (added) content = WallAreas.addShape(cell, content, added);
+    return removed ? WallAreas.cutEllipse(cell, content, removed) : content;
+  }
+
+  calculateContents_() {
+    // Angled walls that change become regular shapes. They are slightly larger
+    // than their cell, so the cells around them have to include what remains.
+    const contents = new Map();
+    this.findChangedAngledCells_().forEach(angledCell => {
+      const angledContent = angledCell.getLayerContent(ct.walls);
+      WallAreas.getCellsAround(angledCell).forEach(cell => {
+        const content = contents.has(cell) ?
+          contents.get(cell) : cell.getLayerContent(ct.walls);
+        contents.set(cell, WallAreas.addAngledParts(
+            cell, content, angledCell, angledContent));
+      });
+      if (!contents.has(angledCell)) contents.set(angledCell, angledContent);
+    });
+    this.cells_.forEach(cell => {
+      const content = contents.has(cell) ?
+        contents.get(cell) : cell.getLayerContent(ct.walls);
+      contents.set(cell, this.changeContent_(cell, content));
+    });
+    contents.forEach((content, cell) => {
+      // When making a room, everything inside it is highlighted even if it's
+      // already the same.
+      const {added, removed} = this.getChange_(cell);
+      if (this.mode_ == 'hollow' && (added == 'all' || removed == 'all')) {
+        return;
+      }
+      if (sameContent(content, cell.getLayerContent(ct.walls))) {
+        contents.delete(cell);
+      }
+    });
+    return contents;
+  }
+
+  findChangedAngledCells_() {
+    const cells = new Set();
+    this.cells_.forEach(cell => {
+      [cell, ...WallAreas.getCellsAround(cell)].forEach(other => {
+        if (WallAreas.isAngled(other.getLayerContent(ct.walls))) {
+          cells.add(other);
+        }
+      });
+    });
+    return [...cells].filter(angledCell => {
+      const content = angledCell.getLayerContent(ct.walls);
+      if (!sameContent(this.changeContent_(angledCell, content), content)) {
+        return true;
+      }
+      return WallAreas.getCellsAround(angledCell).some(cell => {
+        const {removed} = this.getChange_(cell);
+        // Only dividers can include parts of angled walls.
+        if (!removed || cell.role == 'primary') return false;
+        return removed == 'all' || WallAreas.isAngledPartCut(
+            cell, removed, angledCell, content[ck.connections]);
+      });
+    });
   }
 
   calculateMode_() {
