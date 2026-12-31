@@ -51,6 +51,40 @@ async function assertLooksTheSame(options, ...steps) {
   }
 }
 
+// Runs in the page. Counts the pixels of walls, and those that aren't but are
+// between two that are. Ignores what's next to the floor, since outlines of
+// walls are supposed to be there.
+function countLinesInPage() {
+  const canvas = document.querySelector('.map-canvas');
+  const {width, height} = canvas;
+  const {data} =
+      canvas.getContext('2d').getImageData(0, 0, width, height);
+  const isWall = i => [0, 1, 2].every(j => Math.abs(data[i + j] - 210) <= 3);
+  const isNearFloor = (x, y) => {
+    for (let nearY = y - 5; nearY <= y + 5; nearY++) {
+      for (let nearX = x - 5; nearX <= x + 5; nearX++) {
+        if (data[(nearY * width + nearX) * 4] >= 250) return true;
+      }
+    }
+    return false;
+  };
+  let walls = 0;
+  let lines = 0;
+  for (let y = 5; y < height - 5; y++) {
+    for (let x = 5; x < width - 5; x++) {
+      const i = (y * width + x) * 4;
+      if (isWall(i)) {
+        walls++;
+      } else if ([8, 8 * width].some(
+          offset => isWall(i - offset) && isWall(i + offset)) &&
+          !isNearFloor(x, y)) {
+        lines++;
+      }
+    }
+  }
+  return {walls, lines};
+}
+
 // Adds a test for something that's different in the canvas on purpose, or that
 // isn't worth the effort. It's reported as pending, unless that changes.
 function addKnownDifference(name, difference, callback) {
@@ -162,6 +196,46 @@ describe('canvas', () => {
         return state.reloadTheme();
       })));
 
+  for (const deviceScaleFactor of [1, 1.5]) {
+    // The edges of cells are between pixels in most zoom levels. In this theme
+    // all walls have the same color, so anything else would be a line.
+    addAppTest(
+        `has no lines between walls, with ${deviceScaleFactor}x pixels`, {
+          map: {walls: emptyWalls(9, 10)},
+          context: {deviceScaleFactor},
+          useCanvas: true,
+        }, async app => {
+          await app.choose('Walls', 'Line');
+          await app.drag('0.5,0.5', '1.5,6.5');
+          await app.drag('1.5,6.5', '5.5,2.5');
+          await app.drag('5.5,2.5', '0.5,0.5');
+          for (const [tool, ...cells] of [
+            ['Ellipse', '5,5', '8,9'],
+            ['Angled wall', '4,6', '4.5,6.5', '5,7', '5.5,7.5', '6,8'],
+            ['Rectangle', '7,1', '8,6'],
+            ['Paint Bucket', '2,3'],
+          ]) {
+            await app.choose('Walls', tool);
+            await app.drag(...cells);
+          }
+          await app.leave();
+          await app.page.evaluate(async () => {
+            const {propertyIndex} =
+                themes.find(theme => theme.name == 'Gridless Flat');
+            state.setProperty(pk.theme, propertyIndex, true);
+            await state.reloadTheme();
+          });
+          for (const zoom of [0.45, 0.73, 1, 1.1, 1.37, 1.6, 2]) {
+            await app.setZoom(zoom);
+            await app.settle();
+            const {walls, lines} = await app.page.evaluate(countLinesInPage);
+            assert(walls > 5000, `Only ${walls} pixels of walls`);
+            // There are a few where outlines meet.
+            assert(lines < 10, `${lines} pixels of lines in zoom ${zoom}`);
+          }
+        });
+  }
+
   addAppTest('has the size of the screen and not of the map',
       {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
         for (const zoom of ZOOM_LEVELS) {
@@ -176,8 +250,6 @@ describe('canvas', () => {
             await getCanvasSize(app), {width: 700, height: 600});
       });
 
-  // Browsers do these by themselves, but only when they're the ones that
-  // scroll.
   describe('default', () => {
     // Production is the only address with a different mode. It's also served from
     // the local files here, and never actually accessed.
@@ -219,6 +291,8 @@ describe('canvas', () => {
     }
   });
 
+  // Browsers do these by themselves, but only when they're the ones that
+  // scroll.
   describe('touch', () => {
     const options = {
       map: {base: FEATURE_MAP}, context: PHONE, useCanvas: true,

@@ -50,11 +50,6 @@ class CanvasCellPainter {
       element.maskEdgeCount = 1;
     } else if (content[ck.clipInclude] || content[ck.clipExclude]) {
       element.maskShapes = this.createMaskShapes_(element);
-      // The mask is a mask inside of an SVG, so it has more edges. Without any
-      // included ellipse there's also one of a rectangle.
-      const hasEllipse = (content[ck.clipInclude] || '').split('|')
-          .some(shape => shape.startsWith('e'));
-      element.maskEdgeCount = hasEllipse || !content[ck.clipExclude] ? 3 : 4;
     } else if (style.clipPolygon) {
       const path = new Path2D();
       style.clipPolygon.forEach(getPoint => {
@@ -205,17 +200,51 @@ class CanvasCellPainter {
     const {view, style, width, height} = element;
     const {cell, layer, content} = view;
     let backgroundPosition = null;
+    const box = this.alignToPixels_(context, element);
     if (layer == ct.walls) {
       // Backgrounds continue from one wall to the next.
-      backgroundPosition = [-cell.offsetLeft, -cell.offsetTop];
+      backgroundPosition = [-cell.offsetLeft - box.x, -cell.offsetTop - box.y];
       if (element.maskImage) {
         backgroundPosition = backgroundPosition.map(value => value + 7);
       }
     }
-    this.drawBox_(context, style, 0, 0, width, height, backgroundPosition);
+    this.drawBox_(
+        context, style, box.x, box.y, box.width, box.height,
+        backgroundPosition);
     this.drawSvg_(context, element);
     if (content[ck.text]) this.drawText_(context, element);
     this.drawImage_(context, element);
+  }
+
+  // Returns the box that a wall fills, relative to its top-left corner.
+  // Edges that are between pixels are partially transparent. That's even more
+  // so for walls with a mask, so there would be thin lines between them and the
+  // walls next to them. So edges of such walls are moved to the closest pixel,
+  // on both sides of the edge.
+  alignToPixels_(context, {view: {cell, layer}, maskImage, width, height}) {
+    const box = {x: 0, y: 0, width, height};
+    const {a: scale, b: skew, e, f} = context.getTransform();
+    if (layer != ct.walls || maskImage || skew) return box;
+    const {row, column} = cell;
+    const hasMask = (rowOffset, columnOffset) =>
+      state.canvasRenderer.isClippedWall(row + rowOffset, column + columnOffset);
+    const isMasked = hasMask(0, 0);
+    // How far to move an edge. What's exactly between two pixels must always
+    // move in the same direction, despite tiny errors in the calculation.
+    const getMove = (position, rowOffset, columnOffset) => {
+      const move = Math.floor(position + 0.5001) - position;
+      return Math.abs(move) > 0.0001 &&
+          (isMasked || hasMask(rowOffset, columnOffset)) ? move / scale : 0;
+    };
+    const left = getMove(e, 0, -0.5);
+    const right = getMove(e + width * scale, 0, 0.5);
+    const top = getMove(f, -0.5, 0);
+    const bottom = getMove(f + height * scale, 0.5, 0);
+    const alignedWidth = width + right - left;
+    const alignedHeight = height + bottom - top;
+    // Never make a wall disappear when it's too small.
+    if (alignedWidth * scale < 0.5 || alignedHeight * scale < 0.5) return box;
+    return {x: left, y: top, width: alignedWidth, height: alignedHeight};
   }
 
   // -------------------------------------------------------------------------
@@ -801,8 +830,15 @@ class CanvasCellPainter {
       draw(groupContext);
       if (!maskImage && !maskShapes) return;
       const mask = createGroup(maskContext => {
-        if (maskImage) this.drawMaskImage_(maskContext, maskImage);
-        else this.drawMaskShapes_(maskContext, maskShapes);
+        if (maskImage) {
+          this.drawMaskImage_(maskContext, maskImage);
+        } else {
+          // Shapes that reach the edge of the wall must do so exactly.
+          const box = this.alignToPixels_(maskContext, element);
+          maskContext.translate(box.x, box.y);
+          maskContext.scale(box.width / width, box.height / height);
+          this.drawMaskShapes_(maskContext, maskShapes);
+        }
       });
       groupContext.resetTransform();
       groupContext.globalCompositeOperation = 'destination-in';
