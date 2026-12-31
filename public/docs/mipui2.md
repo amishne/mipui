@@ -171,4 +171,26 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
   * The tiling logic might also be useful when exporting, but then again a canvas is probably better at exporting to start with.  
 * Critical: Throughout this process, ensure our rendering and gesture tests all pass. Relying on these tests should be the KEY mechanism to ensure this migration works as expected.
 
-## 
+##
+
+## Task 6: Port the line tool
+
+Main idea: The line tool draws a straight wall between any two corners. It has only been available in the debug menu, but it works well. Make it a regular tool.
+
+* First fix the remaining bugs. Each has a test that's marked as a known bug, in test/e2e/ui/wall_tools_test.js:
+  * Lines have gaps where they pass through angled walls.
+  * Clicking somewhere that isn't a corner, right after hovering over a corner, draws a wall in that corner. The rectangle tool has the same bug.
+  * Drawing the same line again stores it again each time, so the map becomes larger for no reason.
+* Then move it from the debug menu to the "Walls" menu, with its own icon.
+* Lines start and end at corners, which are small. Check that it's convenient to use on phones.
+* Lines must remain in the existing data format (polygons in `clipInclude`), so that maps with lines still work everywhere.
+
+## Task 7: Port the new paint bucket
+
+Main idea: The existing paint bucket only works with entire cells, so it spills over lines, ellipses and angled walls. Replace it with the new one from the debug menu, which should fill exactly up to the walls.
+
+* The new paint bucket used to guess how to extend the shapes in each cell, based on the direction from which it was reached. That left holes. Instead, it now finds the separate areas in each cell (public/app/wall_areas.js), and continues between areas that touch each other across the border of their cells.
+* What's filled is stored as additional polygons in the existing data format. No changes to how maps are stored or rendered.
+* Compare it to the existing paint bucket in regular use: speed on large maps, the highlight while hovering, phones, and maps with separators.
+* Then replace the existing paint bucket in the "Walls" menu, and remove its code.
+* Critical: "fills exactly what is enclosed" in test/e2e/ui/wall_tools_test.js compares it to an independent calculation, on random maps. It has to pass throughout.
