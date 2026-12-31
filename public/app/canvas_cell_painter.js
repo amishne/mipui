@@ -864,6 +864,7 @@ class CanvasCellPainter {
           new DOMMatrix().translate(-left, -top).multiply(transform));
       if (maskImage) {
         const box = this.alignToPixels_(groupContext, element);
+        groupContext.fillStyle = 'black';
         groupContext.fillRect(box.x, box.y, box.width, box.height);
       }
     });

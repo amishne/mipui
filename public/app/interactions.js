@@ -305,11 +305,9 @@ function handleTouchStartEvent(touchEvent) {
       return;
     }
   }
-  if (touchEvent.touches.length == 2) {
-    if (touchEvent.touches[0].target.classList.contains('action-pane') ||
-        touchEvent.touches[1].target.classList.contains('action-pane')) {
-      return;
-    }
+  if (touchEvent.touches.length == 2 &&
+      !touchEvent.touches[0].target.classList.contains('action-pane') &&
+      !touchEvent.touches[1].target.classList.contains('action-pane')) {
     startPinch(touchEvent.touches);
   } else {
     const mapContainerTouches = getMapContainerTouches(touchEvent.touches);
@@ -373,7 +371,7 @@ function applyPinch() {
 }
 
 let pinchCallRequested = false;
-let panRequested = false;
+let panRequestId = null;
 function handleTouchMoveEvent(touchEvent) {
   if (currentPinch && touchEvent.touches.length == 2) {
     // Prevent the browser from also scrolling or zooming by itself. That's not
@@ -392,21 +390,25 @@ function handleTouchMoveEvent(touchEvent) {
       state.touchPanning.move(touchEvent.touches[0], touchEvent.timeStamp);
     }
   } else {
-    if (!panRequested) {
+    if (!panRequestId) {
       // If exactly one touch is over the map container, use it to pan.
       const mapContainerTouches = getMapContainerTouches(touchEvent.touches);
       if (touchEvent.touches.length > 1 && mapContainerTouches.length == 1) {
-        panRequested = true;
-        window.requestAnimationFrame(() => {
+        if (touchEvent.cancelable) touchEvent.preventDefault();
+        panRequestId = window.requestAnimationFrame(() => {
+          panRequestId = null;
           const pos = {
             x: mapContainerTouches[0].pageX,
             y: mapContainerTouches[0].pageY,
           };
           if (prevSingleTouchPos) {
-            pan(pos.x - prevSingleTouchPos.x, pos.y - prevSingleTouchPos.y);
+            const appScale = mapContainer.getBoundingClientRect().width /
+                mapContainer.offsetWidth;
+            pan(
+                (pos.x - prevSingleTouchPos.x) / appScale,
+                (pos.y - prevSingleTouchPos.y) / appScale);
           }
           prevSingleTouchPos = pos;
-          panRequested = false;
         });
       }
     }
@@ -415,9 +417,8 @@ function handleTouchMoveEvent(touchEvent) {
 
 function getMapContainerTouches(touchList) {
   return Array.from(touchList).filter(
-      touch => touch.target.id == 'mapContainer' ||
-          touch.target.id == 'theMap' ||
-          touch.target.classList.contains('grid-cell'));
+      touch => mapContainer.contains(touch.target) &&
+          !touch.target.classList.contains('map-resize-button'));
 }
 
 function handleTouchEndEvent(touchEvent) {
@@ -425,6 +426,23 @@ function handleTouchEndEvent(touchEvent) {
     // When lifting one of two fingers, the other one continues from there.
     if (touchEvent.touches.length == 0) state.touchPanning.end(touchEvent.timeStamp);
     else state.touchPanning.cancel();
+  }
+  currentPinch = null;
+  if (touchEvent.touches.length < 2 ||
+      getMapContainerTouches(touchEvent.touches).length != 1) {
+    if (panRequestId) {
+      window.cancelAnimationFrame(panRequestId);
+      panRequestId = null;
+    }
+    prevSingleTouchPos = null;
+  }
+}
+
+function handleTouchCancelEvent() {
+  if (state.touchPanning) state.touchPanning.cancel();
+  if (panRequestId) {
+    window.cancelAnimationFrame(panRequestId);
+    panRequestId = null;
   }
   currentPinch = null;
   prevSingleTouchPos = null;
@@ -626,6 +644,14 @@ function switchToMobileMode() {
         state.gesture.startHover(prevCell);
       }
     }
+  });
+  actionPane.addEventListener('touchcancel', e => {
+    e.stopPropagation();
+    if (state.gesture && isActionClicked) {
+      state.gesture.stopGesture();
+      isActionClicked = false;
+    }
+    handleTouchCancelEvent();
   });
   actionPane.addEventListener('touchmove', e => { e.stopPropagation(); });
   actionPane.onmousedown = e => e.stopPropagation();

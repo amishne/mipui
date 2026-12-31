@@ -127,7 +127,8 @@ wrap into a second line instead of pushing the buttons apart. */
 .menu-item-container:has(.menu-separator),
 .menu-item-container:has(#createdOn),
 .menu-item-container:has(#userStatus),
-.menu-item-container:has(#statusIcon) {
+.menu-item-container:has(#statusIcon),
+.menu-item-container:has(.disabled-menu-item) {
   cursor: auto;
 }
 

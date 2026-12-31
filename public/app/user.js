@@ -88,7 +88,7 @@ async function logInWithGoogle() {
   const {currentUser} = firebase.auth();
   // Popups are blocked unless they open immediately, so don't wait for anything
   // before this.
-  if (!currentUser) {
+  if (!currentUser || !currentUser.isAnonymous) {
     await firebase.auth().signInWithPopup(provider);
     return;
   }
@@ -113,7 +113,7 @@ function logInWithPassword(email, password) {
 
 async function createAccount(email, password) {
   const {currentUser} = firebase.auth();
-  if (currentUser) {
+  if (currentUser && currentUser.isAnonymous) {
     await currentUser.linkWithCredential(
         firebase.auth.EmailAuthProvider.credential(email, password));
   } else {
@@ -166,8 +166,9 @@ function sendPasswordReset(email) {
 function confirmIdentity_(password) {
   const {currentUser} = firebase.auth();
   if (!hasPassword()) {
-    return currentUser.reauthenticateWithPopup(
-        new firebase.auth.GoogleAuthProvider());
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt: 'select_account'});
+    return currentUser.reauthenticateWithPopup(provider);
   }
   return currentUser.reauthenticateWithCredential(
       firebase.auth.EmailAuthProvider.credential(getUserEmail(), password));

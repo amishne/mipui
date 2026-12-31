@@ -39,6 +39,7 @@ class PaintBucketGesture extends Gesture {
 
   stopHover() {
     this.hoveredCell_ = null;
+    this.stopTimer_();
     // When moving to another cell that's about to change as well, everything
     // should remain highlighted.
     setTimeout(() => {
@@ -78,6 +79,7 @@ class PaintBucketGesture extends Gesture {
     this.areas_.clear();
     this.mode_ = null;
     this.lastOp_ = null;
+    if (state.cursorStatusBar) state.cursorStatusBar.hideMessage();
   }
 
   stopTimer_() {
@@ -92,6 +94,7 @@ class PaintBucketGesture extends Gesture {
     const area = this.findHoveredArea_(cell);
     if (this.reachedAreas_.has(cell) &&
         this.reachedAreas_.get(cell).has(area)) {
+      if (this.front_.length > 0 && !this.timer_) this.continue_();
       return;
     }
     this.reset_();

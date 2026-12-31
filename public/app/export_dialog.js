@@ -2,6 +2,7 @@ class ExportDialog extends Dialog {
   constructor() {
     super();
     this.exportButtons_ = [];
+    this.errorElement_ = null;
   }
 
   getTitle_() { return 'Export image'; }
@@ -56,29 +57,51 @@ class ExportDialog extends Dialog {
         'Cropped to align with grid.',
         'This is the most convenient option when importing the image in ' +
         'other apps, such as virtual tabletops.');
+    this.errorElement_ = createAndAppendDivWithClass(
+        this.dialogElement_, 'modal-dialog-message modal-dialog-warning');
+    this.errorElement_.setAttribute('role', 'status');
+  }
+
+  async accept() {
+    if (this.acceptButton_.disabled) return;
+    this.errorElement_.textContent = '';
+    this.acceptButton_.textContent = this.getActivatedAcceptButtonText_();
+    this.acceptButton_.disabled = true;
+    try {
+      await this.act_();
+      if (state.dialog == this) this.close_();
+    } catch (error) {
+      this.errorElement_.textContent =
+          (error && error.message) || 'Export failed.';
+      this.acceptButton_.textContent = this.getAcceptButtonText_();
+      this.acceptButton_.disabled = false;
+    }
   }
 
   async act_() {
     state.theMap.lockTiles();
-    const selectedButton = this.exportButtons_.find(button => button.checked);
-    switch (selectedButton.value) {
-      case '1:1':
-        await downloadPng(1, 0, 0);
-        break;
-      case '2:1':
-        await downloadPng(2, 0, 0);
-        break;
-      case 'Quick':
-        await downloadPng(192 / 32, 0, 0, true);
-        break;
-      case 'Battlemap':
-        await downloadPng(300 / 32, 0, 0);
-        break;
-      case 'Cropped':
-        await downloadPng(70 / 32, 4, 4);
-        break;
+    try {
+      const selectedButton = this.exportButtons_.find(button => button.checked);
+      switch (selectedButton.value) {
+        case '1:1':
+          await downloadPng(1, 0, 0);
+          break;
+        case '2:1':
+          await downloadPng(2, 0, 0);
+          break;
+        case 'Quick':
+          await downloadPng(192 / 32, 0, 0, true);
+          break;
+        case 'Battlemap':
+          await downloadPng(300 / 32, 0, 0);
+          break;
+        case 'Cropped':
+          await downloadPng(70 / 32, 4, 4);
+          break;
+      }
+    } finally {
+      state.theMap.unlockTiles();
     }
-    state.theMap.unlockTiles();
   }
 }
 

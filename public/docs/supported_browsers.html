@@ -21,27 +21,35 @@
     <h1>Mipui Browser Support</h1>
 
     <p>
-      Mipui officially supports Google Chrome, Mozilla Firefox and Apple Safari.
+      Mipui officially supports recent versions of Google Chrome (105+),
+      Mozilla Firefox (121+), Apple Safari (15.4+), and Microsoft Edge (105+,
+      Chromium-based) — generally browsers released around December 2023 or
+      later. The updated menus and dialogs rely on modern CSS features (such as
+      <code>:has()</code>) that older browser versions do not support.
+    </p>
+
+    <p>
       The author uses Chrome almost exclusively, so it's unfortunately likely
       bugs specific to other browsers might sneak in... if you spot such a bug,
       please let the author know about it!
     </p>
 
     <p>
-      This app relies on modern web technologies that are not supported by
-      Microsoft Internet Explorer and Microsoft Edge, so they are not supported
-      and are unlikely to work.
+      Internet Explorer and legacy (pre-Chromium) Microsoft Edge are not
+      supported and are unlikely to work.
     </p>
 
     <h2>Known browser-specific issues</h2>
     <h3>Mozilla Firefox</h3>
     <ul>
       <li>
-        <strong>Very slow, frequent delays (version 59+)</strong> - Disabling Firefox's
-        accessibility access seems to go a long way to fixing that.
-        Go to the firefox menu ≡ > Preferences > Privacy &amp; Security, scroll
-        down to the Permissions section, and check "Prevent accessibility
-        services from accessing your browser".
+        <strong>Very slow, frequent delays (version 59+, older DOM renderer
+        only)</strong> - Mipui 2.0 renders maps using a canvas by default,
+        which avoids this issue. If you use the legacy
+        <code>?canvas=no</code> mode on Firefox, disabling Firefox's
+        accessibility access helps: go to the Firefox menu ≡ &gt; Preferences
+        &gt; Privacy &amp; Security, scroll down to the Permissions section,
+        and check "Prevent accessibility services from accessing your browser".
       </li>
     </ul>
   </article>
