@@ -4,6 +4,7 @@ class RoomGesture extends Gesture {
     this.anchorCell_ = null;
     this.hoveredCell_ = null;
     this.cells_ = new Set();
+    this.highlightedCells_ = new Set();
     this.mode_ = null;
     this.cursorStatusBarMessage_ = '';
   }
@@ -12,6 +13,8 @@ class RoomGesture extends Gesture {
     this.hoveredCell_ = cell;
     if (!this.hoveredCell_ || this.hoveredCell_.role != 'primary') {
       this.anchorCell_ = null;
+      // Otherwise clicking here would affect the previous cells.
+      this.clearCells_();
       return;
     }
     this.anchorCell_ = cell;
@@ -45,13 +48,16 @@ class RoomGesture extends Gesture {
     this.clearCells_();
     this.addCell_(this.anchorCell_);
     const cells = this.anchorCell_.getPrimaryCellsInSquareTo(cell);
-    this.cursorStatusBarMessage_ =
-        `Width: ${1 + Math.abs(cell.column - this.anchorCell_.column)} ` +
-        `Height: ${1 + Math.abs(cell.row - this.anchorCell_.row)}`;
+    this.cursorStatusBarMessage_ = this.createStatusBarMessage_(cell);
     state.cursorStatusBar.showMessage(this.cursorStatusBarMessage_);
     cells.forEach(cell => this.addCell_(cell));
     this.process_();
     this.showHighlight_();
+  }
+
+  createStatusBarMessage_(cell) {
+    return `Width: ${1 + Math.abs(cell.column - this.anchorCell_.column)} ` +
+        `Height: ${1 + Math.abs(cell.row - this.anchorCell_.row)}`;
   }
 
   stopGesture() {
@@ -69,9 +75,7 @@ class RoomGesture extends Gesture {
   }
 
   clearCells_() {
-    this.cells_.forEach(cell => {
-      cell.hideHighlight(ct.walls);
-    });
+    this.clearHighlight_();
     this.cells_ = new Set();
   }
 
@@ -80,9 +84,10 @@ class RoomGesture extends Gesture {
   }
 
   clearHighlight_() {
-    this.cells_.forEach(cell => {
+    this.highlightedCells_.forEach(cell => {
       cell.hideHighlight(ct.walls);
     });
+    this.highlightedCells_.clear();
   }
 
   calculateMinMaxCellPositions_(includeDividers) {
@@ -98,16 +103,25 @@ class RoomGesture extends Gesture {
   }
 
   apply_(highlightOnly) {
-    this.cells_.forEach(cell => {
-      if (!this.shouldApplyContentTo_(cell)) return;
-      const content = this.calculateContent_(cell);
+    this.calculateContents_().forEach((content, cell) => {
       if (highlightOnly) {
+        this.highlightedCells_.add(cell);
         cell.showHighlight(ct.walls, content);
       } else {
         cell.setLayerContent(ct.walls, content, true);
       }
     });
     if (!highlightOnly) state.opCenter.recordOperationComplete();
+  }
+
+  // Returns a map of cells to their new content.
+  calculateContents_() {
+    const contents = new Map();
+    this.cells_.forEach(cell => {
+      if (!this.shouldApplyContentTo_(cell)) return;
+      contents.set(cell, this.calculateContent_(cell));
+    });
+    return contents;
   }
 
   // Called once before per-cell calls to shouldApplyContentTo_ and to

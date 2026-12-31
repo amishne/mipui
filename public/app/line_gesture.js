@@ -1,8 +1,25 @@
+// Draws straight walls between corners. Everywhere on the map can be used for
+// starting and ending them, since corners are small: it's always the one that's
+// closest to the pointer.
 class LineGesture extends OvalRoomGesture {
   constructor() {
     super(false);
     this.startCorner_ = null;
     this.endCorner_ = null;
+    // The cell that the pointer is in.
+    this.pointedCell_ = null;
+    this.isDragging_ = false;
+    ExactPointer.track();
+  }
+
+  findClosestCorner_(cell) {
+    const position = ExactPointer.getPositionIn(cell) || {x: 0, y: 0};
+    // Dividers are at the halves.
+    const find = (index, offset, size) =>
+      index % 1 != 0 ? index : index + (offset < size / 2 ? -0.5 : 0.5);
+    return state.theMap.getCell(
+        find(cell.row, position.y, cell.height),
+        find(cell.column, position.x, cell.width));
   }
 
   getPrimaryNearCorner_(cornerCell) {
@@ -20,17 +37,41 @@ class LineGesture extends OvalRoomGesture {
   }
 
   startHover(cell) {
-    if (!cell || cell.role != 'corner') {
-      this.hoveredCell = null;
-      this.anchorCell_ = null;
-      return;
-    }
+    this.pointedCell_ = cell;
     this.cellValues_ = new Map();
-    const primaryCell = this.getPrimaryNearCorner_(cell);
-    if (!primaryCell) return;
-    this.startCorner_ = cell;
-    this.endCorner_ = cell;
+    const corner = cell ? this.findClosestCorner_(cell) : null;
+    const primaryCell = corner ? this.getPrimaryNearCorner_(corner) : null;
+    this.startCorner_ = corner;
+    this.endCorner_ = corner;
     super.startHover(primaryCell);
+  }
+
+  stopHover() {
+    if (!this.isDragging_) this.pointedCell_ = null;
+    super.stopHover();
+  }
+
+  startGesture() {
+    this.isDragging_ = true;
+    super.startGesture();
+  }
+
+  stopGesture() {
+    this.isDragging_ = false;
+    super.stopGesture();
+  }
+
+  onUnselect() {
+    this.isDragging_ = false;
+    super.onUnselect();
+  }
+
+  // The pointer might have become closer to another corner of the same cell.
+  onPointerMove() {
+    const cell = this.pointedCell_;
+    if (!cell || this.findClosestCorner_(cell) == this.endCorner_) return;
+    if (this.isDragging_) this.continueGesture(cell);
+    else this.startHover(cell);
   }
 
   calculateMode_() {
@@ -38,17 +79,20 @@ class LineGesture extends OvalRoomGesture {
   }
 
   continueGesture(cell) {
-    if (!this.anchorCell_ || !cell || cell.role != 'corner') {
-      return;
-    }
-    this.endCorner_ = cell;
-    const primaryCell = this.getPrimaryNearCorner_(cell);
-    super.continueGesture(primaryCell);
+    if (!this.anchorCell_ || !cell) return;
+    this.pointedCell_ = cell;
+    this.endCorner_ = this.findClosestCorner_(cell);
+    super.continueGesture(this.getPrimaryNearCorner_(this.endCorner_));
+  }
+
+  createStatusBarMessage_() {
+    const length = Math.hypot(this.endCorner_.row - this.startCorner_.row,
+        this.endCorner_.column - this.startCorner_.column);
+    return `Length: ${Math.round(length * 10) / 10}`;
   }
 
   addFullCell_(column, row) {
     const cell = state.theMap.getCell(row, column);
-    const cellValue = this.cellValues_.get(cell) || {};
     this.cellValues_.set(cell, {pos: 'full'});
   }
 
@@ -162,8 +206,7 @@ class LineGesture extends OvalRoomGesture {
       if (cell == this.startCorner_ || cell == this.endCorner_) return;
       // Skip any full walls in-between.
       if (cell.hasLayerContent(ct.walls) &&
-          !cell.getLayerContent(ct.walls)[ck.clipExclude] &&
-          !cell.getLayerContent(ct.walls)[ck.clipInclude]) {
+          !WallAreas.isPartial(cell.getLayerContent(ct.walls))) {
         return;
       }
       const [left, right, top, bottom] = [
@@ -213,10 +256,9 @@ class LineGesture extends OvalRoomGesture {
             });
       });
       if (hasIntersections) {
-        const cellValue = this.cellValues_.get(cell) || {};
         this.cellValues_.set(cell, {
-          pos : 'intersects',
-          polygon: [
+          pos: 'intersects',
+          shape: 'p:' + [
             `${externalLines.line1.x1 - left},${externalLines.line1.y1 - top}`,
             `${externalLines.line1.x2 - left},${externalLines.line1.y2 - top}`,
             `${externalLines.line2.x2 - left},${externalLines.line2.y2 - top}`,
@@ -227,31 +269,8 @@ class LineGesture extends OvalRoomGesture {
     });
   }
 
-  calculateContent_(cell) {
-    const val = this.cellValues_.get(cell);
-    if (val.pos == 'full') {
-      return this.wallContent_;
-    }
-    if (val.pos == 'intersects') {
-      const result = {
-        [ck.kind]: ct.walls.smooth.id,
-        [ck.variation]: ct.walls.smooth.oval.id,
-      };
-      let resultString = ''
-      const existingContent = cell.getLayerContent(ct.walls);
-      if (existingContent && existingContent[ck.clipInclude]) {
-        resultString += existingContent[ck.clipInclude] + '|';
-      }
-      if (existingContent && existingContent[ck.clipExclude]) {
-        result[ck.clipExclude] = existingContent[ck.clipExclude];
-      }
-      resultString += 'p:' + val.polygon;
-      result[ck.clipInclude] = resultString;
-      return result;
-    }
-  }
-
-  shouldApplyContentTo_(cell) {
-    return this.cellValues_.has(cell);
+  getChange_(cell) {
+    const {pos, shape} = this.cellValues_.get(cell) || {};
+    return {added: pos == 'full' ? 'all' : shape || null, removed: null};
   }
 }
