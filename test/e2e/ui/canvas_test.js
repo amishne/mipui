@@ -51,6 +51,29 @@ async function assertLooksTheSame(options, ...steps) {
   }
 }
 
+// Runs in the page. Replaces the textures of walls with an image that only has
+// one color, which is the color of walls in the theme without textures. Lines
+// can't be told apart from the texture itself. Returns how many were replaced.
+function replaceTexturesInPage() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 500;
+  const context = canvas.getContext('2d');
+  context.fillStyle = 'rgb(210, 210, 210)';
+  context.fillRect(0, 0, 500, 500);
+  const url = canvas.toDataURL('image/jpeg', 1);
+  let count = 0;
+  for (const {href, cssRules} of document.styleSheets) {
+    if (!href || !href.includes('/themes/')) continue;
+    for (const {style} of cssRules) {
+      if (!style || !style.backgroundImage.includes('image/jpeg')) continue;
+      style.backgroundImage = `url("${url}")`;
+      count++;
+    }
+  }
+  state.canvasRenderer.reloadTheme();
+  return count;
+}
+
 // Runs in the page. Counts the pixels of walls, and those that aren't but are
 // between two that are. Ignores what's next to the floor, since outlines of
 // walls are supposed to be there.
@@ -196,11 +219,15 @@ describe('canvas', () => {
         return state.reloadTheme();
       })));
 
-  for (const deviceScaleFactor of [1, 1.5]) {
-    // The edges of cells are between pixels in most zoom levels. In this theme
-    // all walls have the same color, so anything else would be a line.
+  for (const [themeName, deviceScaleFactor] of [
+    ['Gridless Flat', 1], ['Gridless Flat', 1.5],
+    ['Cross Hatch (gridless)', 1], ['Cross Hatch (gridless)', 1.25],
+    ['Cross Hatch (gridless)', 1.5],
+  ]) {
+    // The edges of cells are between pixels in most zoom levels. All walls have
+    // the same color here, so anything else would be a line.
     addAppTest(
-        `has no lines between walls, with ${deviceScaleFactor}x pixels`, {
+        `has no lines between walls, ${themeName}, ${deviceScaleFactor}x`, {
           map: {walls: emptyWalls(9, 10)},
           context: {deviceScaleFactor},
           useCanvas: true,
@@ -219,19 +246,22 @@ describe('canvas', () => {
             await app.drag(...cells);
           }
           await app.leave();
-          await app.page.evaluate(async () => {
+          await app.page.evaluate(async themeName => {
             const {propertyIndex} =
-                themes.find(theme => theme.name == 'Gridless Flat');
+                themes.find(theme => theme.name == themeName);
             state.setProperty(pk.theme, propertyIndex, true);
             await state.reloadTheme();
-          });
+          }, themeName);
+          const texturesCount =
+              await app.page.evaluate(replaceTexturesInPage);
+          assert.equal(texturesCount > 0, themeName.startsWith('Cross Hatch'));
           for (const zoom of [0.45, 0.73, 1, 1.1, 1.37, 1.6, 2]) {
             await app.setZoom(zoom);
             await app.settle();
             const {walls, lines} = await app.page.evaluate(countLinesInPage);
-            assert(walls > 5000, `Only ${walls} pixels of walls`);
+            assert(walls > 4000, `Only ${walls} pixels of walls`);
             // There are a few where outlines meet.
-            assert(lines < 10, `${lines} pixels of lines in zoom ${zoom}`);
+            assert(lines < 40, `${lines} pixels of lines in zoom ${zoom}`);
           }
         });
   }

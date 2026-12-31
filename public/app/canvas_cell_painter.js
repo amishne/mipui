@@ -220,21 +220,27 @@ class CanvasCellPainter {
   // Edges that are between pixels are partially transparent. That's even more
   // so for walls with a mask, so there would be thin lines between them and the
   // walls next to them. So edges of such walls are moved to the closest pixel,
-  // on both sides of the edge.
-  alignToPixels_(context, {view: {cell, layer}, maskImage, width, height}) {
+  // on both sides of the edge. The same goes for all walls that have a texture,
+  // since what's under them usually has a very different color.
+  alignToPixels_(context, element) {
+    const {view: {cell, layer}, style, maskImage, width, height} = element;
     const box = {x: 0, y: 0, width, height};
     const {a: scale, b: skew, e, f} = context.getTransform();
     if (layer != ct.walls || maskImage || skew) return box;
     const {row, column} = cell;
     const hasMask = (rowOffset, columnOffset) =>
-      state.canvasRenderer.isClippedWall(row + rowOffset, column + columnOffset);
-    const isMasked = hasMask(0, 0);
+      state.canvasRenderer.isClippedWall(
+          row + rowOffset, column + columnOffset);
+    const isAlwaysAligned = hasMask(0, 0) ||
+        (style.backgroundImage &&
+            this.images_.isOpaquePhoto(style.backgroundImage));
     // How far to move an edge. What's exactly between two pixels must always
     // move in the same direction, despite tiny errors in the calculation.
     const getMove = (position, rowOffset, columnOffset) => {
       const move = Math.floor(position + 0.5001) - position;
       return Math.abs(move) > 0.0001 &&
-          (isMasked || hasMask(rowOffset, columnOffset)) ? move / scale : 0;
+          (isAlwaysAligned || hasMask(rowOffset, columnOffset)) ?
+        move / scale : 0;
     };
     const left = getMove(e, 0, -0.5);
     const right = getMove(e + width * scale, 0, 0.5);
