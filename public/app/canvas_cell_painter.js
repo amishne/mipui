@@ -7,6 +7,10 @@ const MAX_ICON_AREA = 1e6;
 // temporary canvases for each size. See getGroupContext_.
 const MAX_SMALL_GROUP = 256;
 
+// How much larger than their cell angled walls are on each side, in pixels of
+// the map. That's the size of a divider.
+const ANGLED_WALL_MARGIN = 7;
+
 // Draws what's in cells to a canvas, the way browsers would have drawn elements
 // with the same CSS.
 //
@@ -47,14 +51,8 @@ class CanvasCellPainter {
         layer == ct.walls && content[ck.variation] == ct.walls.smooth.angled.id;
     if (isAngledWall) {
       element.maskImage = createAngledWallSvgMask(content[ck.connections]);
-      element.maskEdgeCount = 1;
     } else if (content[ck.clipInclude] || content[ck.clipExclude]) {
       element.maskShapes = this.createMaskShapes_(element);
-      // The mask is a mask inside of an SVG, so it has more edges. Without any
-      // included ellipse there's also one of a rectangle.
-      const hasEllipse = (content[ck.clipInclude] || '').split('|')
-          .some(shape => shape.startsWith('e'));
-      element.maskEdgeCount = hasEllipse || !content[ck.clipExclude] ? 3 : 4;
     } else if (style.clipPolygon) {
       const path = new Path2D();
       style.clipPolygon.forEach(getPoint => {
@@ -205,17 +203,64 @@ class CanvasCellPainter {
     const {view, style, width, height} = element;
     const {cell, layer, content} = view;
     let backgroundPosition = null;
+    const box = this.alignToPixels_(context, element);
     if (layer == ct.walls) {
       // Backgrounds continue from one wall to the next.
-      backgroundPosition = [-cell.offsetLeft, -cell.offsetTop];
+      backgroundPosition = [-cell.offsetLeft - box.x, -cell.offsetTop - box.y];
       if (element.maskImage) {
-        backgroundPosition = backgroundPosition.map(value => value + 7);
+        backgroundPosition =
+            backgroundPosition.map(value => value + ANGLED_WALL_MARGIN);
       }
     }
-    this.drawBox_(context, style, 0, 0, width, height, backgroundPosition);
+    this.drawBox_(
+        context, style, box.x, box.y, box.width, box.height,
+        backgroundPosition);
     this.drawSvg_(context, element);
     if (content[ck.text]) this.drawText_(context, element);
     this.drawImage_(context, element);
+  }
+
+  // Returns the box that a wall fills, relative to its top-left corner.
+  // Edges that are between pixels are partially transparent. That's even more
+  // so for walls with a mask, so there would be thin lines between them and the
+  // walls next to them. So edges of such walls are moved to the closest pixel,
+  // on both sides of the edge. The same goes for all walls that have a texture,
+  // since what's under them usually has a very different color.
+  alignToPixels_(context, element) {
+    const {view: {cell, layer}, style, maskImage, width, height} = element;
+    const box = {x: 0, y: 0, width, height};
+    const {a: scale, b: skew, e, f} = context.getTransform();
+    if (layer != ct.walls || skew) return box;
+    const {row, column} = cell;
+    const hasMask = (rowOffset, columnOffset) =>
+      state.canvasRenderer.isClippedWall(
+          row + rowOffset, column + columnOffset);
+    const isAlwaysAligned = hasMask(0, 0) || (!!style.backgroundImage &&
+        this.images_.isOpaquePhoto(style.backgroundImage));
+    // Finds where one side of the wall starts and its new size, given where it
+    // is in the canvas and whether there are walls with a mask next to it.
+    const align = (start, size, isPreviousMasked, isNextMasked) => {
+      // Angled walls are larger than their cell, and their mask is what makes
+      // them end at its edges. So that's what has to be aligned.
+      const margin = maskImage ? ANGLED_WALL_MARGIN : 0;
+      // What's exactly between two pixels must always move in the same
+      // direction, despite tiny errors in the calculation.
+      const getEdge = (offset, isMasked) => {
+        const position = start + offset * scale;
+        const move = Math.floor(position + 0.5001) - position;
+        return Math.abs(move) > 0.0001 && (isAlwaysAligned || isMasked) ?
+          offset + move / scale : offset;
+      };
+      const first = getEdge(margin, isPreviousMasked);
+      const last = getEdge(size - margin, isNextMasked);
+      // Never make a wall disappear when it's too small.
+      if ((last - first) * scale < 0.5) return [0, size];
+      const ratio = (last - first) / (size - 2 * margin);
+      return [first - margin * ratio, size * ratio];
+    };
+    [box.x, box.width] = align(e, width, hasMask(0, -0.5), hasMask(0, 0.5));
+    [box.y, box.height] = align(f, height, hasMask(-0.5, 0), hasMask(0.5, 0));
+    return box;
   }
 
   // -------------------------------------------------------------------------
@@ -801,6 +846,10 @@ class CanvasCellPainter {
       draw(groupContext);
       if (!maskImage && !maskShapes) return;
       const mask = createGroup(maskContext => {
+        // What reaches the edge of the wall must do so exactly.
+        const box = this.alignToPixels_(maskContext, element);
+        maskContext.translate(box.x, box.y);
+        maskContext.scale(box.width / width, box.height / height);
         if (maskImage) this.drawMaskImage_(maskContext, maskImage);
         else this.drawMaskShapes_(maskContext, maskShapes);
       });
@@ -813,8 +862,9 @@ class CanvasCellPainter {
       // them even more transparent.
       groupContext.setTransform(
           new DOMMatrix().translate(-left, -top).multiply(transform));
-      for (let i = 0; i < (element.maskEdgeCount || 0); i++) {
-        groupContext.fillRect(0, 0, width, height);
+      if (maskImage) {
+        const box = this.alignToPixels_(groupContext, element);
+        groupContext.fillRect(box.x, box.y, box.width, box.height);
       }
     });
     context.save();
