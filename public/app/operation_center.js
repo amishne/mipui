@@ -296,6 +296,13 @@ class OperationCenter {
       this.undoPendingOperations_();
       this.addOperation_(op);
       op.redo();
+      if (op.data && op.data.p && op.data.p[pk.lastModified]) {
+        const lastModified = op.data.p[pk.lastModified].n;
+        if (typeof lastModified == 'number' &&
+            lastModified > (state.getProperty(pk.lastModified) || 0)) {
+          state.setProperty(pk.lastModified, lastModified, false);
+        }
+      }
       state.setLastOpNum(num);
       debug(`Remote operation ${num} applied:`);
       debug(op);
@@ -311,6 +318,7 @@ class OperationCenter {
         if (num >= this.lastFullMapNum_) {
           // This means we applied all the remote ops that we know of. Mark the
           // status as ready and resume sending local pending ops.
+          state.currentMapStar.mapLoaded();
           this.setStatus_(Status.READY);
           // But first flush out the first pending operation, if it was accepted.
           if (this.opBeingSentWasAccepted_ &&
