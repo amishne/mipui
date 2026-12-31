@@ -23,6 +23,7 @@ npx mocha --exit --timeout 20000 ui/wall_tools_test.js -g ellipse
 | `interaction_test.js` | Scrolling, panning, zooming and pinching |
 | `*_tools_test.js` | Each of the tools: hovering, clicking and dragging |
 | `wall_combinations_test.js` | Walls that are drawn on top of other walls |
+| `game_icons_test.js` | The collection of token images, and that it still has everything that existing maps use |
 | `phone_test.js` | Using tools with a phone |
 | `canvas_test.js` | The screen looks the same with and without a canvas |
 
