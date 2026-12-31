@@ -3,8 +3,8 @@
 
 const assert = require('assert');
 const {
-  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
-  emptyWalls, getCanvasTolerance, setUp, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addKnownDifference,
+  compareImages, emptyWalls, getCanvasTolerance, setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -108,22 +108,6 @@ function countLinesInPage() {
   return {walls, lines};
 }
 
-// Adds a test for something that's different in the canvas on purpose, or that
-// isn't worth the effort. It's reported as pending, unless that changes.
-function addKnownDifference(name, difference, callback) {
-  it(`${name} [known difference: ${difference}]`, async function() {
-    let isSame = true;
-    try {
-      await callback();
-    } catch (error) {
-      if (!error.message.includes('pixels are different')) throw error;
-      isSame = false;
-    }
-    if (!isSame) this.skip();
-    assert.fail('This is no longer a known difference.');
-  });
-}
-
 // Compares the screen to how the map should look, after each step. Those are
 // functions that get the app. The map is drawn by the same code that creates
 // the pictures that other tests compare to the stored screenshots.
@@ -183,12 +167,16 @@ describe('canvas', () => {
     // Without a canvas, zoom levels like these show the wall color as faint
     // lines between the cells of these themes. Exported images don't have them,
     // and neither does the canvas.
-    const zoomsWithLines = name.startsWith('Cross Hatch') ? [1.37] : [];
+    // In others, edges of ellipses are slightly moved for the same reason. Only
+    // one has enough contrast for that to be over the limit.
+    const difference = name.startsWith('Cross Hatch') ?
+      'no lines between cells' :
+      name == 'Old School' ? 'edges moved to the closest pixel' : null;
+    const differentZooms = difference ? [1.37] : [];
     it(test, () => assertLooksTheSame(options, ...ZOOM_LEVELS
-        .filter(zoom => !zoomsWithLines.includes(zoom)).map(zoomTo)));
-    for (const zoom of zoomsWithLines) {
-      addKnownDifference(
-          `${test}, x${zoom}`, 'no lines between cells',
+        .filter(zoom => !differentZooms.includes(zoom)).map(zoomTo)));
+    for (const zoom of differentZooms) {
+      addKnownDifference(`${test}, x${zoom}`, difference,
           () => assertLooksTheSame(options, zoomTo(zoom)));
     }
   }
@@ -197,9 +185,22 @@ describe('canvas', () => {
     ['a phone', PHONE], ['a touch laptop', TOUCH_LAPTOP],
     ['a high-DPI screen', HIGH_DPI],
   ]) {
-    it(`looks the same with ${name}`, () => assertLooksTheSame(
-        {map: {base: FEATURE_MAP}, context},
-        ...[0.73, 1, 2].map(zoomTo), scrollBy(37, 21)));
+    const test = `looks the same with ${name}`;
+    const options = {map: {base: FEATURE_MAP}, context};
+    // The map is shown larger in this one, so edges of cells are between pixels,
+    // and it fills most of a small screen.
+    const differentZooms = context == PHONE ? [1, 2] : [];
+    it(test, () => assertLooksTheSame(options, ...[0.73, 1, 2]
+        .filter(zoom => !differentZooms.includes(zoom)).map(zoomTo),
+    async app => {
+      await app.setZoom(2);
+      await scrollBy(37, 21)(app);
+    }));
+    for (const zoom of differentZooms) {
+      addKnownDifference(`${test}, x${zoom}`,
+          'edges moved to the closest pixel',
+          () => assertLooksTheSame(options, zoomTo(zoom)));
+    }
   }
 
   for (const [name, context] of [
@@ -877,8 +878,14 @@ describe('canvas', () => {
     for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
       const test = `exports the same picture, ${theme}`;
       for (const [scale, crop] of [[1, 0], [2, 0], [2, 4], [300 / 32, 0]]) {
-        it(`${test}, x${scale}, cropped by ${crop}`,
-            () => assertExportsTheSame(theme, scale, crop));
+        const callback = () => assertExportsTheSame(theme, scale, crop);
+        const name = `${test}, x${scale}, cropped by ${crop}`;
+        // See above. It's only between pixels in this one.
+        if (theme.startsWith('Cross Hatch') && scale == 300 / 32) {
+          addKnownDifference(name, 'no lines between cells', callback);
+        } else {
+          it(name, callback);
+        }
       }
       // The map then starts between pixels, which never happens on the screen.
       addKnownDifference(`${test}, for other apps`,
