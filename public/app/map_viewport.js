@@ -77,6 +77,7 @@ class MapViewport {
     const {left, top} = this.getMapPosition();
     document.getElementById('theMap').style.transform =
         `translate(${left}px, ${top}px) scale(${state.navigation.scale})`;
+    refreshMapResizeButtonLocations({left, top});
     state.canvasRenderer.requestRedraw();
     state.mapPointer.refresh();
   }

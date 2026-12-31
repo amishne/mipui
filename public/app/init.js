@@ -75,6 +75,7 @@ function createMapResizeButtons() {
     button.onclick = () => callback();
     button.title =
         name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ');
+    mapResizeButtons.find(b => b.name == name).element = button;
   });
   refreshMapResizeButtonLocations();
 }

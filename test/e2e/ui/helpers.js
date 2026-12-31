@@ -898,6 +898,22 @@ async function runAppTest(context, options, callback, bug) {
   if (error) throw error;
 }
 
+// Adds a test for something that's different in the canvas on purpose, or that
+// isn't worth the effort. It's reported as pending, unless that changes.
+function addKnownDifference(name, difference, callback) {
+  it(`${name} [known difference: ${difference}]`, async function() {
+    let isSame = true;
+    try {
+      await callback();
+    } catch (error) {
+      if (!error.message.includes('pixels are different')) throw error;
+      isSame = false;
+    }
+    if (!isSame) this.skip();
+    assert.fail('This is no longer a known difference.');
+  });
+}
+
 // Defines a test that opens the app.
 function addAppTest(name, options, callback, bug) {
   it(bug ? `${name} [known bug: ${bug}]` : name, async function() {
@@ -925,7 +941,7 @@ function addToolTest(name, options, callback, bug) {
 }
 
 module.exports = {
-  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addToolTest, assertScreenshot,
-  compareImages, createState, describeState, emptyWalls, getCanvasTolerance,
-  setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addKnownDifference,
+  addToolTest, assertScreenshot, compareImages, createState, describeState,
+  emptyWalls, getCanvasTolerance, runAppTest, setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };

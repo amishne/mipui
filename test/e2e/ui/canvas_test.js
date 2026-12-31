@@ -3,8 +3,8 @@
 
 const assert = require('assert');
 const {
-  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, compareImages,
-  emptyWalls, getCanvasTolerance, setUp, themes, wait,
+  App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addKnownDifference,
+  compareImages, emptyWalls, getCanvasTolerance, setUp, themes, wait,
 } = require('./helpers');
 
 const FEATURE_MAP = require('./feature_map.json');
@@ -51,20 +51,65 @@ async function assertLooksTheSame(options, ...steps) {
   }
 }
 
-// Adds a test for something that's different in the canvas on purpose, or that
-// isn't worth the effort. It's reported as pending, unless that changes.
-function addKnownDifference(name, difference, callback) {
-  it(`${name} [known difference: ${difference}]`, async function() {
-    let isSame = true;
-    try {
-      await callback();
-    } catch (error) {
-      if (!error.message.includes('pixels are different')) throw error;
-      isSame = false;
+// Runs in the page. Replaces the textures of walls with an image that only has
+// one color, which is the color of walls in the theme without textures. Lines
+// can't be told apart from the texture itself. Returns how many were replaced.
+function replaceTexturesInPage() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 500;
+  const context = canvas.getContext('2d');
+  context.fillStyle = 'rgb(210, 210, 210)';
+  context.fillRect(0, 0, 500, 500);
+  const url = canvas.toDataURL('image/jpeg', 1);
+  let count = 0;
+  for (const {href, cssRules} of document.styleSheets) {
+    if (!href || !href.includes('/themes/')) continue;
+    for (const {style} of cssRules) {
+      if (!style || !style.backgroundImage.includes('image/jpeg')) continue;
+      style.backgroundImage = `url("${url}")`;
+      count++;
     }
-    if (!isSame) this.skip();
-    assert.fail('This is no longer a known difference.');
-  });
+  }
+  state.canvasRenderer.reloadTheme();
+  return count;
+}
+
+// Runs in the page. Counts the pixels of walls, and those that aren't but are
+// between two that are. Ignores what's next to the floor, since outlines of
+// walls are supposed to be there.
+function countLinesInPage() {
+  const canvas = document.querySelector('.map-canvas');
+  const {width, height} = canvas;
+  const {data} =
+      canvas.getContext('2d').getImageData(0, 0, width, height);
+  const isColor = (i, tolerance) =>
+    [0, 1, 2].every(j => Math.abs(data[i + j] - 210) <= tolerance);
+  const isWall = i => isColor(i, 3);
+  const isNearFloor = (x, y) => {
+    for (let nearY = y - 5; nearY <= y + 5; nearY++) {
+      for (let nearX = x - 5; nearX <= x + 5; nearX++) {
+        if (data[(nearY * width + nearX) * 4] >= 250) return true;
+      }
+    }
+    return false;
+  };
+  let walls = 0;
+  let lines = 0;
+  for (let y = 5; y < height - 5; y++) {
+    for (let x = 5; x < width - 5; x++) {
+      const i = (y * width + x) * 4;
+      if (isWall(i)) {
+        walls++;
+      } else if ([8, 8 * width].some(
+          offset => isWall(i - offset) && isWall(i + offset)) &&
+          // Some themes have walls that slowly fade, which isn't visible yet
+          // with colors that are this close.
+          !isColor(i, 6) && !isNearFloor(x, y)) {
+        lines++;
+      }
+    }
+  }
+  return {walls, lines};
 }
 
 // Compares the screen to how the map should look, after each step. Those are
@@ -126,12 +171,16 @@ describe('canvas', () => {
     // Without a canvas, zoom levels like these show the wall color as faint
     // lines between the cells of these themes. Exported images don't have them,
     // and neither does the canvas.
-    const zoomsWithLines = name.startsWith('Cross Hatch') ? [1.37] : [];
+    // In others, edges of ellipses are slightly moved for the same reason. Only
+    // one has enough contrast for that to be over the limit.
+    const difference = name.startsWith('Cross Hatch') ?
+      'no lines between cells' :
+      name == 'Old School' ? 'edges moved to the closest pixel' : null;
+    const differentZooms = difference ? [1.37] : [];
     it(test, () => assertLooksTheSame(options, ...ZOOM_LEVELS
-        .filter(zoom => !zoomsWithLines.includes(zoom)).map(zoomTo)));
-    for (const zoom of zoomsWithLines) {
-      addKnownDifference(
-          `${test}, x${zoom}`, 'no lines between cells',
+        .filter(zoom => !differentZooms.includes(zoom)).map(zoomTo)));
+    for (const zoom of differentZooms) {
+      addKnownDifference(`${test}, x${zoom}`, difference,
           () => assertLooksTheSame(options, zoomTo(zoom)));
     }
   }
@@ -140,9 +189,22 @@ describe('canvas', () => {
     ['a phone', PHONE], ['a touch laptop', TOUCH_LAPTOP],
     ['a high-DPI screen', HIGH_DPI],
   ]) {
-    it(`looks the same with ${name}`, () => assertLooksTheSame(
-        {map: {base: FEATURE_MAP}, context},
-        ...[0.73, 1, 2].map(zoomTo), scrollBy(37, 21)));
+    const test = `looks the same with ${name}`;
+    const options = {map: {base: FEATURE_MAP}, context};
+    // The map is shown larger in this one, so edges of cells are between pixels,
+    // and it fills most of a small screen.
+    const differentZooms = context == PHONE ? [1, 2] : [];
+    it(test, () => assertLooksTheSame(options, ...[0.73, 1, 2]
+        .filter(zoom => !differentZooms.includes(zoom)).map(zoomTo),
+    async app => {
+      await app.setZoom(2);
+      await scrollBy(37, 21)(app);
+    }));
+    for (const zoom of differentZooms) {
+      addKnownDifference(`${test}, x${zoom}`,
+          'edges moved to the closest pixel',
+          () => assertLooksTheSame(options, zoomTo(zoom)));
+    }
   }
 
   for (const [name, context] of [
@@ -162,6 +224,93 @@ describe('canvas', () => {
         return state.reloadTheme();
       })));
 
+  const DIFFERENT_WALLS = {walls: emptyWalls(9, 10), draw: async app => {
+    await app.choose('Walls', 'Line');
+    await app.drag('0.5,0.5', '1.5,6.5');
+    await app.drag('1.5,6.5', '5.5,2.5');
+    await app.drag('5.5,2.5', '0.5,0.5');
+    for (const [tool, ...cells] of [
+      ['Ellipse', '5,5', '8,9'],
+      ['Angled wall', '4,6', '4.5,6.5', '5,7', '5.5,7.5', '6,8'],
+      ['Rectangle', '7,1', '8,6'],
+      ['Paint Bucket', '2,3'],
+    ]) {
+      await app.choose('Walls', tool);
+      await app.drag(...cells);
+    }
+  }};
+  // Angled walls are drawn larger than their cells, and should still fit the
+  // walls around them, wherever those are.
+  const ANGLED_WALLS = {
+    // Six rooms of 2x2 cells.
+    walls: `
+      #####################
+      #####################
+      #####################
+      ###...###...###...###
+      ###...###...###...###
+      ###...###...###...###
+      #####################
+      #####################
+      #####################
+      #####################
+      #####################
+      ###...###...###...###
+      ###...###...###...###
+      ###...###...###...###
+      #####################
+      #####################
+      #####################`,
+    draw: async app => {
+      // Two opposite corners of each room.
+      await app.choose('Walls', 'Angled wall');
+      for (const row of [1, 5]) {
+        for (const column of [1, 4, 7]) {
+          await app.click(`${row},${column}`);
+          await app.click(`${row + 1},${column + 1}`);
+        }
+      }
+    },
+  };
+
+  for (const [wallsName, {walls, draw}, themeName, deviceScaleFactor] of [
+    ['walls', DIFFERENT_WALLS, 'Gridless Flat', 1],
+    ['walls', DIFFERENT_WALLS, 'Gridless Flat', 1.5],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1.25],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1.5],
+    ['angled walls', ANGLED_WALLS, 'Gridless Flat', 1],
+    ['angled walls', ANGLED_WALLS, 'Cross Hatch (gridless)', 1],
+    ['angled walls', ANGLED_WALLS, 'Cross Hatch (gridless)', 1.5],
+  ]) {
+    // The edges of cells are between pixels in most zoom levels. All walls have
+    // the same color here, so anything else would be a line.
+    addAppTest(`has no lines between ${wallsName}, ${themeName}, ` +
+        `${deviceScaleFactor}x`, {
+      map: {walls},
+      context: {deviceScaleFactor},
+      useCanvas: true,
+    }, async app => {
+      await draw(app);
+      await app.leave();
+      await app.page.evaluate(async themeName => {
+        const {propertyIndex} = themes.find(theme => theme.name == themeName);
+        state.setProperty(pk.theme, propertyIndex, true);
+        await state.reloadTheme();
+      }, themeName);
+      const texturesCount = await app.page.evaluate(replaceTexturesInPage);
+      assert.equal(texturesCount > 0, themeName.startsWith('Cross Hatch'));
+      for (const zoom of [0.45, 0.7, 0.73, 1, 1.1, 1.3, 1.37, 1.6, 1.7, 2]) {
+        await app.setZoom(zoom);
+        await app.settle();
+        const {walls, lines} = await app.page.evaluate(countLinesInPage);
+        assert(walls > 4000, `Only ${walls} pixels of walls`);
+        // There are a few where outlines meet.
+        assert(lines < 40, `${lines} pixels of lines in zoom ${zoom}`);
+      }
+    });
+  }
+
   addAppTest('has the size of the screen and not of the map',
       {map: {base: FEATURE_MAP}, useCanvas: true}, async app => {
         for (const zoom of ZOOM_LEVELS) {
@@ -176,8 +325,6 @@ describe('canvas', () => {
             await getCanvasSize(app), {width: 700, height: 600});
       });
 
-  // Browsers do these by themselves, but only when they're the ones that
-  // scroll.
   describe('default', () => {
     // Production is the only address with a different mode. It's also served from
     // the local files here, and never actually accessed.
@@ -219,6 +366,8 @@ describe('canvas', () => {
     }
   });
 
+  // Browsers do these by themselves, but only when they're the ones that
+  // scroll.
   describe('touch', () => {
     const options = {
       map: {base: FEATURE_MAP}, context: PHONE, useCanvas: true,
@@ -773,8 +922,14 @@ describe('canvas', () => {
     for (const theme of ['Beige Land', 'Cross Hatch (with grid)', 'Cutout']) {
       const test = `exports the same picture, ${theme}`;
       for (const [scale, crop] of [[1, 0], [2, 0], [2, 4], [300 / 32, 0]]) {
-        it(`${test}, x${scale}, cropped by ${crop}`,
-            () => assertExportsTheSame(theme, scale, crop));
+        const callback = () => assertExportsTheSame(theme, scale, crop);
+        const name = `${test}, x${scale}, cropped by ${crop}`;
+        // See above. It's only between pixels in this one.
+        if (theme.startsWith('Cross Hatch') && scale == 300 / 32) {
+          addKnownDifference(name, 'no lines between cells', callback);
+        } else {
+          it(name, callback);
+        }
       }
       // The map then starts between pixels, which never happens on the screen.
       addKnownDifference(`${test}, for other apps`,

@@ -112,6 +112,14 @@ class CanvasRenderer {
     return !!this.views_.get(layer)[this.getIndex_(cell.row, cell.column)];
   }
 
+  // Whether there's a wall in a cell that only fills a part of it.
+  isClippedWall(row, column) {
+    const view = this.views_.get(ct.walls)[this.getIndex_(row, column)];
+    // Beyond the edges of the map, the index is of another cell.
+    return !!view && view.cell.row == row && view.cell.column == column &&
+        !!(view.content[ck.clipInclude] || view.content[ck.clipExclude]);
+  }
+
   setSelected(cell, isSelected) {
     if (isSelected) this.selectedCells_.add(cell);
     else this.selectedCells_.delete(cell);
