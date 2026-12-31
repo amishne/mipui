@@ -67,10 +67,10 @@ describe('phone', () => {
       });
 
   // Here it's the exact position that matters, and not only the cell.
-  addToolTest('fills up to a line', {context, tool: ['Debug', 'Line']},
+  addToolTest('fills up to a line', {context, tool: ['Walls', 'Line']},
       async app => {
         await app.holdApply('-0.5,-0.5', '1.5,2.5', '3.5,4.5');
-        await app.choose('Debug', 'New Paint Bucket');
+        await app.choose('Walls', 'Paint Bucket');
         await app.moveToCenter('1,3');
         await app.capture();
         await app.holdApply('1,3');
@@ -79,7 +79,7 @@ describe('phone', () => {
       });
 
   addToolTest('draws a line between the closest corners',
-      {context, tool: ['Debug', 'Line']}, async app => {
+      {context, tool: ['Walls', 'Line']}, async app => {
         // None of these are corners.
         await app.moveToCenter('0,0');
         await app.capture();

@@ -1,4 +1,4 @@
-// Tests of the tools in the "Walls" menu, and "Line" from the debug menu.
+// Tests of the tools in the "Walls" menu.
 
 const assert = require('assert');
 
@@ -623,12 +623,6 @@ describe('walls', () => {
 
   describe('paint bucket', () => {
     const tool = ['Walls', 'Paint Bucket'];
-    // It waits before calculating.
-    const hover = async (app, cell) => {
-      await app.hover(cell);
-      await app.page.waitForTimeout(100);
-      await app.settle();
-    };
     const TWO_ROOMS = `
       ###########
       #...#.....#
@@ -641,10 +635,10 @@ describe('walls', () => {
       ###########`;
 
     addToolTest('fills a room', {tool, map: {walls: TWO_ROOMS}}, async app => {
-      await hover(app, '0,0');
+      await app.hover('0,0');
       await app.capture();
       await app.assertUnchanged();
-      await hover(app, '0,3');
+      await app.hover('0,3');
       await app.capture();
       await app.click('0,3');
       await app.leave();
@@ -671,7 +665,7 @@ describe('walls', () => {
       ...........
       #####......
       #####......`}}, async app => {
-      await hover(app, '0,0');
+      await app.hover('0,0');
       await app.capture();
       await app.click('0,0');
       await app.leave();
@@ -687,11 +681,78 @@ describe('walls', () => {
         #####......
         #####......`});
     });
+
+    const drawLines = async (app, ...lines) => {
+      await app.choose('Walls', 'Line');
+      for (const [start, end] of lines) await app.drag(start, end);
+      await app.choose(...tool);
+    };
+    const map = {walls: emptyWalls(6, 7)};
+
+    addToolTest('fills a triangle of lines', {map}, async app => {
+      await drawLines(app, ['0.5,0.5', '1.5,6.5'], ['1.5,6.5', '5.5,2.5'],
+          ['5.5,2.5', '0.5,0.5']);
+      await app.capture();
+      await app.hover('2,3');
+      await app.capture();
+      await app.click('2,3');
+      await app.leave();
+      await app.capture();
+    });
+
+    addToolTest('fills each side of a line separately', {map}, async app => {
+      await app.choose('Walls', 'Rectangular Room');
+      await app.drag('0,1', '4,4');
+      // This passes through the middle of a cell.
+      await drawLines(app, ['-0.5,0.5', '4.5,3.5']);
+      await hoverAt(app, '2,2', -10, 10);
+      await app.capture();
+      // Without leaving the cell.
+      await hoverAt(app, '2,2', 10, -10);
+      await app.capture();
+      await clickAt(app, '2,2', 10, -10);
+      await app.leave();
+      await app.capture();
+    });
+
+    addToolTest('fills up to curves', {map}, async app => {
+      await app.choose('Walls', 'Elliptical Room');
+      await app.drag('0,0', '5,6');
+      await drawLines(app, ['0.5,0.5', '4.5,6.5'], ['5.5,1.5', '0.5,4.5']);
+      await app.click('1,2');
+      await app.leave();
+      await app.capture();
+      await app.click('4,3');
+      await app.leave();
+      await app.capture();
+    });
+
+    addToolTest('fills up to angled walls', {map}, async app => {
+      await app.choose('Walls', 'Rectangular Room');
+      await app.drag('0,0', '5,6');
+      await app.choose('Walls', 'Angled wall');
+      await app.drag('0,4', '0.5,3.5', '1,3', '1.5,2.5', '2,2', '2.5,1.5',
+          '3,1', '3.5,0.5', '4,0');
+      await app.choose(...tool);
+      await app.click('0,0');
+      await app.leave();
+      await app.capture();
+    });
+
+    addToolTest('clears everything that is connected', {map}, async app => {
+      await drawLines(app, ['0.5,0.5', '1.5,6.5'], ['1.5,6.5', '5.5,2.5'],
+          ['5.5,2.5', '0.5,0.5'], ['4.5,0.5', '5.5,1.5']);
+      await app.click('2,3');
+      await app.leave();
+      await app.capture();
+      await app.click('2,3');
+      await app.leave();
+      await app.capture();
+    });
   });
 
-  // Only available in the debug menu for now.
   describe('line', () => {
-    const tool = ['Debug', 'Line'];
+    const tool = ['Walls', 'Line'];
 
     addToolTest('connects corners', {tool}, async app => {
       await app.hover('0.5,0.5');
@@ -798,109 +859,6 @@ describe('walls', () => {
         await app.drag(end, start);
       }
       assert.deepStrictEqual(await getContent(), content);
-    });
-  });
-
-  // The upcoming replacement of the paint bucket, also in the debug menu.
-  describe('new paint bucket', () => {
-    addToolTest('fills a room', {
-      tool: ['Debug', 'New Paint Bucket'],
-      map: {walls: `
-        ###########
-        #...#.....#
-        #...#.....#
-        #...#.....#
-        ###########
-        #.........#
-        #.........#
-        #.........#
-        ###########`},
-    }, async app => {
-      await app.hover('0,3');
-      await app.capture();
-      await app.assertUnchanged();
-      await app.click('0,3');
-      await app.leave();
-      await app.capture();
-      await app.assertMap({walls: `
-        ###########
-        #...#######
-        #...#######
-        #...#######
-        ###########
-        #.........#
-        #.........#
-        #.........#
-        ###########`});
-    });
-
-    const tool = ['Debug', 'New Paint Bucket'];
-    const drawLines = async (app, ...lines) => {
-      await app.choose('Debug', 'Line');
-      for (const [start, end] of lines) await app.drag(start, end);
-      await app.choose(...tool);
-    };
-    const map = {walls: emptyWalls(6, 7)};
-
-    addToolTest('fills a triangle of lines', {map}, async app => {
-      await drawLines(app, ['0.5,0.5', '1.5,6.5'], ['1.5,6.5', '5.5,2.5'],
-          ['5.5,2.5', '0.5,0.5']);
-      await app.capture();
-      await app.hover('2,3');
-      await app.capture();
-      await app.click('2,3');
-      await app.leave();
-      await app.capture();
-    });
-
-    addToolTest('fills each side of a line separately', {map}, async app => {
-      await app.choose('Walls', 'Rectangular Room');
-      await app.drag('0,1', '4,4');
-      // This passes through the middle of a cell.
-      await drawLines(app, ['-0.5,0.5', '4.5,3.5']);
-      await hoverAt(app, '2,2', -10, 10);
-      await app.capture();
-      // Without leaving the cell.
-      await hoverAt(app, '2,2', 10, -10);
-      await app.capture();
-      await clickAt(app, '2,2', 10, -10);
-      await app.leave();
-      await app.capture();
-    });
-
-    addToolTest('fills up to curves', {map}, async app => {
-      await app.choose('Walls', 'Elliptical Room');
-      await app.drag('0,0', '5,6');
-      await drawLines(app, ['0.5,0.5', '4.5,6.5'], ['5.5,1.5', '0.5,4.5']);
-      await app.click('1,2');
-      await app.leave();
-      await app.capture();
-      await app.click('4,3');
-      await app.leave();
-      await app.capture();
-    });
-
-    addToolTest('fills up to angled walls', {map}, async app => {
-      await app.choose('Walls', 'Rectangular Room');
-      await app.drag('0,0', '5,6');
-      await app.choose('Walls', 'Angled wall');
-      await app.drag('0,4', '0.5,3.5', '1,3', '1.5,2.5', '2,2', '2.5,1.5',
-          '3,1', '3.5,0.5', '4,0');
-      await app.choose(...tool);
-      await app.click('0,0');
-      await app.leave();
-      await app.capture();
-    });
-
-    addToolTest('clears everything that is connected', {map}, async app => {
-      await drawLines(app, ['0.5,0.5', '1.5,6.5'], ['1.5,6.5', '5.5,2.5'],
-          ['5.5,2.5', '0.5,0.5'], ['4.5,0.5', '5.5,1.5']);
-      await app.click('2,3');
-      await app.leave();
-      await app.capture();
-      await app.click('2,3');
-      await app.leave();
-      await app.capture();
     });
   });
 });

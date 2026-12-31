@@ -8,8 +8,8 @@ const {addAppTest, addToolTest, emptyWalls, setUp} = require('./helpers');
 
 const map = {walls: emptyWalls(6, 7)};
 
-const LINE = ['Debug', 'Line'];
-const FILL = ['Debug', 'New Paint Bucket'];
+const LINE = ['Walls', 'Line'];
+const FILL = ['Walls', 'Paint Bucket'];
 const ANGLED = ['Walls', 'Angled wall'];
 const ELLIPSE = ['Walls', 'Ellipse'];
 const ELLIPTICAL_ROOM = ['Walls', 'Elliptical Room'];
@@ -385,7 +385,7 @@ function defineRandomMapsInPage(seed) {
             drawAngledWalls(start);
             continue;
           case 'fill':
-            drag(new NewPaintBucketGesture(), start);
+            drag(new PaintBucketGesture(), start);
             continue;
         }
         count++;
