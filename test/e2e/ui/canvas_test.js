@@ -178,6 +178,47 @@ describe('canvas', () => {
 
   // Browsers do these by themselves, but only when they're the ones that
   // scroll.
+  describe('default', () => {
+    // Production is the only address with a different mode. It's also served from
+    // the local files here, and never actually accessed.
+    for (const [name, origin, mode] of [
+      ['in development', null, 'dev'],
+      ['in production', 'https://www.mipui.net', 'prod'],
+    ]) {
+      it(`uses a canvas unless asked not to ${name}`, async () => {
+        const app = await App.open();
+        try {
+          const {page} = app;
+          const local = new URL(page.url()).origin;
+          if (origin) {
+            await page.context().route(`${origin}/**`, async route => {
+              const url = route.request().url().replace(origin, local);
+              await route.fulfill({response: await route.fetch({url})});
+            });
+          }
+          const load = async query => {
+            await page.goto(`${origin || local}/app/index.html${query}`);
+            await page.waitForFunction(() => state.user && state.gesture);
+            return page.evaluate(() => {
+              const {mode, canvasRenderer, tilingEnabled} = state;
+              // The address changes once there's a map.
+              state.setMid('test');
+              return [mode, !!canvasRenderer, tilingEnabled, location.search];
+            });
+          };
+          assert.deepStrictEqual(
+              await load(''), [mode, true, false, '?mid=test']);
+          assert.deepStrictEqual(
+              await load('?canvas=yes'), [mode, true, false, '?mid=test']);
+          assert.deepStrictEqual(await load('?canvas=no'),
+              [mode, false, true, '?mid=test&canvas=no']);
+        } finally {
+          await app.close();
+        }
+      });
+    }
+  });
+
   describe('touch', () => {
     const options = {
       map: {base: FEATURE_MAP}, context: PHONE, useCanvas: true,

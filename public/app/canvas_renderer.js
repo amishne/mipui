@@ -9,8 +9,7 @@ const MAX_DRAW_DURATION = 12;
 
 // Renders the map to a canvas instead of to DOM elements.
 //
-// Used by default everywhere but in production. Adding "canvas=yes" or
-// "canvas=no" to the URL overrides that. When it's used, cells don't have any
+// Used unless "canvas=no" is in the URL. When it's used, cells don't have any
 // elements. The canvas is behind #theMap, which only has what the canvas
 // doesn't draw, such as widgets; see MapOverlay.
 //

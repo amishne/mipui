@@ -14,9 +14,9 @@ const {ct, ck, pk} = require('../../../public/app/content.js');
 const ROOT = path.resolve(__dirname, '../../..');
 const SCREENSHOTS = path.join(__dirname, 'screenshots');
 const shouldUpdateScreenshots = () => !!process.env.UPDATE_SCREENSHOTS;
-// Whether to test the app when it renders to a canvas, rather than to DOM
-// elements like it still does in production. The screenshots are the same, since
-// users shouldn't notice any difference.
+// Whether to test the app when it renders to a canvas, which is the default,
+// rather than to DOM elements. The screenshots are the same, since users
+// shouldn't notice any difference.
 const shouldUseCanvas = () => !process.env.WITHOUT_CANVAS;
 // Where to find what went wrong when screenshots differ.
 const OUTPUT =

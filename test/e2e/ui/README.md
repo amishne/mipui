@@ -50,18 +50,18 @@ edges a bit differently; `TOLERANCE` in `helpers.js` is for that.
 
 ## Rendering to a canvas
 
-The app is moving from DOM elements to a canvas. It's already the default when
-not in production, and adding `canvas=yes` or `canvas=no` to the URL overrides
-that. Tests use the canvas unless asked otherwise, and it's also what the
-screenshots are of. Users shouldn't notice any difference, so all tests can also
-run without it, using the same screenshots:
+The app is moving from DOM elements to a canvas. It's already the default
+everywhere, and adding `canvas=no` to the URL goes back to DOM elements. Tests
+use the canvas unless asked otherwise, and it's also what the screenshots are
+of. Users shouldn't notice any difference, so all tests can also run without it,
+using the same screenshots:
 
 ```bash
 npm run test:ui:dom
 ```
 
-Run both, since production still uses DOM elements. `canvas_test.js` always runs
-with both, and compares what's on the screen.
+Run both, as long as DOM elements can still be used. `canvas_test.js` always
+runs with both, and compares what's on the screen.
 
 Browsers draw smoothed edges and shrunk pictures a bit differently in a canvas,
 so comparing it to DOM elements allows slightly larger differences, mainly when

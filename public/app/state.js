@@ -88,9 +88,7 @@ class State {
     this.tilingEnabled = false;
     this.tilingCachingEnabled = false;
 
-    // Whether to render to a canvas unless the URL says otherwise.
-    this.isCanvasDefault = false;
-    // Only exists when rendering to a canvas.
+    // Only exists when rendering to a canvas, which is the default.
     this.canvasRenderer = null;
     this.cachedTilesGreyedOut = false;
 
@@ -276,9 +274,8 @@ class State {
   // The parameters for keeping the current rendering mode, if it isn't the
   // default one.
   getRenderingUrlParams_() {
-    if (this.canvasRenderer) return this.isCanvasDefault ? '' : '&canvas=yes';
-    return (this.isCanvasDefault ? '&canvas=no' : '') +
-        (this.tilingCachingEnabled ? '' : '&tc=no');
+    if (this.canvasRenderer) return '';
+    return '&canvas=no' + (this.tilingCachingEnabled ? '' : '&tc=no');
   }
 
   setMid(mid) {
