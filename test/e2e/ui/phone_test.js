@@ -66,6 +66,18 @@ describe('phone', () => {
           ...........`});
       });
 
+  // Here it's the exact position that matters, and not only the cell.
+  addToolTest('fills up to a line', {context, tool: ['Debug', 'Line']},
+      async app => {
+        await app.holdApply('-0.5,-0.5', '1.5,2.5', '3.5,4.5');
+        await app.choose('Debug', 'New Paint Bucket');
+        await app.moveToCenter('1,3');
+        await app.capture();
+        await app.holdApply('1,3');
+        await app.moveToCenter('2,1');
+        await app.capture();
+      });
+
   addToolTest('adds a door', {context, tool: ['Separators', 'Single door']},
       async app => {
         await app.moveToCenter('1,1.5');
