@@ -171,8 +171,6 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
   * The tiling logic might also be useful when exporting, but then again a canvas is probably better at exporting to start with.  
 * Critical: Throughout this process, ensure our rendering and gesture tests all pass. Relying on these tests should be the KEY mechanism to ensure this migration works as expected.
 
-##
-
 ## Task 6: Port the line tool
 
 Main idea: The line tool draws a straight wall between any two corners. It has only been available in the debug menu, but it works well. Make it a regular tool.
