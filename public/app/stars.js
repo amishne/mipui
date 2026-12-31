@@ -59,24 +59,49 @@ function createMapDetails(title, description, created, lastModified) {
 
 // Reads the details of a map, or null if it's not in the database. This only
 // reads a few small values, never the content of the map.
-async function readMapDetails(mid) {
+async function readMapDetails(mid, retry = true) {
   const read = async path =>
     (await firebase.database().ref(`/maps/${mid}/${path}`).once('value')).val();
-  const [metadata, props, latestProps] = await Promise.all([
-    read('metadata'),
-    read('payload/fullMap/props'),
-    // Changes that might not be a part of the full map yet.
-    read('payload/latestOperation/p'),
-  ]);
-  if (!metadata && !props && !latestProps) return null;
-  const getProperty = key => {
-    const change = (latestProps || {})[key];
-    // Operations have both the old and the new values, and omit missing ones.
-    return change ? change.n : (props || {})[key];
+  const [metadata, fullMapProps, fullMapLastOpNum, latestOpNum, latestProps] =
+      await Promise.all([
+        read('metadata'),
+        read('payload/fullMap/props'),
+        read('payload/fullMap/lastOpNum'),
+        // Changes that might not be a part of the full map yet.
+        read('payload/latestOperation/i/n'),
+        read('payload/latestOperation/p'),
+      ]);
+  if (!metadata && !fullMapProps && !latestProps) return null;
+  const props = Object.assign({}, fullMapProps);
+  const apply = opProps => {
+    if (!opProps) return;
+    Object.keys(opProps).forEach(key => {
+      if (opProps[key]) props[key] = opProps[key].n;
+    });
   };
+  const lastOpNum = fullMapLastOpNum || 0;
+  if (latestOpNum > lastOpNum) {
+    const count = Math.min(latestOpNum - lastOpNum - 1, 100);
+    const firstNum = latestOpNum - count;
+    const opsProps = await Promise.all(Array.from({length: count},
+        (_, index) => read(`payload/operations/${firstNum + index}/p`)));
+    // A full-map rewrite might have replaced the operations while reading them.
+    if (retry && (!latestProps || opsProps.some(opProps => !opProps)) &&
+        (await read('payload/fullMap/lastOpNum')) > lastOpNum) {
+      return readMapDetails(mid, false);
+    }
+    opsProps.forEach(apply);
+    apply(latestProps);
+  } else if (retry && !latestOpNum && !latestProps &&
+      (await read('payload/fullMap/lastOpNum')) > lastOpNum) {
+    // A full-map rewrite might have cleared latestOperation while reading.
+    return readMapDetails(mid, false);
+  } else if (!latestOpNum && latestProps) {
+    apply(latestProps);
+  }
   return createMapDetails(
-      getProperty(pk.title), getProperty(pk.longDescription),
-      (metadata || {}).created, getProperty(pk.lastModified));
+      props[pk.title], props[pk.longDescription],
+      (metadata || {}).created, props[pk.lastModified]);
 }
 
 // Tracks whether the map that's open in the app is starred, and keeps the copy
@@ -113,12 +138,24 @@ class CurrentMapStar {
     this.star_ = null;
     this.lastSaved_ = 0;
     this.minimapIsOld_ = false;
+    if (this.minimapTimerId_) {
+      clearTimeout(this.minimapTimerId_);
+      this.minimapTimerId_ = null;
+    }
     if (ref) {
       // This also notices changes made by the same user elsewhere.
       ref.on('value', data => {
         const wasStarred = this.isStarred();
         this.star_ = data.val();
         if (state.menu) state.menu.updateUserMenu();
+        if (this.star_ && this.star_.minimapAt && !this.lastSaved_ &&
+            !(state.getProperty(pk.lastModified) > this.star_.minimapAt)) {
+          this.minimapIsOld_ = false;
+          if (this.minimapTimerId_) {
+            clearTimeout(this.minimapTimerId_);
+            this.minimapTimerId_ = null;
+          }
+        }
         // Never update the details just because they changed. If the same map
         // is open in several tabs, they would forever override each other.
         if (!wasStarred) this.mapLoaded();
@@ -146,7 +183,7 @@ class CurrentMapStar {
     this.lastSaved_ = Date.now();
     if (!this.star_) return;
     this.scheduleUpdate_();
-    this.scheduleMinimap_();
+    this.scheduleMinimap_(true);
   }
 
   isMapLoaded_() {
@@ -182,14 +219,17 @@ class CurrentMapStar {
   }
 
   // Minimaps are larger and slower to create than the rest of the details, so
-  // they are updated less often.
-  scheduleMinimap_() {
+  // they are updated after edits pause.
+  scheduleMinimap_(resetTimer = false) {
     this.minimapIsOld_ = true;
-    if (this.minimapTimerId_) return;
+    if (this.minimapTimerId_) {
+      if (!resetTimer) return;
+      clearTimeout(this.minimapTimerId_);
+    }
     this.minimapTimerId_ = setTimeout(() => {
       this.minimapTimerId_ = null;
       this.updateMinimap_();
-    }, this.star_.minimapAt ? 30000 : 8000);
+    }, 3000);
   }
 
   async updateMinimap_() {
@@ -214,6 +254,9 @@ class CurrentMapStar {
       console.error(error);
     } finally {
       this.isRenderingMinimap_ = false;
+      if (this.minimapIsOld_ && !this.minimapTimerId_) {
+        this.scheduleMinimap_();
+      }
     }
   }
 }

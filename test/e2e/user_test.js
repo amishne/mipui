@@ -343,6 +343,74 @@ describe('users', () => {
       assert.equal(await readStar(uid, mid), null);
       assert(await read(`maps/${mid}/secret`));
     });
+
+    it('keeps title and description on maps without a fullMap', async () => {
+      const {client, uid} = await createAccount();
+      // Op 1: title. Op 2: description. Op 3: wall (no fullMap rewrite yet).
+      const {mid, secret} = await createMap(client, 'Keep Title');
+      await client.page.evaluate(() => {
+        state.setProperty(pk.longDescription, 'Keep Desc', true);
+        state.opCenter.recordOperationComplete();
+      });
+      await client.waitUntilSaved();
+      await client.addWall(4, 4);
+      await client.waitUntilSaved();
+      assert.equal(await read(`maps/${mid}/payload/fullMap`), null);
+      // Wait for handleOperationSendSuccess_ to finish writing operations/2.
+      await waitFor('operations written', () =>
+        read(`maps/${mid}/payload/operations/2/p`));
+
+      const details = await client.page.evaluate(
+          mid => readMapDetails(mid), mid);
+      assert.equal(details.title, 'Keep Title');
+      assert.equal(details.description, 'Keep Desc');
+      assert(details.created);
+      assert(details.lastModified);
+
+      const {page} = await mipui.openTab(client, 'app/user.html');
+      const waitForRow = condition => waitFor('row matches', async () => {
+        const text = await page.textContent('#mapList tbody tr');
+        return text && condition(text);
+      });
+      await waitForRow(t =>
+        t.includes('Keep Title') && t.includes('Keep Desc'));
+
+      // Remote edits on a <12-op map update lastModified and the star entry.
+      const other = await open({mid, secret});
+      await other.setTitle('Remote Title');
+      await other.addWall(5, 5);
+      await other.waitUntilSaved();
+      const remoteTime =
+          await read(`maps/${mid}/payload/latestOperation/p/m/n`);
+      await waitFor('client gets remote lastModified', async () =>
+        (await client.page.evaluate(
+            () => state.getProperty(pk.lastModified))) >= remoteTime);
+      await waitForStar(uid, mid, star => star.title == 'Remote Title' &&
+          star.description == 'Keep Desc' && star.lastModified >= remoteTime);
+      await page.reload();
+      await waitForRow(
+          t => t.includes('Remote Title') && t.includes('Keep Desc'));
+    });
+
+    it('updates minimap 3s after edits stop', async () => {
+      const {client, uid} = await createAccount();
+      const {mid} = await createMap(client, 'Debounce');
+      await waitForStar(uid, mid, star => star.minimapAt);
+      const firstMinimapAt = (await readStar(uid, mid)).minimapAt;
+
+      await client.addWall(2, 2);
+      await client.waitUntilSaved();
+      await wait(1500);
+      assert.equal((await readStar(uid, mid)).minimapAt, firstMinimapAt);
+
+      await client.addWall(3, 3);
+      await client.waitUntilSaved();
+      await wait(1500);
+      // Should still be waiting because the 3s timer reset on the second edit.
+      assert.equal((await readStar(uid, mid)).minimapAt, firstMinimapAt);
+
+      await waitForStar(uid, mid, star => star.minimapAt > firstMinimapAt);
+    });
   });
 
   describe('user page', () => {
