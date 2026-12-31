@@ -61,6 +61,7 @@ class FormDialog extends Dialog {
 
   // Performs an action while the dialog can't be accepted.
   async attempt_(action, closeWhenDone) {
+    if (this.acceptButton_.disabled) return;
     this.showMessage_('');
     this.acceptButton_.textContent = this.getActivatedAcceptButtonText_();
     this.acceptButton_.disabled = true;

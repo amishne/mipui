@@ -281,8 +281,8 @@ class CanvasRenderer {
     if (this.picture_.scale == 0) return;
     this.showPicture_(this.picture_, view);
     const isComplete = !this.nextPicture_ && this.picture_.isComplete();
-    if (!isComplete && !this.isWaitingForImages_ ||
-        !this.picture_.matches(view)) {
+    if (!this.isWaitingForImages_ &&
+        (!isComplete || !this.picture_.matches(view))) {
       this.requestRedraw();
     }
   }

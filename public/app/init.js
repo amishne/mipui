@@ -32,6 +32,7 @@ function wireUiElements() {
   mapContainer.addEventListener('touchstart', handleTouchStartEvent);
   mapContainer.addEventListener('touchmove', handleTouchMoveEvent);
   mapContainer.addEventListener('touchend', handleTouchEndEvent);
+  mapContainer.addEventListener('touchcancel', handleTouchCancelEvent);
   mapContainer.addEventListener('scroll', handleScrollEvent, {passive: true});
   window.onresize = resizeEvent => handleResizeEvent(resizeEvent);
 }
@@ -44,6 +45,7 @@ function handleUserChanged(user) {
   if (state.menu) state.menu.updateUserMenu();
   state.currentMapStar.refresh();
   if (previousUser && previousUid != user.uid) {
+    if (state.dialog instanceof UserDialog) state.dialog.cancel();
     state.opCenter.handleUserChanged();
   }
 }

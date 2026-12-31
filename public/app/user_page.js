@@ -55,6 +55,7 @@ class UserPage {
     }
     // This is also called when nothing important changed.
     if (uid && uid == this.uid_) return;
+    if (uid != this.uid_ && state.dialog) state.dialog.cancel();
     if (this.uid_) {
       firebase.database().ref(`/users/${this.uid_}/starred`).off();
       firebase.database().ref(`/users/${this.uid_}/secrets`).off();
@@ -116,7 +117,11 @@ class UserPage {
         if (!details || !star || uid != this.uid_) return;
         const isNewer = !star.created ||
             (details.lastModified || 0) > (star.lastModified || 0);
-        if (isNewer) await getStarredRef(mid).update(details);
+        if (isNewer) {
+          await getStarredRef(mid).transaction(
+              star => star ? Object.assign({}, star, details) : undefined,
+              undefined, false);
+        }
       } catch (error) {
         // What's already shown is good enough.
         console.error(error);

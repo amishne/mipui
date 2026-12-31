@@ -69,7 +69,8 @@ class LineGesture extends OvalRoomGesture {
   // The pointer might have become closer to another corner of the same cell.
   onPointerMove() {
     const cell = this.pointedCell_;
-    if (!cell || this.findClosestCorner_(cell) == this.endCorner_) return;
+    if (!cell || !ExactPointer.getPositionIn(cell)) return;
+    if (this.findClosestCorner_(cell) == this.endCorner_) return;
     if (this.isDragging_) this.continueGesture(cell);
     else this.startHover(cell);
   }

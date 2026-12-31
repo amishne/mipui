@@ -28,11 +28,18 @@ function unstarMap(mid) {
   });
 }
 
-function saveMinimap(mid, dataUrl) {
-  return firebase.database().ref(`/users/${state.user.uid}`).update({
-    [`minimaps/${mid}`]: dataUrl,
-    [`starred/${mid}/minimapAt`]: firebase.database.ServerValue.TIMESTAMP,
-  });
+async function saveMinimap(mid, dataUrl) {
+  const uid = state.user.uid;
+  const starredRef = firebase.database().ref(`/users/${uid}/starred/${mid}`);
+  const minimapRef = firebase.database().ref(`/users/${uid}/minimaps/${mid}`);
+  if (!(await starredRef.once('value')).exists()) return;
+  await minimapRef.set(dataUrl);
+  const {committed} = await starredRef.transaction(
+      star => star ? Object.assign({}, star, {
+        minimapAt: firebase.database.ServerValue.TIMESTAMP,
+      }) : undefined,
+      undefined, false);
+  if (!committed) await minimapRef.remove();
 }
 
 async function readMinimap(mid) {
@@ -158,7 +165,9 @@ class CurrentMapStar {
       const isSame = Object.keys(details)
           .every(key => details[key] == (this.star_[key] || null));
       if (!isSame) {
-        this.ref_.update(details).catch(error => console.error(error));
+        this.ref_.transaction(
+            star => star ? Object.assign({}, star, details) : undefined,
+            undefined, false).catch(error => console.error(error));
       }
     }, 3000);
   }

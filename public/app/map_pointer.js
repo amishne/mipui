@@ -48,7 +48,10 @@ class MapPointer {
       if (!this.lastEvent_) return;
       const {clientX, clientY, buttons} = this.lastEvent_;
       const target = document.elementFromPoint(clientX, clientY);
-      if (!this.mapElement_.contains(target)) return;
+      if (!this.mapElement_.contains(target)) {
+        this.setCell_(null, buttons);
+        return;
+      }
       this.update_({clientX, clientY, buttons, target});
     });
   }
