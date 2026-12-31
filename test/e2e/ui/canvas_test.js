@@ -82,7 +82,9 @@ function countLinesInPage() {
   const {width, height} = canvas;
   const {data} =
       canvas.getContext('2d').getImageData(0, 0, width, height);
-  const isWall = i => [0, 1, 2].every(j => Math.abs(data[i + j] - 210) <= 3);
+  const isColor = (i, tolerance) =>
+    [0, 1, 2].every(j => Math.abs(data[i + j] - 210) <= tolerance);
+  const isWall = i => isColor(i, 3);
   const isNearFloor = (x, y) => {
     for (let nearY = y - 5; nearY <= y + 5; nearY++) {
       for (let nearX = x - 5; nearX <= x + 5; nearX++) {
@@ -100,7 +102,9 @@ function countLinesInPage() {
         walls++;
       } else if ([8, 8 * width].some(
           offset => isWall(i - offset) && isWall(i + offset)) &&
-          !isNearFloor(x, y)) {
+          // Some themes have walls that slowly fade, which isn't visible yet
+          // with colors that are this close.
+          !isColor(i, 6) && !isNearFloor(x, y)) {
         lines++;
       }
     }
@@ -220,51 +224,91 @@ describe('canvas', () => {
         return state.reloadTheme();
       })));
 
-  for (const [themeName, deviceScaleFactor] of [
-    ['Gridless Flat', 1], ['Gridless Flat', 1.5],
-    ['Cross Hatch (gridless)', 1], ['Cross Hatch (gridless)', 1.25],
-    ['Cross Hatch (gridless)', 1.5],
+  const DIFFERENT_WALLS = {walls: emptyWalls(9, 10), draw: async app => {
+    await app.choose('Walls', 'Line');
+    await app.drag('0.5,0.5', '1.5,6.5');
+    await app.drag('1.5,6.5', '5.5,2.5');
+    await app.drag('5.5,2.5', '0.5,0.5');
+    for (const [tool, ...cells] of [
+      ['Ellipse', '5,5', '8,9'],
+      ['Angled wall', '4,6', '4.5,6.5', '5,7', '5.5,7.5', '6,8'],
+      ['Rectangle', '7,1', '8,6'],
+      ['Paint Bucket', '2,3'],
+    ]) {
+      await app.choose('Walls', tool);
+      await app.drag(...cells);
+    }
+  }};
+  // Angled walls are drawn larger than their cells, and should still fit the
+  // walls around them, wherever those are.
+  const ANGLED_WALLS = {
+    // Six rooms of 2x2 cells.
+    walls: `
+      #####################
+      #####################
+      #####################
+      ###...###...###...###
+      ###...###...###...###
+      ###...###...###...###
+      #####################
+      #####################
+      #####################
+      #####################
+      #####################
+      ###...###...###...###
+      ###...###...###...###
+      ###...###...###...###
+      #####################
+      #####################
+      #####################`,
+    draw: async app => {
+      // Two opposite corners of each room.
+      await app.choose('Walls', 'Angled wall');
+      for (const row of [1, 5]) {
+        for (const column of [1, 4, 7]) {
+          await app.click(`${row},${column}`);
+          await app.click(`${row + 1},${column + 1}`);
+        }
+      }
+    },
+  };
+
+  for (const [wallsName, {walls, draw}, themeName, deviceScaleFactor] of [
+    ['walls', DIFFERENT_WALLS, 'Gridless Flat', 1],
+    ['walls', DIFFERENT_WALLS, 'Gridless Flat', 1.5],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1.25],
+    ['walls', DIFFERENT_WALLS, 'Cross Hatch (gridless)', 1.5],
+    ['angled walls', ANGLED_WALLS, 'Gridless Flat', 1],
+    ['angled walls', ANGLED_WALLS, 'Cross Hatch (gridless)', 1],
+    ['angled walls', ANGLED_WALLS, 'Cross Hatch (gridless)', 1.5],
   ]) {
     // The edges of cells are between pixels in most zoom levels. All walls have
     // the same color here, so anything else would be a line.
-    addAppTest(
-        `has no lines between walls, ${themeName}, ${deviceScaleFactor}x`, {
-          map: {walls: emptyWalls(9, 10)},
-          context: {deviceScaleFactor},
-          useCanvas: true,
-        }, async app => {
-          await app.choose('Walls', 'Line');
-          await app.drag('0.5,0.5', '1.5,6.5');
-          await app.drag('1.5,6.5', '5.5,2.5');
-          await app.drag('5.5,2.5', '0.5,0.5');
-          for (const [tool, ...cells] of [
-            ['Ellipse', '5,5', '8,9'],
-            ['Angled wall', '4,6', '4.5,6.5', '5,7', '5.5,7.5', '6,8'],
-            ['Rectangle', '7,1', '8,6'],
-            ['Paint Bucket', '2,3'],
-          ]) {
-            await app.choose('Walls', tool);
-            await app.drag(...cells);
-          }
-          await app.leave();
-          await app.page.evaluate(async themeName => {
-            const {propertyIndex} =
-                themes.find(theme => theme.name == themeName);
-            state.setProperty(pk.theme, propertyIndex, true);
-            await state.reloadTheme();
-          }, themeName);
-          const texturesCount =
-              await app.page.evaluate(replaceTexturesInPage);
-          assert.equal(texturesCount > 0, themeName.startsWith('Cross Hatch'));
-          for (const zoom of [0.45, 0.73, 1, 1.1, 1.37, 1.6, 2]) {
-            await app.setZoom(zoom);
-            await app.settle();
-            const {walls, lines} = await app.page.evaluate(countLinesInPage);
-            assert(walls > 4000, `Only ${walls} pixels of walls`);
-            // There are a few where outlines meet.
-            assert(lines < 40, `${lines} pixels of lines in zoom ${zoom}`);
-          }
-        });
+    addAppTest(`has no lines between ${wallsName}, ${themeName}, ` +
+        `${deviceScaleFactor}x`, {
+      map: {walls},
+      context: {deviceScaleFactor},
+      useCanvas: true,
+    }, async app => {
+      await draw(app);
+      await app.leave();
+      await app.page.evaluate(async themeName => {
+        const {propertyIndex} = themes.find(theme => theme.name == themeName);
+        state.setProperty(pk.theme, propertyIndex, true);
+        await state.reloadTheme();
+      }, themeName);
+      const texturesCount = await app.page.evaluate(replaceTexturesInPage);
+      assert.equal(texturesCount > 0, themeName.startsWith('Cross Hatch'));
+      for (const zoom of [0.45, 0.7, 0.73, 1, 1.1, 1.3, 1.37, 1.6, 1.7, 2]) {
+        await app.setZoom(zoom);
+        await app.settle();
+        const {walls, lines} = await app.page.evaluate(countLinesInPage);
+        assert(walls > 4000, `Only ${walls} pixels of walls`);
+        // There are a few where outlines meet.
+        assert(lines < 40, `${lines} pixels of lines in zoom ${zoom}`);
+      }
+    });
   }
 
   addAppTest('has the size of the screen and not of the map',
