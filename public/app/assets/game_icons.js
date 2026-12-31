@@ -10,6 +10,15 @@ const gameIcons = [
     "hash": -1086242557
   },
   {
+    "path": "public/app/assets/icons/andymeneely/originals/svg/000000/transparent/riposte.svg",
+    "name": "riposte",
+    "tags": [
+      "star",
+      "action"
+    ],
+    "hash": -501434517
+  },
+  {
     "path": "public/app/assets/icons/aussiesim/cards/svg/000000/transparent/card-10-clubs.svg",
     "name": "card-10-clubs",
     "tags": [
@@ -479,6 +488,1070 @@ const gameIcons = [
     "hash": 173815423
   },
   {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/accordion.svg",
+    "name": "accordion",
+    "tags": [
+      "france",
+      "musical-instrument"
+    ],
+    "hash": 743476048
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/anteater.svg",
+    "name": "anteater",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 924866594
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/archaeopteryx-fossil.svg",
+    "name": "archaeopteryx-fossil",
+    "tags": [
+      "bird",
+      "reptile",
+      "bone"
+    ],
+    "hash": 749335736
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/armchair.svg",
+    "name": "armchair",
+    "tags": [
+      "household"
+    ],
+    "hash": -1525849075
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/artichoke.svg",
+    "name": "artichoke",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": -289025050
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/astrolabe.svg",
+    "name": "astrolabe",
+    "tags": [
+      "machine",
+      "time"
+    ],
+    "hash": 735281087
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/axolotl.svg",
+    "name": "axolotl",
+    "tags": [
+      "animal",
+      "mexico"
+    ],
+    "hash": -411780261
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/badger.svg",
+    "name": "badger",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 1946003411
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/barn-owl.svg",
+    "name": "barn-owl",
+    "tags": [
+      "bird"
+    ],
+    "hash": -114272490
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bassoon.svg",
+    "name": "bassoon",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -1450299817
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/birch-trees.svg",
+    "name": "birch-trees",
+    "tags": [
+      "wood"
+    ],
+    "hash": 1749202112
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/blender.svg",
+    "name": "blender",
+    "tags": [
+      "kitchenware",
+      "electronic"
+    ],
+    "hash": -1361742778
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/boar.svg",
+    "name": "boar",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 1534082018
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/boarding-pass.svg",
+    "name": "boarding-pass",
+    "tags": [
+      "lock"
+    ],
+    "hash": -864717814
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/boba.svg",
+    "name": "boba",
+    "tags": [
+      "food",
+      "bottle"
+    ],
+    "hash": 1547011312
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bok-choy.svg",
+    "name": "bok-choy",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": 882121570
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bowl-of-rice.svg",
+    "name": "bowl-of-rice",
+    "tags": [
+      "food"
+    ],
+    "hash": -749094456
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bucket-wheel-excavator.svg",
+    "name": "bucket-wheel-excavator",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": -1852510614
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bunny-slippers.svg",
+    "name": "bunny-slippers",
+    "tags": [
+      "animal",
+      "boot",
+      "household"
+    ],
+    "hash": -681339327
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/bus-stop.svg",
+    "name": "bus-stop",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": 1285199443
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/canadian-goose.svg",
+    "name": "canadian-goose",
+    "tags": [
+      "bird"
+    ],
+    "hash": -271989517
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/capybara.svg",
+    "name": "capybara",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 186887737
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/charcuterie.svg",
+    "name": "charcuterie",
+    "tags": [
+      "food"
+    ],
+    "hash": -1200243011
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/clarinet.svg",
+    "name": "clarinet",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -2071941742
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/cloaked-figure-on-horseback.svg",
+    "name": "cloaked-figure-on-horseback",
+    "tags": [
+      "creature"
+    ],
+    "hash": 2085081801
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/clock-tower.svg",
+    "name": "clock-tower",
+    "tags": [
+      "building",
+      "time"
+    ],
+    "hash": -614789870
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/clothesline.svg",
+    "name": "clothesline",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": 1840179140
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/coinflip.svg",
+    "name": "coinflip",
+    "tags": [
+      "hand",
+      "money"
+    ],
+    "hash": -107767262
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/cootie-catcher.svg",
+    "name": "cootie-catcher",
+    "tags": [
+      "office"
+    ],
+    "hash": 1571583788
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/deer-head.svg",
+    "name": "deer-head",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -890521113
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/deer.svg",
+    "name": "deer",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 554149778
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/dodo.svg",
+    "name": "dodo",
+    "tags": [
+      "bird"
+    ],
+    "hash": 807852282
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/drum-kit.svg",
+    "name": "drum-kit",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 1229937491
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/dumpling-bao.svg",
+    "name": "dumpling-bao",
+    "tags": [
+      "food"
+    ],
+    "hash": -984424239
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/dumpling.svg",
+    "name": "dumpling",
+    "tags": [
+      "food"
+    ],
+    "hash": 1357763982
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/earbuds.svg",
+    "name": "earbuds",
+    "tags": [
+      "sound"
+    ],
+    "hash": 418014976
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/easel.svg",
+    "name": "easel",
+    "tags": [
+      "office"
+    ],
+    "hash": -966816186
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/fox.svg",
+    "name": "fox",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -1091826473
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/french-horn.svg",
+    "name": "french-horn",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 1443700830
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/fridge.svg",
+    "name": "fridge",
+    "tags": [
+      "electronic",
+      "household"
+    ],
+    "hash": -1995146839
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/froe-and-mallet.svg",
+    "name": "froe-and-mallet",
+    "tags": [
+      "tool",
+      "wood"
+    ],
+    "hash": -1048933364
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/frog-mouth-helm.svg",
+    "name": "frog-mouth-helm",
+    "tags": [
+      "hat"
+    ],
+    "hash": -299269035
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/goblin.svg",
+    "name": "goblin",
+    "tags": [
+      "creature"
+    ],
+    "hash": -1803369861
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/grand-piano.svg",
+    "name": "grand-piano",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -2008956208
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/gyroscope.svg",
+    "name": "gyroscope",
+    "tags": [
+      "machine"
+    ],
+    "hash": -1861481331
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/hedgehog.svg",
+    "name": "hedgehog",
+    "tags": [
+      "mammal",
+      "spike"
+    ],
+    "hash": 1242743071
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/heraldic-sun.svg",
+    "name": "heraldic-sun",
+    "tags": [
+      "star"
+    ],
+    "hash": -1007708255
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/heron.svg",
+    "name": "heron",
+    "tags": [
+      "bird"
+    ],
+    "hash": -17303364
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/hyena-head.svg",
+    "name": "hyena-head",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -456573462
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/mason-jar.svg",
+    "name": "mason-jar",
+    "tags": [
+      "bottle",
+      "glass"
+    ],
+    "hash": 337976148
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/medieval-village-01.svg",
+    "name": "medieval-village-01",
+    "tags": [
+      "building"
+    ],
+    "hash": -301298850
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/mole.svg",
+    "name": "mole",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -466925889
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/mountain-climbing.svg",
+    "name": "mountain-climbing",
+    "tags": [
+      "action"
+    ],
+    "hash": -652387883
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/ophanim.svg",
+    "name": "ophanim",
+    "tags": [
+      "machine"
+    ],
+    "hash": -1652453440
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/orrery.svg",
+    "name": "orrery",
+    "tags": [
+      "machine",
+      "ball"
+    ],
+    "hash": 257517505
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/pangolin.svg",
+    "name": "pangolin",
+    "tags": [
+      "animal"
+    ],
+    "hash": -1753888048
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/paper-bag-crumpled.svg",
+    "name": "paper-bag-crumpled",
+    "tags": [
+      "bag"
+    ],
+    "hash": 121923404
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/paper-bag-folded.svg",
+    "name": "paper-bag-folded",
+    "tags": [
+      "bag"
+    ],
+    "hash": 2078627402
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/paper-bag-open.svg",
+    "name": "paper-bag-open",
+    "tags": [
+      "bag"
+    ],
+    "hash": -538482636
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/paper-crane.svg",
+    "name": "paper-crane",
+    "tags": [
+      "bird",
+      "office"
+    ],
+    "hash": -1458407152
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/paper-frog.svg",
+    "name": "paper-frog",
+    "tags": [
+      "reptile",
+      "office"
+    ],
+    "hash": -521925655
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/philosopher-bust.svg",
+    "name": "philosopher-bust",
+    "tags": [
+      "greek-roman",
+      "statue"
+    ],
+    "hash": -1338448208
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/pianist.svg",
+    "name": "pianist",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -974627988
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/pipe-organ.svg",
+    "name": "pipe-organ",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 939375446
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/porcupine.svg",
+    "name": "porcupine",
+    "tags": [
+      "mammal",
+      "spike"
+    ],
+    "hash": 1634636925
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/prank-glasses.svg",
+    "name": "prank-glasses",
+    "tags": [
+      "mask",
+      "glass"
+    ],
+    "hash": -1275777663
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/pressure-cooker.svg",
+    "name": "pressure-cooker",
+    "tags": [
+      "kitchenware",
+      "electronic"
+    ],
+    "hash": -2046090107
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/rice-cooker.svg",
+    "name": "rice-cooker",
+    "tags": [
+      "kitchenware",
+      "electronic"
+    ],
+    "hash": 1926596209
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/ricochet.svg",
+    "name": "ricochet",
+    "tags": [
+      "arrow",
+      "action",
+      "ball"
+    ],
+    "hash": -1202427301
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/rolling-suitcase.svg",
+    "name": "rolling-suitcase",
+    "tags": [
+      "bag"
+    ],
+    "hash": 1464983657
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/rotary-phone.svg",
+    "name": "rotary-phone",
+    "tags": [
+      "household"
+    ],
+    "hash": -1778691978
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/round-potion.svg",
+    "name": "round-potion",
+    "tags": [
+      "bottle"
+    ],
+    "hash": -214638250
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/saucepan.svg",
+    "name": "saucepan",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": -1029603816
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/sauropod-skeleton.svg",
+    "name": "sauropod-skeleton",
+    "tags": [
+      "reptile",
+      "bone"
+    ],
+    "hash": 2034315457
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/schrodingers-cat-alive.svg",
+    "name": "schrodingers-cat-alive",
+    "tags": [
+      "animal"
+    ],
+    "hash": -853472096
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/schrodingers-cat-dead.svg",
+    "name": "schrodingers-cat-dead",
+    "tags": [
+      "animal"
+    ],
+    "hash": -981760163
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/sewing-machine.svg",
+    "name": "sewing-machine",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": 972582011
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/sink.svg",
+    "name": "sink",
+    "tags": [
+      "liquid",
+      "household"
+    ],
+    "hash": 432746167
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/skateboarding-01.svg",
+    "name": "skateboarding-01",
+    "tags": [
+      "sport"
+    ],
+    "hash": -412964516
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/skateboarding-02.svg",
+    "name": "skateboarding-02",
+    "tags": [
+      "sport"
+    ],
+    "hash": -412040995
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/slot-machine.svg",
+    "name": "slot-machine",
+    "tags": [
+      "machine",
+      "money"
+    ],
+    "hash": -2133755108
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/sloth.svg",
+    "name": "sloth",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -1634601934
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/soda-bottle.svg",
+    "name": "soda-bottle",
+    "tags": [
+      "food",
+      "bottle"
+    ],
+    "hash": -502310206
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/soldering-iron.svg",
+    "name": "soldering-iron",
+    "tags": [
+      "tool",
+      "metal"
+    ],
+    "hash": 1491094904
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/spinning-wheel.svg",
+    "name": "spinning-wheel",
+    "tags": [
+      "machine"
+    ],
+    "hash": -2076930840
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/stapler-heavy-duty.svg",
+    "name": "stapler-heavy-duty",
+    "tags": [
+      "office"
+    ],
+    "hash": -614771772
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/stapler-pneumatic.svg",
+    "name": "stapler-pneumatic",
+    "tags": [
+      "office"
+    ],
+    "hash": -361792240
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/stapler.svg",
+    "name": "stapler",
+    "tags": [
+      "office",
+      "book"
+    ],
+    "hash": 1513313233
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/steamroller.svg",
+    "name": "steamroller",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": -969599038
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/subway-pass.svg",
+    "name": "subway-pass",
+    "tags": [
+      "lock"
+    ],
+    "hash": 1896166519
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/subway-train.svg",
+    "name": "subway-train",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": 550300174
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-00-the-fool.svg",
+    "name": "tarot-00-the-fool",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -2035313036
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-01-the-magician.svg",
+    "name": "tarot-01-the-magician",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -1553102794
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-02-the-high-priestess.svg",
+    "name": "tarot-02-the-high-priestess",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -296363897
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-03-the-empress.svg",
+    "name": "tarot-03-the-empress",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 1620783100
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-04-the-emperor.svg",
+    "name": "tarot-04-the-emperor",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 329600762
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-05-the-hierophant.svg",
+    "name": "tarot-05-the-hierophant",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 1778990263
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-06-the-lovers.svg",
+    "name": "tarot-06-the-lovers",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 1963805179
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-07-the-chariot.svg",
+    "name": "tarot-07-the-chariot",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -790942243
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-08-strength.svg",
+    "name": "tarot-08-strength",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -8450069
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-09-the-hermit.svg",
+    "name": "tarot-09-the-hermit",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 1984981384
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-10-wheel-of-fortune.svg",
+    "name": "tarot-10-wheel-of-fortune",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -134244880
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-11-justice.svg",
+    "name": "tarot-11-justice",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 991788793
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-12-the-hanged-man.svg",
+    "name": "tarot-12-the-hanged-man",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 543023211
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-13-death.svg",
+    "name": "tarot-13-death",
+    "tags": [
+      "tarot",
+      "death"
+    ],
+    "hash": 882033488
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-14-temperance.svg",
+    "name": "tarot-14-temperance",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -1216418305
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-15-the-devil.svg",
+    "name": "tarot-15-the-devil",
+    "tags": [
+      "tarot",
+      "creature"
+    ],
+    "hash": 725674490
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-16-the-tower.svg",
+    "name": "tarot-16-the-tower",
+    "tags": [
+      "tarot",
+      "building"
+    ],
+    "hash": 110521036
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-17-the-star.svg",
+    "name": "tarot-17-the-star",
+    "tags": [
+      "star",
+      "tarot"
+    ],
+    "hash": 1157277690
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-18-the-moon.svg",
+    "name": "tarot-18-the-moon",
+    "tags": [
+      "tarot",
+      "space"
+    ],
+    "hash": -960645432
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-19-the-sun.svg",
+    "name": "tarot-19-the-sun",
+    "tags": [
+      "star",
+      "tarot"
+    ],
+    "hash": 1567411026
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-20-judgement.svg",
+    "name": "tarot-20-judgement",
+    "tags": [
+      "tarot"
+    ],
+    "hash": 2066523501
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tarot-21-the-world.svg",
+    "name": "tarot-21-the-world",
+    "tags": [
+      "tarot"
+    ],
+    "hash": -430310033
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tesla-coil.svg",
+    "name": "tesla-coil",
+    "tags": [
+      "energy"
+    ],
+    "hash": 848283177
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/test-tube-held.svg",
+    "name": "test-tube-held",
+    "tags": [
+      "hand",
+      "chemical",
+      "glass"
+    ],
+    "hash": -1882192889
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/test-tube-rack.svg",
+    "name": "test-tube-rack",
+    "tags": [
+      "chemical",
+      "glass"
+    ],
+    "hash": -1140203863
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/toothbrush.svg",
+    "name": "toothbrush",
+    "tags": [
+      "mouth"
+    ],
+    "hash": -794216554
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/treehouse.svg",
+    "name": "treehouse",
+    "tags": [
+      "building",
+      "wood"
+    ],
+    "hash": 528326474
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/trombone.svg",
+    "name": "trombone",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 1738349636
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/tuba.svg",
+    "name": "tuba",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -412086236
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/venus-flytrap.svg",
+    "name": "venus-flytrap",
+    "tags": [
+      "plant",
+      "trap"
+    ],
+    "hash": -765970472
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/vhs.svg",
+    "name": "vhs",
+    "tags": [
+      "electronic"
+    ],
+    "hash": 18308873
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/warlord-helmet.svg",
+    "name": "warlord-helmet",
+    "tags": [
+      "hat"
+    ],
+    "hash": 2045683713
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/water-mill.svg",
+    "name": "water-mill",
+    "tags": [
+      "building",
+      "liquid",
+      "energy"
+    ],
+    "hash": 586364214
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/willow-tree.svg",
+    "name": "willow-tree",
+    "tags": [
+      "wood"
+    ],
+    "hash": -2070022823
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/windchimes.svg",
+    "name": "windchimes",
+    "tags": [
+      "sound"
+    ],
+    "hash": -671499165
+  },
+  {
+    "path": "public/app/assets/icons/caro-asercion/originals/svg/000000/transparent/wok.svg",
+    "name": "wok",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": 1098828443
+  },
+  {
     "path": "public/app/assets/icons/cathelineau/originals/svg/000000/transparent/annexation.svg",
     "name": "annexation",
     "tags": [
@@ -757,6 +1830,14 @@ const gameIcons = [
     "hash": -728074964
   },
   {
+    "path": "public/app/assets/icons/catsu/originals/svg/000000/transparent/broken-arrow.svg",
+    "name": "broken-arrow",
+    "tags": [
+      "arrow"
+    ],
+    "hash": -1525552553
+  },
+  {
     "path": "public/app/assets/icons/darkzaitzev/originals/svg/000000/transparent/acrobatic.svg",
     "name": "acrobatic",
     "tags": [
@@ -770,7 +1851,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/darkzaitzev/originals/svg/000000/transparent/apothecary.svg",
     "name": "apothecary",
     "tags": [
-      "kitchenware"
+      "kitchenware",
+      "life"
     ],
     "hash": 1903804007
   },
@@ -836,7 +1918,8 @@ const gameIcons = [
     "tags": [
       "fish",
       "food",
-      "stone-age"
+      "stone-age",
+      "meat"
     ],
     "hash": -2040951081
   },
@@ -855,7 +1938,8 @@ const gameIcons = [
     "name": "fried-fish",
     "tags": [
       "fish",
-      "food"
+      "food",
+      "meat"
     ],
     "hash": 1874919162
   },
@@ -952,7 +2036,8 @@ const gameIcons = [
     "name": "robber-hand",
     "tags": [
       "hand",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": -757259123
   },
@@ -1058,320 +2143,475 @@ const gameIcons = [
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-eight-faces-eight.svg",
     "name": "dice-eight-faces-eight",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1166550027
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-five.svg",
     "name": "dice-six-faces-five",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -878624401
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-four.svg",
     "name": "dice-six-faces-four",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 134807011
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-one.svg",
     "name": "dice-six-faces-one",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1573339573
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-six.svg",
     "name": "dice-six-faces-six",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 702788145
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-three.svg",
     "name": "dice-six-faces-three",
-    "tags": [],
+    "tags": [
+      "board",
+      "dice"
+    ],
     "hash": -1951233363
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-six-faces-two.svg",
     "name": "dice-six-faces-two",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1982788251
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/dice-twenty-faces-twenty.svg",
     "name": "dice-twenty-faces-twenty",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -1506597099
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-five.svg",
     "name": "perspective-dice-five",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 658240732
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-four.svg",
     "name": "perspective-dice-four",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1671672144
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-one.svg",
     "name": "perspective-dice-one",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 2038557864
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-five.svg",
     "name": "perspective-dice-six-faces-five",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 947113566
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-four.svg",
     "name": "perspective-dice-six-faces-four",
-    "tags": [],
+    "tags": [
+      "board",
+      "dice"
+    ],
     "hash": 1960544978
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-one.svg",
     "name": "perspective-dice-six-faces-one",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1493687014
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-random.svg",
     "name": "perspective-dice-six-faces-random",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -1232218513
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-six.svg",
     "name": "perspective-dice-six-faces-six",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 623135586
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-three.svg",
     "name": "perspective-dice-six-faces-three",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -1187931234
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six-faces-two.svg",
     "name": "perspective-dice-six-faces-two",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1903135692
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-six.svg",
     "name": "perspective-dice-six",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": 1168006436
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-three.svg",
     "name": "perspective-dice-three",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -1553054496
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/perspective-dice-two.svg",
     "name": "perspective-dice-two",
-    "tags": [],
+    "tags": [
+      "dice"
+    ],
     "hash": -1846960754
   },
   {
     "path": "public/app/assets/icons/delapouite/dice/svg/000000/transparent/rolling-dice-cup.svg",
     "name": "rolling-dice-cup",
-    "tags": [],
+    "tags": [
+      "board",
+      "dice"
+    ],
     "hash": -1430019177
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/deshret-red-crown.svg",
     "name": "deshret-red-crown",
-    "tags": [],
+    "tags": [
+      "egypt",
+      "hat"
+    ],
     "hash": -322950550
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/egyptian-pyramids.svg",
     "name": "egyptian-pyramids",
-    "tags": [],
+    "tags": [
+      "building",
+      "egypt"
+    ],
     "hash": 556952454
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/eye-of-horus.svg",
     "name": "eye-of-horus",
-    "tags": [],
+    "tags": [
+      "symbol",
+      "eye",
+      "egypt"
+    ],
     "hash": 1493831658
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/fez.svg",
     "name": "fez",
-    "tags": [],
+    "tags": [
+      "egypt",
+      "hat"
+    ],
     "hash": 1549514956
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/hedjet-white-crown.svg",
     "name": "hedjet-white-crown",
-    "tags": [],
+    "tags": [
+      "egypt",
+      "hat"
+    ],
     "hash": 1458570707
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/palm-tree.svg",
     "name": "palm-tree",
-    "tags": [],
+    "tags": [
+      "pirate",
+      "egypt",
+      "plant",
+      "wood"
+    ],
     "hash": -679680182
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/pharoah.svg",
     "name": "pharoah",
-    "tags": [],
+    "tags": [
+      "egypt",
+      "statue",
+      "mask"
+    ],
     "hash": -1231232322
   },
   {
     "path": "public/app/assets/icons/delapouite/egypt/svg/000000/transparent/pschent-double-crown.svg",
     "name": "pschent-double-crown",
-    "tags": [],
+    "tags": [
+      "egypt",
+      "hat"
+    ],
     "hash": -1546936800
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/anticlockwise-rotation.svg",
     "name": "anticlockwise-rotation",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 763538902
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/arrow-cursor.svg",
     "name": "arrow-cursor",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": -183598571
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/chart.svg",
     "name": "chart",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow",
+      "rank"
+    ],
     "hash": -336440849
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/checklist.svg",
     "name": "checklist",
-    "tags": [],
+    "tags": [
+      "gui"
+    ],
     "hash": 94429751
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/clockwise-rotation.svg",
     "name": "clockwise-rotation",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 792799860
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/contract.svg",
     "name": "contract",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": -1658141683
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/database.svg",
     "name": "database",
-    "tags": [],
+    "tags": [
+      "gui",
+      "container"
+    ],
     "hash": -714709002
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/expand.svg",
     "name": "expand",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 1253436117
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/histogram.svg",
     "name": "histogram",
-    "tags": [],
+    "tags": [
+      "gui",
+      "rank"
+    ],
     "hash": 435028725
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/horizontal-flip.svg",
     "name": "horizontal-flip",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 560723143
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/load.svg",
     "name": "load",
-    "tags": [],
+    "tags": [
+      "gui",
+      "electronic"
+    ],
     "hash": -1819576223
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/move.svg",
     "name": "move",
-    "tags": [],
+    "tags": [
+      "cross",
+      "gui",
+      "arrow"
+    ],
     "hash": 525369804
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/phone.svg",
     "name": "phone",
-    "tags": [],
+    "tags": [
+      "gui",
+      "sound"
+    ],
     "hash": 1348235135
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/plain-arrow.svg",
     "name": "plain-arrow",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 1215793175
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/position-marker.svg",
     "name": "position-marker",
-    "tags": [],
+    "tags": [
+      "gui",
+      "map"
+    ],
     "hash": -1340659281
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/save.svg",
     "name": "save",
-    "tags": [],
+    "tags": [
+      "gui",
+      "electronic",
+      "video-game"
+    ],
     "hash": -1442819720
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/shopping-cart.svg",
     "name": "shopping-cart",
-    "tags": [],
+    "tags": [
+      "gui"
+    ],
     "hash": 1506303990
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/speaker-off.svg",
     "name": "speaker-off",
-    "tags": [],
+    "tags": [
+      "gui",
+      "sound"
+    ],
     "hash": 893315826
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/speaker.svg",
     "name": "speaker",
-    "tags": [],
+    "tags": [
+      "gui",
+      "sound"
+    ],
     "hash": -1779570992
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/thumb-down.svg",
     "name": "thumb-down",
-    "tags": [],
+    "tags": [
+      "gui",
+      "hand"
+    ],
     "hash": 341378164
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/thumb-up.svg",
     "name": "thumb-up",
-    "tags": [],
+    "tags": [
+      "gui",
+      "hand"
+    ],
     "hash": -1887375123
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/transform.svg",
     "name": "transform",
-    "tags": [],
+    "tags": [
+      "gui",
+      "symbol"
+    ],
     "hash": -1023137539
   },
   {
     "path": "public/app/assets/icons/delapouite/gui/svg/000000/transparent/vertical-flip.svg",
     "name": "vertical-flip",
-    "tags": [],
+    "tags": [
+      "gui",
+      "arrow"
+    ],
     "hash": 740356213
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/3d-glasses.svg",
+    "name": "3d-glasses",
+    "tags": [
+      "eye",
+      "cinema",
+      "glass"
+    ],
+    "hash": 492207600
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/3d-hammer.svg",
@@ -1408,11 +2648,29 @@ const gameIcons = [
     "hash": -1252412829
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/abbot-meeple.svg",
+    "name": "abbot-meeple",
+    "tags": [
+      "board",
+      "body"
+    ],
+    "hash": 554097957
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/abdominal-armor.svg",
+    "name": "abdominal-armor",
+    "tags": [
+      "armor"
+    ],
+    "hash": 1373097837
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/achilles-heel.svg",
     "name": "achilles-heel",
     "tags": [
       "arrow",
-      "boot"
+      "boot",
+      "greek-roman"
     ],
     "hash": -1177322038
   },
@@ -1421,9 +2679,18 @@ const gameIcons = [
     "name": "acoustic-megaphone",
     "tags": [
       "electronic",
-      "sound"
+      "sound",
+      "cinema"
     ],
     "hash": -1790932556
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/aero-bike.svg",
+    "name": "aero-bike",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": -402513737
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/africa.svg",
@@ -1432,6 +2699,15 @@ const gameIcons = [
       "map"
     ],
     "hash": 168815228
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/agave.svg",
+    "name": "agave",
+    "tags": [
+      "mexico",
+      "plant"
+    ],
+    "hash": 1857830996
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ages.svg",
@@ -1453,14 +2729,51 @@ const gameIcons = [
     "hash": -18367978
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/air-man.svg",
+    "name": "air-man",
+    "tags": [
+      "head",
+      "robot"
+    ],
+    "hash": -798491071
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/airplane-arrival.svg",
+    "name": "airplane-arrival",
+    "tags": [
+      "vehicle",
+      "sky"
+    ],
+    "hash": -289807488
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/airplane-departure.svg",
+    "name": "airplane-departure",
+    "tags": [
+      "vehicle",
+      "sky"
+    ],
+    "hash": 1998467771
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/airtight-hatch.svg",
     "name": "airtight-hatch",
     "tags": [
       "building",
       "lock",
-      "science-fiction"
+      "science-fiction",
+      "door"
     ],
     "hash": -600316727
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/akhet.svg",
+    "name": "akhet",
+    "tags": [
+      "symbol",
+      "egypt"
+    ],
+    "hash": 1683853463
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/alarm-clock.svg",
@@ -1482,6 +2795,14 @@ const gameIcons = [
     "hash": -1884176598
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/algeria.svg",
+    "name": "algeria",
+    "tags": [
+      "map"
+    ],
+    "hash": 486807819
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/alien-bug.svg",
     "name": "alien-bug",
     "tags": [
@@ -1499,7 +2820,8 @@ const gameIcons = [
       "creature",
       "tentacle",
       "space",
-      "science-fiction"
+      "science-fiction",
+      "egg"
     ],
     "hash": -1603881239
   },
@@ -1559,6 +2881,15 @@ const gameIcons = [
     "hash": 662218018
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/american-football-player.svg",
+    "name": "american-football-player",
+    "tags": [
+      "armor",
+      "sport"
+    ],
+    "hash": -609951338
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/american-shield.svg",
     "name": "american-shield",
     "tags": [
@@ -1579,12 +2910,29 @@ const gameIcons = [
     "hash": -268311644
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ample-dress.svg",
+    "name": "ample-dress",
+    "tags": [
+      "clothing"
+    ],
+    "hash": 1897054353
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/anarchy.svg",
     "name": "anarchy",
     "tags": [
       "symbol"
     ],
     "hash": -1198814400
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ancient-columns.svg",
+    "name": "ancient-columns",
+    "tags": [
+      "building",
+      "greek-roman"
+    ],
+    "hash": -471731918
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ancient-ruins.svg",
@@ -1595,6 +2943,15 @@ const gameIcons = [
       "greek-roman"
     ],
     "hash": 1093074144
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ancient-screw.svg",
+    "name": "ancient-screw",
+    "tags": [
+      "machine",
+      "zelda"
+    ],
+    "hash": 1418402281
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ancient-sword.svg",
@@ -1683,6 +3040,23 @@ const gameIcons = [
     "hash": 2093352230
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/apollo-capsule.svg",
+    "name": "apollo-capsule",
+    "tags": [
+      "vehicle",
+      "space"
+    ],
+    "hash": -522728271
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/apple-core.svg",
+    "name": "apple-core",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -987749324
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/aquarium.svg",
     "name": "aquarium",
     "tags": [
@@ -1706,7 +3080,9 @@ const gameIcons = [
     "tags": [
       "building",
       "liquid",
-      "greek-roman"
+      "greek-roman",
+      "bridge",
+      "france"
     ],
     "hash": -1684422524
   },
@@ -1715,7 +3091,8 @@ const gameIcons = [
     "name": "arabic-door",
     "tags": [
       "building",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": -269284839
   },
@@ -1723,9 +3100,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/arc-triomphe.svg",
     "name": "arc-triomphe",
     "tags": [
-      "building"
+      "building",
+      "door",
+      "france"
     ],
     "hash": 1983144353
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/arch-bridge.svg",
+    "name": "arch-bridge",
+    "tags": [
+      "bridge"
+    ],
+    "hash": -892016054
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/archer.svg",
@@ -1735,6 +3122,22 @@ const gameIcons = [
       "sport"
     ],
     "hash": -1232698619
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/archive-register.svg",
+    "name": "archive-register",
+    "tags": [
+      "book"
+    ],
+    "hash": 431788624
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/archive-research.svg",
+    "name": "archive-research",
+    "tags": [
+      "book"
+    ],
+    "hash": -2138838712
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/aries.svg",
@@ -1749,7 +3152,8 @@ const gameIcons = [
     "name": "arm-bandage",
     "tags": [
       "blood",
-      "body"
+      "body",
+      "life"
     ],
     "hash": 1038569763
   },
@@ -1758,7 +3162,8 @@ const gameIcons = [
     "name": "arm-sling",
     "tags": [
       "blood",
-      "body"
+      "body",
+      "life"
     ],
     "hash": 123581090
   },
@@ -1766,7 +3171,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/arm.svg",
     "name": "arm",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": -845141562
   },
@@ -1774,16 +3180,26 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/armadillo.svg",
     "name": "armadillo",
     "tags": [
-      "mammal"
+      "mammal",
+      "armor"
     ],
     "hash": 1516003791
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/armor-cuisses.svg",
+    "name": "armor-cuisses",
+    "tags": [
+      "armor"
+    ],
+    "hash": -1968173023
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/armor-downgrade.svg",
     "name": "armor-downgrade",
     "tags": [
       "armor",
-      "shield"
+      "shield",
+      "rank"
     ],
     "hash": -1264446127
   },
@@ -1801,9 +3217,18 @@ const gameIcons = [
     "name": "armor-upgrade",
     "tags": [
       "armor",
-      "shield"
+      "shield",
+      "rank"
     ],
     "hash": -230615816
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/armored-boomerang.svg",
+    "name": "armored-boomerang",
+    "tags": [
+      "weapon"
+    ],
+    "hash": 571138557
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/arrest.svg",
@@ -1825,6 +3250,15 @@ const gameIcons = [
     "hash": -1743829860
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/arrow-wings.svg",
+    "name": "arrow-wings",
+    "tags": [
+      "wing",
+      "arrow"
+    ],
+    "hash": 1751045742
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ascending-block.svg",
     "name": "ascending-block",
     "tags": [
@@ -1842,6 +3276,15 @@ const gameIcons = [
       "ninja"
     ],
     "hash": -1786954873
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/asparagus.svg",
+    "name": "asparagus",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": 75865565
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/aspergillum.svg",
@@ -1882,6 +3325,14 @@ const gameIcons = [
     "hash": -671115403
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/atom-core.svg",
+    "name": "atom-core",
+    "tags": [
+      "chemical"
+    ],
+    "hash": 1700942725
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/attached-shield.svg",
     "name": "attached-shield",
     "tags": [
@@ -1889,6 +3340,15 @@ const gameIcons = [
       "shield"
     ],
     "hash": 175305244
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/attack-gauge.svg",
+    "name": "attack-gauge",
+    "tags": [
+      "gui",
+      "weapon"
+    ],
+    "hash": 1276659510
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/audio-cassette.svg",
@@ -1908,6 +3368,24 @@ const gameIcons = [
     "hash": -418267158
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/avocado.svg",
+    "name": "avocado",
+    "tags": [
+      "food",
+      "fruit",
+      "mexico"
+    ],
+    "hash": -281624275
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/avoidance.svg",
+    "name": "avoidance",
+    "tags": [
+      "arrow"
+    ],
+    "hash": 1611820206
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/axe-in-log.svg",
     "name": "axe-in-log",
     "tags": [
@@ -1915,6 +3393,40 @@ const gameIcons = [
       "wood"
     ],
     "hash": 698331069
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/axe-sword.svg",
+    "name": "axe-sword",
+    "tags": [
+      "cross",
+      "axe",
+      "blade"
+    ],
+    "hash": 1226664424
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/aztec-calendar-sun.svg",
+    "name": "aztec-calendar-sun",
+    "tags": [
+      "statue"
+    ],
+    "hash": 2095007187
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/azul-flake.svg",
+    "name": "azul-flake",
+    "tags": [
+      "symbol"
+    ],
+    "hash": -2042363270
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/baby-bottle.svg",
+    "name": "baby-bottle",
+    "tags": [
+      "bottle"
+    ],
+    "hash": -905284217
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/baby-face.svg",
@@ -1946,7 +3458,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/backpack.svg",
     "name": "backpack",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 1568900482
   },
@@ -1955,17 +3468,52 @@ const gameIcons = [
     "name": "backward-time",
     "tags": [
       "arrow",
-      "time"
+      "time",
+      "gui"
     ],
     "hash": 864413537
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bacon.svg",
+    "name": "bacon",
+    "tags": [
+      "meat"
+    ],
+    "hash": -233635891
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bad-breath.svg",
     "name": "bad-breath",
     "tags": [
-      "mouth"
+      "mouth",
+      "zombie"
     ],
     "hash": -1257670102
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bagpipes.svg",
+    "name": "bagpipes",
+    "tags": [
+      "celtic",
+      "musical-instrument"
+    ],
+    "hash": 1513038079
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ball-pyramid.svg",
+    "name": "ball-pyramid",
+    "tags": [
+      "ball"
+    ],
+    "hash": 1023079044
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ballerina-shoes.svg",
+    "name": "ballerina-shoes",
+    "tags": [
+      "boot"
+    ],
+    "hash": 1777018421
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/balloon-dog.svg",
@@ -1996,6 +3544,14 @@ const gameIcons = [
     "hash": -1265557002
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banana-bunch.svg",
+    "name": "banana-bunch",
+    "tags": [
+      "fruit"
+    ],
+    "hash": 2049852346
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banana-peel.svg",
     "name": "banana-peel",
     "tags": [
@@ -2007,6 +3563,14 @@ const gameIcons = [
     "hash": 454631982
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banana-peeled.svg",
+    "name": "banana-peeled",
+    "tags": [
+      "fruit"
+    ],
+    "hash": 373291341
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banana.svg",
     "name": "banana",
     "tags": [
@@ -2016,6 +3580,25 @@ const gameIcons = [
     "hash": -451808793
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bandana.svg",
+    "name": "bandana",
+    "tags": [
+      "pirate",
+      "hat"
+    ],
+    "hash": 1576867689
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bandit.svg",
+    "name": "bandit",
+    "tags": [
+      "head",
+      "western",
+      "hat"
+    ],
+    "hash": 2085103394
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banging-gavel.svg",
     "name": "banging-gavel",
     "tags": [
@@ -2023,6 +3606,14 @@ const gameIcons = [
       "police"
     ],
     "hash": -2081156086
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/banjo.svg",
+    "name": "banjo",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 796747774
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bank.svg",
@@ -2041,6 +3632,22 @@ const gameIcons = [
       "symbol"
     ],
     "hash": 237902640
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/baobab.svg",
+    "name": "baobab",
+    "tags": [
+      "wood"
+    ],
+    "hash": 1807249781
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bar-stool.svg",
+    "name": "bar-stool",
+    "tags": [
+      "household"
+    ],
+    "hash": -638168005
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/barbarian.svg",
@@ -2091,6 +3698,15 @@ const gameIcons = [
     "hash": 492996043
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/barrel-leak.svg",
+    "name": "barrel-leak",
+    "tags": [
+      "liquid",
+      "container"
+    ],
+    "hash": -190276204
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/barrel.svg",
     "name": "barrel",
     "tags": [
@@ -2105,7 +3721,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/barricade.svg",
     "name": "barricade",
     "tags": [
-      "building"
+      "building",
+      "france"
     ],
     "hash": 157437907
   },
@@ -2113,9 +3730,18 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/barrier.svg",
     "name": "barrier",
     "tags": [
-      "building"
+      "building",
+      "door"
     ],
     "hash": -165342303
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/base-dome.svg",
+    "name": "base-dome",
+    "tags": [
+      "building"
+    ],
+    "hash": -766097463
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/baseball-bat.svg",
@@ -2134,6 +3760,15 @@ const gameIcons = [
       "sport"
     ],
     "hash": 1725625246
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/basket.svg",
+    "name": "basket",
+    "tags": [
+      "bag",
+      "container"
+    ],
+    "hash": -282704952
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/basketball-ball.svg",
@@ -2162,13 +3797,30 @@ const gameIcons = [
     "hash": 2095469282
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/basset-hound-head.svg",
+    "name": "basset-hound-head",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -287116974
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bastet.svg",
     "name": "bastet",
     "tags": [
       "mammal",
-      "egypt"
+      "egypt",
+      "statue"
     ],
     "hash": -885106415
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bat-leth.svg",
+    "name": "bat-leth",
+    "tags": [
+      "blade"
+    ],
+    "hash": -21136409
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bat-mask.svg",
@@ -2189,12 +3841,28 @@ const gameIcons = [
     "hash": -437868801
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bathtub.svg",
+    "name": "bathtub",
+    "tags": [
+      "household"
+    ],
+    "hash": 1882377880
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/battle-mech.svg",
     "name": "battle-mech",
     "tags": [
       "robot"
     ],
     "hash": -1334749092
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/beach-bag.svg",
+    "name": "beach-bag",
+    "tags": [
+      "bag"
+    ],
+    "hash": -1496621048
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/beach-ball.svg",
@@ -2236,6 +3904,14 @@ const gameIcons = [
     "hash": 1522609731
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/beaver.svg",
+    "name": "beaver",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 942355687
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bed-lamp.svg",
     "name": "bed-lamp",
     "tags": [
@@ -2272,6 +3948,15 @@ const gameIcons = [
     "hash": -416339475
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/beer-horn.svg",
+    "name": "beer-horn",
+    "tags": [
+      "liquid",
+      "viking"
+    ],
+    "hash": -589195414
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/beet.svg",
     "name": "beet",
     "tags": [
@@ -2290,11 +3975,31 @@ const gameIcons = [
     "hash": -234199827
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bell-pepper.svg",
+    "name": "bell-pepper",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": 1369044374
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bellows.svg",
+    "name": "bellows",
+    "tags": [
+      "smoke",
+      "tool",
+      "fire"
+    ],
+    "hash": 982771474
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/belt-armor.svg",
     "name": "belt-armor",
     "tags": [
       "armor",
-      "metal"
+      "metal",
+      "robot"
     ],
     "hash": 1167017599
   },
@@ -2304,7 +4009,8 @@ const gameIcons = [
     "tags": [
       "food",
       "fruit",
-      "stone-age"
+      "stone-age",
+      "ball"
     ],
     "hash": 676607581
   },
@@ -2321,7 +4027,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/biceps.svg",
     "name": "biceps",
     "tags": [
-      "body"
+      "body",
+      "anatomy",
+      "sport"
     ],
     "hash": -393690706
   },
@@ -2339,7 +4047,8 @@ const gameIcons = [
     "name": "bindle",
     "tags": [
       "container",
-      "stone-age"
+      "stone-age",
+      "bag"
     ],
     "hash": 582404216
   },
@@ -2354,11 +4063,38 @@ const gameIcons = [
     "hash": 1584956210
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bird-cage.svg",
+    "name": "bird-cage",
+    "tags": [
+      "bird",
+      "trap"
+    ],
+    "hash": 805294266
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bird-house.svg",
+    "name": "bird-house",
+    "tags": [
+      "bird",
+      "building"
+    ],
+    "hash": 1661182478
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bird-scepter.svg",
+    "name": "bird-scepter",
+    "tags": [
+      "bird"
+    ],
+    "hash": -1639666380
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bison.svg",
     "name": "bison",
     "tags": [
       "mammal",
-      "stone-age"
+      "stone-age",
+      "western"
     ],
     "hash": 2139101909
   },
@@ -2367,15 +4103,25 @@ const gameIcons = [
     "name": "black-belt",
     "tags": [
       "clothing",
-      "ninja"
+      "ninja",
+      "string"
     ],
     "hash": 1961775259
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/black-bridge.svg",
+    "name": "black-bridge",
+    "tags": [
+      "bridge"
+    ],
+    "hash": 1416458649
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/black-knight-helm.svg",
     "name": "black-knight-helm",
     "tags": [
-      "hat"
+      "hat",
+      "armor"
     ],
     "hash": 1582372890
   },
@@ -2395,6 +4141,15 @@ const gameIcons = [
       "tool"
     ],
     "hash": 1458057318
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/blanket.svg",
+    "name": "blanket",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": 1730511597
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/blindfold.svg",
@@ -2422,6 +4177,15 @@ const gameIcons = [
       "ninja"
     ],
     "hash": -695951153
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boat-engine.svg",
+    "name": "boat-engine",
+    "tags": [
+      "machine",
+      "boat"
+    ],
+    "hash": -824312487
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boat-fishing.svg",
@@ -2457,7 +4221,8 @@ const gameIcons = [
     "name": "body-balance",
     "tags": [
       "body",
-      "circus"
+      "circus",
+      "sport"
     ],
     "hash": -630452941
   },
@@ -2466,7 +4231,8 @@ const gameIcons = [
     "name": "body-height",
     "tags": [
       "arrow",
-      "body"
+      "body",
+      "rank"
     ],
     "hash": -1008736228
   },
@@ -2483,7 +4249,8 @@ const gameIcons = [
     "name": "bolt-bomb",
     "tags": [
       "bomb",
-      "lightning"
+      "lightning",
+      "energy"
     ],
     "hash": -1406308284
   },
@@ -2492,9 +4259,19 @@ const gameIcons = [
     "name": "bolt-cutter",
     "tags": [
       "metal",
-      "tool"
+      "tool",
+      "lock"
     ],
     "hash": -1317350719
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bolt-drop.svg",
+    "name": "bolt-drop",
+    "tags": [
+      "liquid",
+      "energy"
+    ],
+    "hash": 517043729
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bolt-spell-cast.svg",
@@ -2521,7 +4298,8 @@ const gameIcons = [
     "tags": [
       "blade",
       "weapon",
-      "stone-age"
+      "stone-age",
+      "bone"
     ],
     "hash": 114865481
   },
@@ -2557,9 +4335,29 @@ const gameIcons = [
     "name": "bookshelf",
     "tags": [
       "book",
-      "household"
+      "household",
+      "office"
     ],
     "hash": -1144444213
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boombox.svg",
+    "name": "boombox",
+    "tags": [
+      "electronic",
+      "sound"
+    ],
+    "hash": 755989098
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boomerang-cross.svg",
+    "name": "boomerang-cross",
+    "tags": [
+      "cross",
+      "vampire",
+      "weapon"
+    ],
+    "hash": -383671905
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boomerang.svg",
@@ -2571,6 +4369,17 @@ const gameIcons = [
       "zelda"
     ],
     "hash": -951543956
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/booze.svg",
+    "name": "booze",
+    "tags": [
+      "liquid",
+      "western",
+      "bottle",
+      "glass"
+    ],
+    "hash": 762623575
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boss-key.svg",
@@ -2628,11 +4437,21 @@ const gameIcons = [
     "hash": -1864341072
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bow-string.svg",
+    "name": "bow-string",
+    "tags": [
+      "weapon",
+      "string"
+    ],
+    "hash": -1759350154
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bow-tie-ribbon.svg",
     "name": "bow-tie-ribbon",
     "tags": [
       "clothing",
-      "rank"
+      "rank",
+      "string"
     ],
     "hash": 1616817816
   },
@@ -2648,7 +4467,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bowels.svg",
     "name": "bowels",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": 2028436132
   },
@@ -2660,6 +4480,14 @@ const gameIcons = [
       "symbol"
     ],
     "hash": 2021819940
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bowling-alley.svg",
+    "name": "bowling-alley",
+    "tags": [
+      "sport"
+    ],
+    "hash": 1489311538
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bowling-pin.svg",
@@ -2688,12 +4516,39 @@ const gameIcons = [
     "hash": -177750173
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/box-unpacking.svg",
+    "name": "box-unpacking",
+    "tags": [
+      "arrow",
+      "container"
+    ],
+    "hash": 1450732120
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/boxing-ring.svg",
+    "name": "boxing-ring",
+    "tags": [
+      "building",
+      "sport"
+    ],
+    "hash": 1880009328
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bracer.svg",
     "name": "bracer",
     "tags": [
       "armor"
     ],
     "hash": -762416607
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/brain-dump.svg",
+    "name": "brain-dump",
+    "tags": [
+      "body",
+      "arrow"
+    ],
+    "hash": -2049211411
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/brain-leak.svg",
@@ -2716,7 +4571,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/brasero.svg",
     "name": "brasero",
     "tags": [
-      "fire"
+      "fire",
+      "greek-roman",
+      "light"
     ],
     "hash": 13054218
   },
@@ -2746,10 +4603,19 @@ const gameIcons = [
     "hash": -1715692946
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bread-slice.svg",
+    "name": "bread-slice",
+    "tags": [
+      "food"
+    ],
+    "hash": 56398695
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bread.svg",
     "name": "bread",
     "tags": [
-      "food"
+      "food",
+      "france"
     ],
     "hash": 694332770
   },
@@ -2770,7 +4636,8 @@ const gameIcons = [
     "tags": [
       "block",
       "building",
-      "stone"
+      "stone",
+      "super-mario"
     ],
     "hash": -84105256
   },
@@ -2778,9 +4645,18 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/briefcase.svg",
     "name": "briefcase",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 1161078804
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/broccoli.svg",
+    "name": "broccoli",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -1083662705
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/broken-axe.svg",
@@ -2829,12 +4705,59 @@ const gameIcons = [
     "hash": -1740600128
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/buffalo-head.svg",
+    "name": "buffalo-head",
+    "tags": [
+      "mammal",
+      "western"
+    ],
+    "hash": 1029468094
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bug-net.svg",
+    "name": "bug-net",
+    "tags": [
+      "insect",
+      "zelda",
+      "trap"
+    ],
+    "hash": -1243913170
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bulgaria.svg",
+    "name": "bulgaria",
+    "tags": [
+      "map"
+    ],
+    "hash": -1146277479
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bulldozer.svg",
     "name": "bulldozer",
     "tags": [
-      "vehicle"
+      "vehicle",
+      "farm"
     ],
     "hash": -1840371981
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bullet-bill.svg",
+    "name": "bullet-bill",
+    "tags": [
+      "creature",
+      "super-mario"
+    ],
+    "hash": 1319924316
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bullet-impacts.svg",
+    "name": "bullet-impacts",
+    "tags": [
+      "western",
+      "explosion",
+      "gun"
+    ],
+    "hash": 146293284
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bully-minion.svg",
@@ -2845,12 +4768,37 @@ const gameIcons = [
     "hash": 1724429279
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bunk-beds.svg",
+    "name": "bunk-beds",
+    "tags": [
+      "household"
+    ],
+    "hash": 1310809433
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/buoy.svg",
     "name": "buoy",
     "tags": [
       "sea"
     ],
     "hash": -194766081
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/burning-forest.svg",
+    "name": "burning-forest",
+    "tags": [
+      "fire",
+      "wood"
+    ],
+    "hash": -625474311
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bus-doors.svg",
+    "name": "bus-doors",
+    "tags": [
+      "door"
+    ],
+    "hash": 1456783202
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/bus.svg",
@@ -2861,12 +4809,30 @@ const gameIcons = [
     "hash": 133790698
   },
   {
-    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/butter.svg",
-    "name": "butter",
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/butter-toast.svg",
+    "name": "butter-toast",
     "tags": [
       "food"
     ],
+    "hash": -2046937316
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/butter.svg",
+    "name": "butter",
+    "tags": [
+      "food",
+      "kitchenware"
+    ],
     "hash": -933494014
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/butterfly-flower.svg",
+    "name": "butterfly-flower",
+    "tags": [
+      "insect",
+      "plant"
+    ],
+    "hash": 1374782071
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/butterfly-knife.svg",
@@ -2883,7 +4849,8 @@ const gameIcons = [
       "action",
       "electronic",
       "hand",
-      "gui"
+      "gui",
+      "video-game"
     ],
     "hash": 1277965518
   },
@@ -2901,9 +4868,46 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/byzantin-temple.svg",
     "name": "byzantin-temple",
     "tags": [
-      "building"
+      "building",
+      "civilization"
     ],
     "hash": 699728219
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cabbage.svg",
+    "name": "cabbage",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": 607170059
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cable-stayed-bridge.svg",
+    "name": "cable-stayed-bridge",
+    "tags": [
+      "bridge"
+    ],
+    "hash": -1520391400
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cactus-pot.svg",
+    "name": "cactus-pot",
+    "tags": [
+      "mexico",
+      "plant"
+    ],
+    "hash": -390623945
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cactus-tap.svg",
+    "name": "cactus-tap",
+    "tags": [
+      "liquid",
+      "western",
+      "plant"
+    ],
+    "hash": -1540078715
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cactus.svg",
@@ -2911,7 +4915,8 @@ const gameIcons = [
     "tags": [
       "plant",
       "spike",
-      "western"
+      "western",
+      "mexico"
     ],
     "hash": 1555328687
   },
@@ -2958,16 +4963,34 @@ const gameIcons = [
     "name": "calavera",
     "tags": [
       "mask",
-      "skull"
+      "skull",
+      "mexico"
     ],
     "hash": -1928753293
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/calculator.svg",
+    "name": "calculator",
+    "tags": [
+      "electronic"
+    ],
+    "hash": 706826500
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/calendar-half-year.svg",
+    "name": "calendar-half-year",
+    "tags": [
+      "office"
+    ],
+    "hash": 629752010
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/calendar.svg",
     "name": "calendar",
     "tags": [
       "gui",
-      "time"
+      "time",
+      "office"
     ],
     "hash": 1310250560
   },
@@ -2976,7 +4999,8 @@ const gameIcons = [
     "name": "caltrops",
     "tags": [
       "spike",
-      "trap"
+      "trap",
+      "world-wars"
     ],
     "hash": -47489176
   },
@@ -3017,6 +5041,15 @@ const gameIcons = [
       "egypt"
     ],
     "hash": -2044126688
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/camp-cooking-pot.svg",
+    "name": "camp-cooking-pot",
+    "tags": [
+      "kitchenware",
+      "fire"
+    ],
+    "hash": -1277418664
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/camping-tent.svg",
@@ -3063,14 +5096,42 @@ const gameIcons = [
     "hash": 1605022592
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/canned-fish.svg",
+    "name": "canned-fish",
+    "tags": [
+      "fish",
+      "food",
+      "container"
+    ],
+    "hash": 1447338962
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/canoe.svg",
     "name": "canoe",
     "tags": [
       "boat",
       "sea",
-      "western"
+      "western",
+      "sport"
     ],
     "hash": -876796144
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cantua.svg",
+    "name": "cantua",
+    "tags": [
+      "plant"
+    ],
+    "hash": -765217486
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cape-armor.svg",
+    "name": "cape-armor",
+    "tags": [
+      "clothing",
+      "armor"
+    ],
+    "hash": -759098809
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cape.svg",
@@ -3099,6 +5160,23 @@ const gameIcons = [
     "hash": 1062119864
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-battery.svg",
+    "name": "car-battery",
+    "tags": [
+      "energy"
+    ],
+    "hash": 2040028286
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-door.svg",
+    "name": "car-door",
+    "tags": [
+      "door",
+      "vehicle"
+    ],
+    "hash": -405415799
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-key.svg",
     "name": "car-key",
     "tags": [
@@ -3108,12 +5186,30 @@ const gameIcons = [
     "hash": -175650480
   },
   {
-    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-wheel.svg",
-    "name": "car-wheel",
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-seat.svg",
+    "name": "car-seat",
     "tags": [
       "vehicle"
     ],
+    "hash": -717127840
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/car-wheel.svg",
+    "name": "car-wheel",
+    "tags": [
+      "vehicle",
+      "ball"
+    ],
     "hash": 418264460
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/carabiner.svg",
+    "name": "carabiner",
+    "tags": [
+      "tool",
+      "metal"
+    ],
+    "hash": -762715151
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/carambola.svg",
@@ -3131,6 +5227,15 @@ const gameIcons = [
       "vehicle"
     ],
     "hash": 1304104288
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/caravel.svg",
+    "name": "caravel",
+    "tags": [
+      "boat",
+      "sea"
+    ],
+    "hash": 1416773850
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/card-burn.svg",
@@ -3158,12 +5263,36 @@ const gameIcons = [
     "hash": -785965576
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cardboard-box-closed.svg",
+    "name": "cardboard-box-closed",
+    "tags": [
+      "container"
+    ],
+    "hash": 1171791239
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cardboard-box.svg",
     "name": "cardboard-box",
     "tags": [
       "container"
     ],
     "hash": -1942976578
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cargo-crate.svg",
+    "name": "cargo-crate",
+    "tags": [
+      "container"
+    ],
+    "hash": -1359797540
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cargo-ship.svg",
+    "name": "cargo-ship",
+    "tags": [
+      "boat"
+    ],
+    "hash": 1040130607
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/carnival-mask.svg",
@@ -3182,6 +5311,15 @@ const gameIcons = [
       "super-mario"
     ],
     "hash": 2006191915
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/carousel.svg",
+    "name": "carousel",
+    "tags": [
+      "toy",
+      "building"
+    ],
+    "hash": -912106654
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/carrot.svg",
@@ -3242,7 +5380,8 @@ const gameIcons = [
     "tags": [
       "nature",
       "stone",
-      "stone-age"
+      "stone-age",
+      "door"
     ],
     "hash": 979055200
   },
@@ -3282,6 +5421,24 @@ const gameIcons = [
     "hash": 325231984
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cellar-barrels.svg",
+    "name": "cellar-barrels",
+    "tags": [
+      "france",
+      "container",
+      "farm"
+    ],
+    "hash": 1126132309
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/centaur-heart.svg",
+    "name": "centaur-heart",
+    "tags": [
+      "heart"
+    ],
+    "hash": -297424711
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/centaur.svg",
     "name": "centaur",
     "tags": [
@@ -3290,6 +5447,23 @@ const gameIcons = [
       "greek-roman"
     ],
     "hash": 1325127808
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/centurion-helmet.svg",
+    "name": "centurion-helmet",
+    "tags": [
+      "greek-roman",
+      "hat"
+    ],
+    "hash": -1957800871
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ceremonial-mask.svg",
+    "name": "ceremonial-mask",
+    "tags": [
+      "mask"
+    ],
+    "hash": 2077379078
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chainsaw.svg",
@@ -3303,6 +5477,14 @@ const gameIcons = [
     "hash": 1275561866
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chakram.svg",
+    "name": "chakram",
+    "tags": [
+      "blade"
+    ],
+    "hash": 1582727769
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chalk-outline-murder.svg",
     "name": "chalk-outline-murder",
     "tags": [
@@ -3314,6 +5496,40 @@ const gameIcons = [
     "hash": 1451345638
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/champagne-cork.svg",
+    "name": "champagne-cork",
+    "tags": [
+      "bottle",
+      "rank"
+    ],
+    "hash": -616300360
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/champions.svg",
+    "name": "champions",
+    "tags": [
+      "rank",
+      "sport"
+    ],
+    "hash": -122365292
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chanterelles.svg",
+    "name": "chanterelles",
+    "tags": [
+      "mushroom"
+    ],
+    "hash": 2126987238
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/character.svg",
+    "name": "character",
+    "tags": [
+      "body"
+    ],
+    "hash": -1745881837
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/charging-bull.svg",
     "name": "charging-bull",
     "tags": [
@@ -3321,6 +5537,15 @@ const gameIcons = [
       "mammal"
     ],
     "hash": 852507609
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/charging.svg",
+    "name": "charging",
+    "tags": [
+      "electronic",
+      "energy"
+    ],
+    "hash": -1349096461
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chart.svg",
@@ -3331,6 +5556,24 @@ const gameIcons = [
       "rank"
     ],
     "hash": -114931384
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chat-bubble.svg",
+    "name": "chat-bubble",
+    "tags": [
+      "gui",
+      "action"
+    ],
+    "hash": -1349490293
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/check-mark.svg",
+    "name": "check-mark",
+    "tags": [
+      "gui",
+      "symbol"
+    ],
+    "hash": 1750652532
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/checkered-flag.svg",
@@ -3403,11 +5646,21 @@ const gameIcons = [
     "hash": -831254805
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chestnut-leaf.svg",
+    "name": "chestnut-leaf",
+    "tags": [
+      "plant",
+      "wood"
+    ],
+    "hash": -427487095
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chicken-oven.svg",
     "name": "chicken-oven",
     "tags": [
       "bird",
-      "food"
+      "food",
+      "meat"
     ],
     "hash": 286444010
   },
@@ -3426,7 +5679,8 @@ const gameIcons = [
     "name": "chili-pepper",
     "tags": [
       "food",
-      "fruit"
+      "fruit",
+      "mexico"
     ],
     "hash": 1417867600
   },
@@ -3442,7 +5696,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chips-bag.svg",
     "name": "chips-bag",
     "tags": [
-      "food"
+      "food",
+      "bag"
     ],
     "hash": 439644236
   },
@@ -3454,6 +5709,23 @@ const gameIcons = [
       "wood"
     ],
     "hash": -1992025288
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/choice.svg",
+    "name": "choice",
+    "tags": [
+      "gui",
+      "action"
+    ],
+    "hash": -473923037
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/chopsticks.svg",
+    "name": "chopsticks",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": -990690069
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/church.svg",
@@ -3490,6 +5762,15 @@ const gameIcons = [
     "hash": -1521713028
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/circle-forest.svg",
+    "name": "circle-forest",
+    "tags": [
+      "nature",
+      "wood"
+    ],
+    "hash": 219770660
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/circle.svg",
     "name": "circle",
     "tags": [
@@ -3497,6 +5778,14 @@ const gameIcons = [
       "gui"
     ],
     "hash": -2120306222
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/circling-fish.svg",
+    "name": "circling-fish",
+    "tags": [
+      "fish"
+    ],
+    "hash": -1460145406
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/city-car.svg",
@@ -3507,6 +5796,14 @@ const gameIcons = [
     "hash": -1747975820
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/clamp.svg",
+    "name": "clamp",
+    "tags": [
+      "tool"
+    ],
+    "hash": -1880464475
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/clapperboard.svg",
     "name": "clapperboard",
     "tags": [
@@ -3514,6 +5811,15 @@ const gameIcons = [
       "cinema"
     ],
     "hash": -289296957
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/classical-knowledge.svg",
+    "name": "classical-knowledge",
+    "tags": [
+      "greek-roman",
+      "book"
+    ],
+    "hash": 1165621592
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/claws.svg",
@@ -3534,6 +5840,44 @@ const gameIcons = [
     "hash": -324643241
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/claymore-explosive.svg",
+    "name": "claymore-explosive",
+    "tags": [
+      "world-wars",
+      "weapon",
+      "bomb"
+    ],
+    "hash": -1635089392
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cleaver.svg",
+    "name": "cleaver",
+    "tags": [
+      "tool",
+      "blade",
+      "spike",
+      "trap"
+    ],
+    "hash": 1282737960
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cleopatra.svg",
+    "name": "cleopatra",
+    "tags": [
+      "head",
+      "egypt"
+    ],
+    "hash": 585931273
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cliff-crossing.svg",
+    "name": "cliff-crossing",
+    "tags": [
+      "bridge"
+    ],
+    "hash": -197791119
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/clockwise-rotation.svg",
     "name": "clockwise-rotation",
     "tags": [
@@ -3546,7 +5890,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/closed-barbute.svg",
     "name": "closed-barbute",
     "tags": [
-      "hat"
+      "hat",
+      "armor"
     ],
     "hash": -352769224
   },
@@ -3555,9 +5900,28 @@ const gameIcons = [
     "name": "closed-doors",
     "tags": [
       "building",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": 1628240102
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cloth-jar.svg",
+    "name": "cloth-jar",
+    "tags": [
+      "bottle",
+      "glass",
+      "kitchenware"
+    ],
+    "hash": -799468974
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/clothes.svg",
+    "name": "clothes",
+    "tags": [
+      "clothing"
+    ],
+    "hash": -397505614
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/clothespin.svg",
@@ -3605,6 +5969,24 @@ const gameIcons = [
     "hash": 825692735
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coa-de-jima.svg",
+    "name": "coa-de-jima",
+    "tags": [
+      "tool"
+    ],
+    "hash": -1813179791
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coal-pile.svg",
+    "name": "coal-pile",
+    "tags": [
+      "steampunk",
+      "mineral",
+      "stone"
+    ],
+    "hash": 32620050
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coal-wagon.svg",
     "name": "coal-wagon",
     "tags": [
@@ -3616,7 +5998,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cobra.svg",
     "name": "cobra",
     "tags": [
-      "reptile"
+      "reptile",
+      "egypt"
     ],
     "hash": 69795855
   },
@@ -3646,6 +6029,31 @@ const gameIcons = [
       "kitchenware"
     ],
     "hash": -529292993
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coffee-pot.svg",
+    "name": "coffee-pot",
+    "tags": [
+      "bottle",
+      "kitchenware"
+    ],
+    "hash": -2044727850
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coiled-nail.svg",
+    "name": "coiled-nail",
+    "tags": [
+      "blade"
+    ],
+    "hash": 2138223615
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coins-pile.svg",
+    "name": "coins-pile",
+    "tags": [
+      "money"
+    ],
+    "hash": -384331617
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coins.svg",
@@ -3678,16 +6086,38 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/colombian-statue.svg",
     "name": "colombian-statue",
     "tags": [
-      "stone"
+      "stone",
+      "statue",
+      "mexico"
     ],
     "hash": 122967425
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/column-vase.svg",
+    "name": "column-vase",
+    "tags": [
+      "greek-roman"
+    ],
+    "hash": 301322686
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/commercial-airplane.svg",
+    "name": "commercial-airplane",
+    "tags": [
+      "wing",
+      "vehicle",
+      "sky"
+    ],
+    "hash": -1663169185
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/compact-disc.svg",
     "name": "compact-disc",
     "tags": [
       "gui",
-      "sound"
+      "sound",
+      "electronic",
+      "office"
     ],
     "hash": 1578819201
   },
@@ -3714,9 +6144,18 @@ const gameIcons = [
     "name": "concrete-bag",
     "tags": [
       "building",
-      "tool"
+      "tool",
+      "bag"
     ],
     "hash": 1555291330
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/confirmed.svg",
+    "name": "confirmed",
+    "tags": [
+      "gui"
+    ],
+    "hash": 792425033
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/confrontation.svg",
@@ -3731,7 +6170,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/congress.svg",
     "name": "congress",
     "tags": [
-      "building"
+      "building",
+      "civilization"
     ],
     "hash": 1994825338
   },
@@ -3749,7 +6189,8 @@ const gameIcons = [
     "name": "contortionist",
     "tags": [
       "body",
-      "circus"
+      "circus",
+      "sport"
     ],
     "hash": 2059269803
   },
@@ -3763,6 +6204,15 @@ const gameIcons = [
     "hash": 260563476
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/control-tower.svg",
+    "name": "control-tower",
+    "tags": [
+      "building",
+      "tower"
+    ],
+    "hash": 1621397123
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/convergence-target.svg",
     "name": "convergence-target",
     "tags": [
@@ -3771,6 +6221,14 @@ const gameIcons = [
       "target"
     ],
     "hash": -978777617
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/converse-shoe.svg",
+    "name": "converse-shoe",
+    "tags": [
+      "boot"
+    ],
+    "hash": 411374959
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/convict.svg",
@@ -3791,12 +6249,37 @@ const gameIcons = [
     "hash": 1073991165
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/conway-life-glider.svg",
+    "name": "conway-life-glider",
+    "tags": [
+      "gui",
+      "board"
+    ],
+    "hash": 592793024
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cook.svg",
+    "name": "cook",
+    "tags": [
+      "body"
+    ],
+    "hash": 505060170
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cookie.svg",
     "name": "cookie",
     "tags": [
       "food"
     ],
     "hash": 1705579878
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cooking-glove.svg",
+    "name": "cooking-glove",
+    "tags": [
+      "hand"
+    ],
+    "hash": 753643984
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cooking-pot.svg",
@@ -3807,12 +6290,50 @@ const gameIcons = [
     "hash": 1220834828
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cooler.svg",
+    "name": "cooler",
+    "tags": [
+      "ice",
+      "container"
+    ],
+    "hash": -1804394568
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/coral.svg",
+    "name": "coral",
+    "tags": [
+      "australia",
+      "plant",
+      "sea"
+    ],
+    "hash": 908416027
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cork-hat.svg",
+    "name": "cork-hat",
+    "tags": [
+      "hat",
+      "australia"
+    ],
+    "hash": 427201781
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/corkscrew.svg",
+    "name": "corkscrew",
+    "tags": [
+      "kitchenware",
+      "france"
+    ],
+    "hash": 105057977
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/corn.svg",
     "name": "corn",
     "tags": [
       "food",
       "plant",
-      "farm"
+      "farm",
+      "mexico"
     ],
     "hash": 593718186
   },
@@ -3842,7 +6363,8 @@ const gameIcons = [
     "name": "coronation",
     "tags": [
       "action",
-      "hat"
+      "hat",
+      "rank"
     ],
     "hash": -1059816654
   },
@@ -3865,6 +6387,23 @@ const gameIcons = [
     "hash": 1048474654
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/corsica.svg",
+    "name": "corsica",
+    "tags": [
+      "map",
+      "france"
+    ],
+    "hash": 1251336740
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cosmic-egg.svg",
+    "name": "cosmic-egg",
+    "tags": [
+      "egg"
+    ],
+    "hash": 1354799898
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cotton-flower.svg",
     "name": "cotton-flower",
     "tags": [
@@ -3878,7 +6417,8 @@ const gameIcons = [
     "name": "covered-jar",
     "tags": [
       "container",
-      "kitchenware"
+      "kitchenware",
+      "bottle"
     ],
     "hash": 863132110
   },
@@ -3911,6 +6451,14 @@ const gameIcons = [
     "hash": 1297028265
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cpu.svg",
+    "name": "cpu",
+    "tags": [
+      "electronic"
+    ],
+    "hash": 879995666
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crafting.svg",
     "name": "crafting",
     "tags": [
@@ -3928,12 +6476,30 @@ const gameIcons = [
     "hash": 4933363
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/credits-currency.svg",
+    "name": "credits-currency",
+    "tags": [
+      "symbol",
+      "money"
+    ],
+    "hash": 2006718438
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crenel-crown.svg",
     "name": "crenel-crown",
     "tags": [
       "hat"
     ],
     "hash": 1405020395
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crescent-staff.svg",
+    "name": "crescent-staff",
+    "tags": [
+      "weapon",
+      "spike"
+    ],
+    "hash": -1617629030
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cricket-bat.svg",
@@ -3959,7 +6525,8 @@ const gameIcons = [
     "tags": [
       "building",
       "lock",
-      "police"
+      "police",
+      "door"
     ],
     "hash": 1474913408
   },
@@ -3967,7 +6534,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/croissant.svg",
     "name": "croissant",
     "tags": [
-      "food"
+      "food",
+      "france"
     ],
     "hash": -2146354680
   },
@@ -3995,7 +6563,8 @@ const gameIcons = [
     "name": "crosscut-saw",
     "tags": [
       "tool",
-      "wood"
+      "wood",
+      "farm"
     ],
     "hash": 984868512
   },
@@ -4008,6 +6577,14 @@ const gameIcons = [
       "target"
     ],
     "hash": -1952559732
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crossroad.svg",
+    "name": "crossroad",
+    "tags": [
+      "map"
+    ],
+    "hash": 1888828874
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crow-nest.svg",
@@ -4026,7 +6603,8 @@ const gameIcons = [
     "tags": [
       "tool",
       "weapon",
-      "zombie"
+      "zombie",
+      "video-game"
     ],
     "hash": -1788617850
   },
@@ -4052,12 +6630,40 @@ const gameIcons = [
     "hash": 1266527896
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crypt-entrance.svg",
+    "name": "crypt-entrance",
+    "tags": [
+      "building",
+      "door",
+      "vampire"
+    ],
+    "hash": 1657141943
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crystal-earrings.svg",
+    "name": "crystal-earrings",
+    "tags": [
+      "jewellery",
+      "mineral"
+    ],
+    "hash": 2036974438
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/crystal-shrine.svg",
     "name": "crystal-shrine",
     "tags": [
       "mineral"
     ],
     "hash": 2080639100
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cuauhtli.svg",
+    "name": "cuauhtli",
+    "tags": [
+      "bird",
+      "mexico"
+    ],
+    "hash": -1502018767
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cube.svg",
@@ -4067,6 +6673,15 @@ const gameIcons = [
       "gui"
     ],
     "hash": 1157394871
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cuckoo-clock.svg",
+    "name": "cuckoo-clock",
+    "tags": [
+      "household",
+      "time"
+    ],
+    "hash": 1276694205
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cupcake.svg",
@@ -4084,6 +6699,15 @@ const gameIcons = [
       "sport"
     ],
     "hash": -1973501064
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/custodian-helmet.svg",
+    "name": "custodian-helmet",
+    "tags": [
+      "police",
+      "hat"
+    ],
+    "hash": -29852370
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/cut-lemon.svg",
@@ -4143,6 +6767,15 @@ const gameIcons = [
     "hash": 1820115484
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dam.svg",
+    "name": "dam",
+    "tags": [
+      "building",
+      "liquid"
+    ],
+    "hash": 1330673914
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dandelion-flower.svg",
     "name": "dandelion-flower",
     "tags": [
@@ -4188,6 +6821,24 @@ const gameIcons = [
     "hash": -607974509
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/death-star.svg",
+    "name": "death-star",
+    "tags": [
+      "machine",
+      "space"
+    ],
+    "hash": -1510459507
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/deer-track.svg",
+    "name": "deer-track",
+    "tags": [
+      "animal",
+      "mammal"
+    ],
+    "hash": 454203566
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/defense-satellite.svg",
     "name": "defense-satellite",
     "tags": [
@@ -4197,12 +6848,48 @@ const gameIcons = [
     "hash": -1518107304
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/deku-tree.svg",
+    "name": "deku-tree",
+    "tags": [
+      "wood",
+      "zelda"
+    ],
+    "hash": 2058559722
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/delicate-perfume.svg",
+    "name": "delicate-perfume",
+    "tags": [
+      "bottle",
+      "household"
+    ],
+    "hash": -181343866
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/delivery-drone.svg",
+    "name": "delivery-drone",
+    "tags": [
+      "robot",
+      "vehicle"
+    ],
+    "hash": 823169409
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/desert-camp.svg",
+    "name": "desert-camp",
+    "tags": [
+      "building"
+    ],
+    "hash": -2038828509
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/desert.svg",
     "name": "desert",
     "tags": [
       "nature",
       "plant",
-      "western"
+      "western",
+      "mexico"
     ],
     "hash": 26508951
   },
@@ -4224,6 +6911,16 @@ const gameIcons = [
     "hash": 2077284891
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/detonator.svg",
+    "name": "detonator",
+    "tags": [
+      "western",
+      "weapon",
+      "bomb"
+    ],
+    "hash": 1749203954
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/detour.svg",
     "name": "detour",
     "tags": [
@@ -4231,6 +6928,23 @@ const gameIcons = [
       "map"
     ],
     "hash": 2138461915
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/devil-mask.svg",
+    "name": "devil-mask",
+    "tags": [
+      "mask",
+      "creature"
+    ],
+    "hash": 1960051235
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dial-padlock.svg",
+    "name": "dial-padlock",
+    "tags": [
+      "lock"
+    ],
+    "hash": -294609309
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/diamond-hilt.svg",
@@ -4250,12 +6964,39 @@ const gameIcons = [
     "hash": -175245685
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/diamond-trophy.svg",
+    "name": "diamond-trophy",
+    "tags": [
+      "mineral",
+      "rank"
+    ],
+    "hash": -1878282933
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-eight-faces-eight.svg",
     "name": "dice-eight-faces-eight",
     "tags": [
       "dice"
     ],
     "hash": 789956566
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-fire.svg",
+    "name": "dice-fire",
+    "tags": [
+      "dice",
+      "fire"
+    ],
+    "hash": 964920582
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-shield.svg",
+    "name": "dice-shield",
+    "tags": [
+      "dice",
+      "shield"
+    ],
+    "hash": 2082123321
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-six-faces-five.svg",
@@ -4305,6 +7046,23 @@ const gameIcons = [
       "dice"
     ],
     "hash": -903597082
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-target.svg",
+    "name": "dice-target",
+    "tags": [
+      "dice",
+      "target"
+    ],
+    "hash": 1747692641
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-twenty-faces-one.svg",
+    "name": "dice-twenty-faces-one",
+    "tags": [
+      "dice"
+    ],
+    "hash": 1538462275
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dice-twenty-faces-twenty.svg",
@@ -4379,12 +7137,47 @@ const gameIcons = [
     "hash": -752962490
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/disc-golf-bag.svg",
+    "name": "disc-golf-bag",
+    "tags": [
+      "bag",
+      "sport"
+    ],
+    "hash": 1027082047
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/disc-golf-basket.svg",
+    "name": "disc-golf-basket",
+    "tags": [
+      "sport"
+    ],
+    "hash": 2087011035
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/discobolus.svg",
+    "name": "discobolus",
+    "tags": [
+      "greek-roman",
+      "statue",
+      "sport"
+    ],
+    "hash": 1123523813
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/discussion.svg",
     "name": "discussion",
     "tags": [
       "action"
     ],
     "hash": -880141526
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/distress-signal.svg",
+    "name": "distress-signal",
+    "tags": [
+      "space"
+    ],
+    "hash": 426867174
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/diving-helmet.svg",
@@ -4397,20 +7190,58 @@ const gameIcons = [
     "hash": 985303027
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/djed-pillar.svg",
+    "name": "djed-pillar",
+    "tags": [
+      "building",
+      "tower",
+      "egypt"
+    ],
+    "hash": -2103174468
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/djembe.svg",
+    "name": "djembe",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -1012194061
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/djinn.svg",
+    "name": "djinn",
+    "tags": [
+      "creature"
+    ],
+    "hash": -46728051
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dog-bowl.svg",
     "name": "dog-bowl",
     "tags": [
       "bone",
-      "food"
+      "food",
+      "animal"
     ],
     "hash": -764328363
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dog-house.svg",
+    "name": "dog-house",
+    "tags": [
+      "animal",
+      "building",
+      "farm"
+    ],
+    "hash": -1705035207
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dolmen.svg",
     "name": "dolmen",
     "tags": [
       "stone",
-      "stone-age"
+      "stone-age",
+      "door"
     ],
     "hash": -2050562185
   },
@@ -4421,7 +7252,8 @@ const gameIcons = [
       "animal",
       "mammal",
       "sea",
-      "pirate"
+      "pirate",
+      "fish"
     ],
     "hash": 71990856
   },
@@ -4435,12 +7267,84 @@ const gameIcons = [
     "hash": 109572322
   },
   {
-    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/donut.svg",
-    "name": "donut",
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/doner-kebab.svg",
+    "name": "doner-kebab",
     "tags": [
       "food"
     ],
+    "hash": -936224522
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/donut.svg",
+    "name": "donut",
+    "tags": [
+      "food",
+      "police"
+    ],
     "hash": 425885324
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/door-handle.svg",
+    "name": "door-handle",
+    "tags": [
+      "door",
+      "household",
+      "lock"
+    ],
+    "hash": -1627524335
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/door-ring-handle.svg",
+    "name": "door-ring-handle",
+    "tags": [
+      "door",
+      "lock"
+    ],
+    "hash": -1222097976
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/door-watcher.svg",
+    "name": "door-watcher",
+    "tags": [
+      "door",
+      "trap"
+    ],
+    "hash": 1004945439
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/door.svg",
+    "name": "door",
+    "tags": [
+      "door",
+      "household"
+    ],
+    "hash": -2040632144
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/double-fish.svg",
+    "name": "double-fish",
+    "tags": [
+      "fish"
+    ],
+    "hash": 973919806
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/double-necklace.svg",
+    "name": "double-necklace",
+    "tags": [
+      "jewellery",
+      "string"
+    ],
+    "hash": -785171876
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/double-street-lights.svg",
+    "name": "double-street-lights",
+    "tags": [
+      "building",
+      "light"
+    ],
+    "hash": 668837037
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dough-roller.svg",
@@ -4461,11 +7365,20 @@ const gameIcons = [
     "hash": 846478503
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dragon-shield.svg",
+    "name": "dragon-shield",
+    "tags": [
+      "shield"
+    ],
+    "hash": -1834036403
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/drakkar-dragon.svg",
     "name": "drakkar-dragon",
     "tags": [
       "creature",
-      "viking"
+      "viking",
+      "boat"
     ],
     "hash": -1237482146
   },
@@ -4483,7 +7396,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/drawbridge.svg",
     "name": "drawbridge",
     "tags": [
-      "building"
+      "building",
+      "bridge"
     ],
     "hash": 1784501839
   },
@@ -4516,14 +7430,32 @@ const gameIcons = [
     "hash": 2029358412
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/drop-earrings.svg",
+    "name": "drop-earrings",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": -1817269579
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/drum.svg",
     "name": "drum",
     "tags": [
       "sound",
       "toy",
-      "circus"
+      "circus",
+      "musical-instrument"
     ],
     "hash": 789036200
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/duck-palm.svg",
+    "name": "duck-palm",
+    "tags": [
+      "bird",
+      "claw"
+    ],
+    "hash": -1386382544
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/duck.svg",
@@ -4534,6 +7466,14 @@ const gameIcons = [
       "farm"
     ],
     "hash": -1360591813
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/duffel-bag.svg",
+    "name": "duffel-bag",
+    "tags": [
+      "bag"
+    ],
+    "hash": 264019893
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dunce-cap.svg",
@@ -4548,7 +7488,8 @@ const gameIcons = [
     "name": "dungeon-gate",
     "tags": [
       "building",
-      "light"
+      "light",
+      "door"
     ],
     "hash": -870527744
   },
@@ -4557,9 +7498,18 @@ const gameIcons = [
     "name": "dungeon-light",
     "tags": [
       "building",
-      "light"
+      "light",
+      "vampire"
     ],
     "hash": 889516845
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/duration.svg",
+    "name": "duration",
+    "tags": [
+      "time"
+    ],
+    "hash": -272560746
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/dutch-bike.svg",
@@ -4600,9 +7550,18 @@ const gameIcons = [
     "name": "eagle-head",
     "tags": [
       "animal",
-      "bird"
+      "bird",
+      "western"
     ],
     "hash": -419287413
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/earrings.svg",
+    "name": "earrings",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": -1299053009
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/earth-africa-europe.svg",
@@ -4640,7 +7599,8 @@ const gameIcons = [
     "name": "easter-egg",
     "tags": [
       "food",
-      "symbol"
+      "symbol",
+      "egg"
     ],
     "hash": -93359324
   },
@@ -4680,6 +7640,15 @@ const gameIcons = [
       "reptile"
     ],
     "hash": -1963196618
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/egg-eye.svg",
+    "name": "egg-eye",
+    "tags": [
+      "eye",
+      "egg"
+    ],
+    "hash": 1572520787
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/egypt.svg",
@@ -4723,7 +7692,8 @@ const gameIcons = [
     "tags": [
       "building",
       "creature",
-      "egypt"
+      "egypt",
+      "statue"
     ],
     "hash": -1891350844
   },
@@ -4732,7 +7702,8 @@ const gameIcons = [
     "name": "egyptian-temple",
     "tags": [
       "building",
-      "egypt"
+      "egypt",
+      "civilization"
     ],
     "hash": -1713831383
   },
@@ -4765,6 +7736,14 @@ const gameIcons = [
     "hash": 673925375
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/elbow-pad.svg",
+    "name": "elbow-pad",
+    "tags": [
+      "armor"
+    ],
+    "hash": 1156936051
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/electrical-resistance.svg",
     "name": "electrical-resistance",
     "tags": [
@@ -4772,6 +7751,15 @@ const gameIcons = [
       "energy"
     ],
     "hash": 739814024
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/electrical-socket.svg",
+    "name": "electrical-socket",
+    "tags": [
+      "energy",
+      "household"
+    ],
+    "hash": -968435390
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/elephant-head.svg",
@@ -4794,19 +7782,39 @@ const gameIcons = [
     "hash": 2089806995
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/elevator.svg",
+    "name": "elevator",
+    "tags": [
+      "building",
+      "door",
+      "household"
+    ],
+    "hash": 229727216
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/elf-ear.svg",
     "name": "elf-ear",
     "tags": [
       "head",
-      "sound"
+      "sound",
+      "jewellery"
     ],
     "hash": 1722313874
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/elysium-shade.svg",
+    "name": "elysium-shade",
+    "tags": [
+      "creature"
+    ],
+    "hash": -1096546902
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/emerald-necklace.svg",
     "name": "emerald-necklace",
     "tags": [
-      "jewellery"
+      "jewellery",
+      "string"
     ],
     "hash": 1660196225
   },
@@ -4865,6 +7873,15 @@ const gameIcons = [
     "hash": -1974085607
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/encrypted-channel.svg",
+    "name": "encrypted-channel",
+    "tags": [
+      "machine",
+      "electronic"
+    ],
+    "hash": -1204761756
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/energy-tank.svg",
     "name": "energy-tank",
     "tags": [
@@ -4879,7 +7896,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/enrage.svg",
     "name": "enrage",
     "tags": [
-      "state"
+      "state",
+      "body",
+      "energy"
     ],
     "hash": -583856776
   },
@@ -4889,7 +7908,8 @@ const gameIcons = [
     "tags": [
       "building",
       "gui",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": -2064994645
   },
@@ -4902,6 +7922,14 @@ const gameIcons = [
       "celtic"
     ],
     "hash": -637358206
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/escalator.svg",
+    "name": "escalator",
+    "tags": [
+      "building"
+    ],
+    "hash": 1522524448
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/eternal-love.svg",
@@ -4923,13 +7951,42 @@ const gameIcons = [
     "hash": -1390448492
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/evasion.svg",
+    "name": "evasion",
+    "tags": [
+      "building",
+      "police",
+      "action"
+    ],
+    "hash": 1594317167
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/evil-love.svg",
+    "name": "evil-love",
+    "tags": [
+      "heart"
+    ],
+    "hash": 1793723637
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/evil-tower.svg",
     "name": "evil-tower",
     "tags": [
       "building",
-      "eye"
+      "eye",
+      "tower"
     ],
     "hash": -855630702
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/executioner-hood.svg",
+    "name": "executioner-hood",
+    "tags": [
+      "mask",
+      "death",
+      "medieval-fantasy"
+    ],
+    "hash": -1779866586
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/exit-door.svg",
@@ -4937,7 +7994,8 @@ const gameIcons = [
     "tags": [
       "building",
       "gui",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": -766198041
   },
@@ -4955,9 +8013,37 @@ const gameIcons = [
     "name": "expense",
     "tags": [
       "arrow",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": 1478492098
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/exploding-planet.svg",
+    "name": "exploding-planet",
+    "tags": [
+      "space",
+      "explosion",
+      "ball"
+    ],
+    "hash": -1197054103
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/extra-time.svg",
+    "name": "extra-time",
+    "tags": [
+      "explosion",
+      "time"
+    ],
+    "hash": 733142124
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/extra-vision.svg",
+    "name": "extra-vision",
+    "tags": [
+      "eye"
+    ],
+    "hash": -1536927289
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/eye-of-horus.svg",
@@ -4982,9 +8068,20 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/eyelashes.svg",
     "name": "eyelashes",
     "tags": [
-      "eye"
+      "eye",
+      "anatomy"
     ],
     "hash": -1796063213
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/eyepatch.svg",
+    "name": "eyepatch",
+    "tags": [
+      "eye",
+      "head",
+      "pirate"
+    ],
+    "hash": 246203193
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/f-clef.svg",
@@ -5065,6 +8162,14 @@ const gameIcons = [
     "hash": -1492896942
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/falling-star.svg",
+    "name": "falling-star",
+    "tags": [
+      "star"
+    ],
+    "hash": -155242022
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fallout-shelter.svg",
     "name": "fallout-shelter",
     "tags": [
@@ -5080,6 +8185,17 @@ const gameIcons = [
       "household"
     ],
     "hash": 276827129
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/family-tree.svg",
+    "name": "family-tree",
+    "tags": [
+      "gui",
+      "office",
+      "rank",
+      "sport"
+    ],
+    "hash": -578996655
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/farm-tractor.svg",
@@ -5098,6 +8214,38 @@ const gameIcons = [
       "farm"
     ],
     "hash": -1038408987
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fast-backward-button.svg",
+    "name": "fast-backward-button",
+    "tags": [
+      "gui"
+    ],
+    "hash": 1846647661
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fast-forward-button.svg",
+    "name": "fast-forward-button",
+    "tags": [
+      "gui"
+    ],
+    "hash": -1856876363
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fast-noodles.svg",
+    "name": "fast-noodles",
+    "tags": [
+      "food"
+    ],
+    "hash": -273461995
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/feather-necklace.svg",
+    "name": "feather-necklace",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": 2087567714
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/feline.svg",
@@ -5145,6 +8293,25 @@ const gameIcons = [
     "hash": 1655298787
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fern.svg",
+    "name": "fern",
+    "tags": [
+      "plant"
+    ],
+    "hash": 1242079677
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fertilizer-bag.svg",
+    "name": "fertilizer-bag",
+    "tags": [
+      "chemical",
+      "plant",
+      "bag",
+      "farm"
+    ],
+    "hash": 56545791
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fez.svg",
     "name": "fez",
     "tags": [
@@ -5168,7 +8335,8 @@ const gameIcons = [
     "name": "files",
     "tags": [
       "book",
-      "gui"
+      "gui",
+      "office"
     ],
     "hash": 1299986273
   },
@@ -5220,6 +8388,25 @@ const gameIcons = [
     "hash": -211939637
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fingernail.svg",
+    "name": "fingernail",
+    "tags": [
+      "claw",
+      "hand"
+    ],
+    "hash": 714326145
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/finish-line.svg",
+    "name": "finish-line",
+    "tags": [
+      "door",
+      "rank",
+      "sport"
+    ],
+    "hash": -1467413672
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fire-extinguisher.svg",
     "name": "fire-extinguisher",
     "tags": [
@@ -5239,10 +8426,30 @@ const gameIcons = [
     "hash": 790656572
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fire-gem.svg",
+    "name": "fire-gem",
+    "tags": [
+      "jewellery",
+      "fire",
+      "mineral"
+    ],
+    "hash": 186596666
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fire-iris.svg",
+    "name": "fire-iris",
+    "tags": [
+      "eye",
+      "fire"
+    ],
+    "hash": -720022860
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fire-shrine.svg",
     "name": "fire-shrine",
     "tags": [
-      "fire"
+      "fire",
+      "light"
     ],
     "hash": -1485165084
   },
@@ -5256,12 +8463,56 @@ const gameIcons = [
     "hash": 494651045
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fireplace.svg",
+    "name": "fireplace",
+    "tags": [
+      "fire",
+      "household"
+    ],
+    "hash": 1280678523
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/firewall.svg",
+    "name": "firewall",
+    "tags": [
+      "fire",
+      "trap"
+    ],
+    "hash": -525031678
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/first-aid-kit.svg",
     "name": "first-aid-kit",
     "tags": [
       "life"
     ],
     "hash": -885826286
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-bucket.svg",
+    "name": "fish-bucket",
+    "tags": [
+      "fish",
+      "container"
+    ],
+    "hash": 1086184681
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-eggs.svg",
+    "name": "fish-eggs",
+    "tags": [
+      "fish",
+      "egg"
+    ],
+    "hash": 1577281613
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-escape.svg",
+    "name": "fish-escape",
+    "tags": [
+      "fish"
+    ],
+    "hash": -167448576
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-monster.svg",
@@ -5276,13 +8527,24 @@ const gameIcons = [
     "hash": 613847783
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-scales.svg",
+    "name": "fish-scales",
+    "tags": [
+      "fish",
+      "armor",
+      "metal"
+    ],
+    "hash": 1910791144
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fish-smoking.svg",
     "name": "fish-smoking",
     "tags": [
       "fire",
       "food",
       "fish",
-      "viking"
+      "viking",
+      "meat"
     ],
     "hash": -680068999
   },
@@ -5294,6 +8556,25 @@ const gameIcons = [
       "sea"
     ],
     "hash": 1246230821
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fishing-jig.svg",
+    "name": "fishing-jig",
+    "tags": [
+      "fish",
+      "string",
+      "trap"
+    ],
+    "hash": 1707179055
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fishing-lure.svg",
+    "name": "fishing-lure",
+    "tags": [
+      "fish",
+      "trap"
+    ],
+    "hash": -1297604767
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fishing-pole.svg",
@@ -5325,6 +8606,16 @@ const gameIcons = [
     "hash": -2143506188
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flag-objective.svg",
+    "name": "flag-objective",
+    "tags": [
+      "arrow",
+      "flag",
+      "rank"
+    ],
+    "hash": -1173550822
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flail.svg",
     "name": "flail",
     "tags": [
@@ -5339,7 +8630,8 @@ const gameIcons = [
     "name": "flamethrower-soldier",
     "tags": [
       "fire",
-      "weapon"
+      "weapon",
+      "world-wars"
     ],
     "hash": -2054115913
   },
@@ -5375,9 +8667,18 @@ const gameIcons = [
     "tags": [
       "electronic",
       "light",
-      "machine"
+      "machine",
+      "police"
     ],
     "hash": 617410344
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flat-platform.svg",
+    "name": "flat-platform",
+    "tags": [
+      "block"
+    ],
+    "hash": 1121985841
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flat-tire.svg",
@@ -5388,6 +8689,22 @@ const gameIcons = [
     "hash": 41103782
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flatfish.svg",
+    "name": "flatfish",
+    "tags": [
+      "fish"
+    ],
+    "hash": -478401837
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flax.svg",
+    "name": "flax",
+    "tags": [
+      "plant"
+    ],
+    "hash": -1612789505
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fleur-de-lys.svg",
     "name": "fleur-de-lys",
     "tags": [
@@ -5395,6 +8712,15 @@ const gameIcons = [
       "symbol"
     ],
     "hash": 742335341
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flexible-lamp.svg",
+    "name": "flexible-lamp",
+    "tags": [
+      "household",
+      "light"
+    ],
+    "hash": -515881468
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flint-spark.svg",
@@ -5423,6 +8749,14 @@ const gameIcons = [
       "creature"
     ],
     "hash": -611961078
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/floating-platforms.svg",
+    "name": "floating-platforms",
+    "tags": [
+      "building"
+    ],
+    "hash": 37050331
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/floating-tentacles.svg",
@@ -5462,6 +8796,31 @@ const gameIcons = [
     "hash": 77253025
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flour.svg",
+    "name": "flour",
+    "tags": [
+      "food",
+      "bag"
+    ],
+    "hash": 1058136624
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flower-emblem.svg",
+    "name": "flower-emblem",
+    "tags": [
+      "symbol"
+    ],
+    "hash": -652320458
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flower-hat.svg",
+    "name": "flower-hat",
+    "tags": [
+      "hat"
+    ],
+    "hash": 1359140523
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flower-star.svg",
     "name": "flower-star",
     "tags": [
@@ -5475,7 +8834,8 @@ const gameIcons = [
     "name": "flute",
     "tags": [
       "sound",
-      "super-mario"
+      "super-mario",
+      "musical-instrument"
     ],
     "hash": 2047556490
   },
@@ -5486,6 +8846,16 @@ const gameIcons = [
       "insect"
     ],
     "hash": -863283107
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flying-beetle.svg",
+    "name": "flying-beetle",
+    "tags": [
+      "insect",
+      "wing",
+      "egypt"
+    ],
+    "hash": 2061461011
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/flying-fox.svg",
@@ -5506,6 +8876,22 @@ const gameIcons = [
     "hash": -493398151
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fog-light.svg",
+    "name": "fog-light",
+    "tags": [
+      "light"
+    ],
+    "hash": 1655097905
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fog.svg",
+    "name": "fog",
+    "tags": [
+      "sky"
+    ],
+    "hash": -794019032
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/food-truck.svg",
     "name": "food-truck",
     "tags": [
@@ -5519,7 +8905,8 @@ const gameIcons = [
     "name": "foot-plaster",
     "tags": [
       "boot",
-      "blood"
+      "blood",
+      "life"
     ],
     "hash": 1086347734
   },
@@ -5537,7 +8924,8 @@ const gameIcons = [
     "name": "forearm",
     "tags": [
       "body",
-      "hand"
+      "hand",
+      "anatomy"
     ],
     "hash": -838633590
   },
@@ -5551,6 +8939,15 @@ const gameIcons = [
     "hash": -1287892197
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/forest-entrance.svg",
+    "name": "forest-entrance",
+    "tags": [
+      "door",
+      "wood"
+    ],
+    "hash": 1187892944
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/forest.svg",
     "name": "forest",
     "tags": [
@@ -5558,6 +8955,15 @@ const gameIcons = [
       "wood"
     ],
     "hash": 1319592607
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fork-knife-spoon.svg",
+    "name": "fork-knife-spoon",
+    "tags": [
+      "kitchenware",
+      "tool"
+    ],
+    "hash": -1329668000
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/forklift.svg",
@@ -5568,6 +8974,15 @@ const gameIcons = [
     "hash": -26999217
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/foundry-bucket.svg",
+    "name": "foundry-bucket",
+    "tags": [
+      "metal",
+      "container"
+    ],
+    "hash": 1085504752
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fox-tail.svg",
     "name": "fox-tail",
     "tags": [
@@ -5575,6 +8990,15 @@ const gameIcons = [
       "mammal"
     ],
     "hash": 1812931984
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/france.svg",
+    "name": "france",
+    "tags": [
+      "map",
+      "france"
+    ],
+    "hash": -445128803
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/freemasonry.svg",
@@ -5587,11 +9011,20 @@ const gameIcons = [
     "hash": -1084535997
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/french-fries.svg",
+    "name": "french-fries",
+    "tags": [
+      "food"
+    ],
+    "hash": -160067430
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fried-eggs.svg",
     "name": "fried-eggs",
     "tags": [
       "bird",
-      "food"
+      "food",
+      "egg"
     ],
     "hash": -442121919
   },
@@ -5604,6 +9037,14 @@ const gameIcons = [
     "hash": 1091491638
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/frog-foot.svg",
+    "name": "frog-foot",
+    "tags": [
+      "reptile"
+    ],
+    "hash": 2016272353
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/frog-prince.svg",
     "name": "frog-prince",
     "tags": [
@@ -5611,6 +9052,25 @@ const gameIcons = [
       "reptile"
     ],
     "hash": 415220732
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/frozen-body.svg",
+    "name": "frozen-body",
+    "tags": [
+      "body",
+      "ice",
+      "trap"
+    ],
+    "hash": -1099037031
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/frozen-ring.svg",
+    "name": "frozen-ring",
+    "tags": [
+      "jewellery",
+      "ice"
+    ],
+    "hash": 255737895
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/fruit-tree.svg",
@@ -5644,7 +9104,8 @@ const gameIcons = [
     "name": "full-folder",
     "tags": [
       "book",
-      "gui"
+      "gui",
+      "office"
     ],
     "hash": -60643114
   },
@@ -5674,6 +9135,14 @@ const gameIcons = [
       "vehicle"
     ],
     "hash": -1207211027
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/full-pizza.svg",
+    "name": "full-pizza",
+    "tags": [
+      "food"
+    ],
+    "hash": -659558964
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/full-wood-bucket-handle.svg",
@@ -5709,7 +9178,8 @@ const gameIcons = [
     "name": "fur-boot",
     "tags": [
       "boot",
-      "viking"
+      "viking",
+      "ice"
     ],
     "hash": -786262786
   },
@@ -5718,9 +9188,20 @@ const gameIcons = [
     "name": "fur-shirt",
     "tags": [
       "clothing",
-      "stone-age"
+      "stone-age",
+      "viking"
     ],
     "hash": 394207638
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/furnace.svg",
+    "name": "furnace",
+    "tags": [
+      "door",
+      "fire",
+      "metal"
+    ],
+    "hash": 345851074
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/g-clef.svg",
@@ -5732,6 +9213,15 @@ const gameIcons = [
     "hash": 1287459186
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/galaxy.svg",
+    "name": "galaxy",
+    "tags": [
+      "star",
+      "space"
+    ],
+    "hash": -316573678
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/galea.svg",
     "name": "galea",
     "tags": [
@@ -5741,11 +9231,20 @@ const gameIcons = [
     "hash": -1581672360
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/galley.svg",
+    "name": "galley",
+    "tags": [
+      "boat"
+    ],
+    "hash": 312078352
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/game-console.svg",
     "name": "game-console",
     "tags": [
       "electronic",
-      "toy"
+      "toy",
+      "video-game"
     ],
     "hash": 1381886078
   },
@@ -5755,16 +9254,27 @@ const gameIcons = [
     "tags": [
       "electronic",
       "gui",
-      "toy"
+      "toy",
+      "video-game"
     ],
     "hash": 495587915
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gardening-shears.svg",
+    "name": "gardening-shears",
+    "tags": [
+      "tool",
+      "farm"
+    ],
+    "hash": 1443810548
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gargoyle.svg",
     "name": "gargoyle",
     "tags": [
       "creature",
-      "stone"
+      "stone",
+      "statue"
     ],
     "hash": 536024820
   },
@@ -5790,11 +9300,21 @@ const gameIcons = [
     "hash": 324238558
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gas-stove.svg",
+    "name": "gas-stove",
+    "tags": [
+      "kitchenware",
+      "fire"
+    ],
+    "hash": 586772307
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gate.svg",
     "name": "gate",
     "tags": [
       "building",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": -516178099
   },
@@ -5815,6 +9335,23 @@ const gameIcons = [
       "hand"
     ],
     "hash": 1464124828
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gear-stick-pattern.svg",
+    "name": "gear-stick-pattern",
+    "tags": [
+      "symbol",
+      "vehicle"
+    ],
+    "hash": -126116841
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gear-stick.svg",
+    "name": "gear-stick",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": -2070600492
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gemini.svg",
@@ -5855,12 +9392,29 @@ const gameIcons = [
     "hash": 1177128167
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ginkgo-leaf.svg",
+    "name": "ginkgo-leaf",
+    "tags": [
+      "plant"
+    ],
+    "hash": -615014002
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/glaive.svg",
     "name": "glaive",
     "tags": [
       "blade"
     ],
     "hash": 2014552638
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/glass-ball.svg",
+    "name": "glass-ball",
+    "tags": [
+      "glass",
+      "ball"
+    ],
+    "hash": -87012174
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/glass-celebration.svg",
@@ -5891,6 +9445,22 @@ const gameIcons = [
     "hash": -1177026756
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/glowing-artifact.svg",
+    "name": "glowing-artifact",
+    "tags": [
+      "energy"
+    ],
+    "hash": -655568276
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/goal-keeper.svg",
+    "name": "goal-keeper",
+    "tags": [
+      "sport"
+    ],
+    "hash": 1775205974
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/goblin-camp.svg",
     "name": "goblin-camp",
     "tags": [
@@ -5917,7 +9487,8 @@ const gameIcons = [
       "building",
       "mineral",
       "money",
-      "western"
+      "western",
+      "door"
     ],
     "hash": 1263282186
   },
@@ -5961,6 +9532,25 @@ const gameIcons = [
     "hash": -447303455
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/golf-tee.svg",
+    "name": "golf-tee",
+    "tags": [
+      "ball",
+      "sport"
+    ],
+    "hash": 435757483
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gong.svg",
+    "name": "gong",
+    "tags": [
+      "ninja",
+      "sound",
+      "musical-instrument"
+    ],
+    "hash": -1145956317
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/goose.svg",
     "name": "goose",
     "tags": [
@@ -5997,12 +9587,22 @@ const gameIcons = [
     "hash": 1605668946
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/grain-bundle.svg",
+    "name": "grain-bundle",
+    "tags": [
+      "plant",
+      "farm"
+    ],
+    "hash": 1380828182
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/grain.svg",
     "name": "grain",
     "tags": [
       "food",
       "plant",
-      "farm"
+      "farm",
+      "bag"
     ],
     "hash": 1230216037
   },
@@ -6011,7 +9611,8 @@ const gameIcons = [
     "name": "granary",
     "tags": [
       "building",
-      "farm"
+      "farm",
+      "civilization"
     ],
     "hash": 248302714
   },
@@ -6024,6 +9625,14 @@ const gameIcons = [
     "hash": -1567330221
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/grass-mushroom.svg",
+    "name": "grass-mushroom",
+    "tags": [
+      "mushroom"
+    ],
+    "hash": 1001557009
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/grass.svg",
     "name": "grass",
     "tags": [
@@ -6034,13 +9643,33 @@ const gameIcons = [
     "hash": 1521125152
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/grave-flowers.svg",
+    "name": "grave-flowers",
+    "tags": [
+      "death",
+      "mexico",
+      "plant"
+    ],
+    "hash": -1147427302
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/graveyard.svg",
     "name": "graveyard",
     "tags": [
       "building",
-      "death"
+      "death",
+      "cross"
     ],
     "hash": -690933335
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gravitation.svg",
+    "name": "gravitation",
+    "tags": [
+      "fruit",
+      "arrow"
+    ],
+    "hash": 1010077364
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/great-pyramid.svg",
@@ -6081,6 +9710,15 @@ const gameIcons = [
     "hash": 74481340
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/green-power.svg",
+    "name": "green-power",
+    "tags": [
+      "energy",
+      "plant"
+    ],
+    "hash": 401183141
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/greenhouse.svg",
     "name": "greenhouse",
     "tags": [
@@ -6090,6 +9728,14 @@ const gameIcons = [
       "farm"
     ],
     "hash": 1719194239
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/griffin-shield.svg",
+    "name": "griffin-shield",
+    "tags": [
+      "shield"
+    ],
+    "hash": -1872200651
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/griffin-symbol.svg",
@@ -6102,13 +9748,47 @@ const gameIcons = [
     "hash": 1867850468
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/growth.svg",
+    "name": "growth",
+    "tags": [
+      "arrow",
+      "rank"
+    ],
+    "hash": -2125036727
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/guards.svg",
     "name": "guards",
     "tags": [
       "body",
-      "armor"
+      "armor",
+      "door"
     ],
     "hash": 1822534768
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/guatemala.svg",
+    "name": "guatemala",
+    "tags": [
+      "map"
+    ],
+    "hash": 475908823
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/guitar-bass-head.svg",
+    "name": "guitar-bass-head",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -1780344051
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/guitar-head.svg",
+    "name": "guitar-head",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -833878739
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gun-rose.svg",
@@ -6119,6 +9799,23 @@ const gameIcons = [
       "weapon"
     ],
     "hash": -1950267970
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gun-stock.svg",
+    "name": "gun-stock",
+    "tags": [
+      "gun"
+    ],
+    "hash": -1270131149
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/gym-bag.svg",
+    "name": "gym-bag",
+    "tags": [
+      "bag",
+      "sport"
+    ],
+    "hash": 1723721056
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/h2o.svg",
@@ -6138,11 +9835,21 @@ const gameIcons = [
     "hash": 1031924811
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hades-symbol.svg",
+    "name": "hades-symbol",
+    "tags": [
+      "symbol"
+    ],
+    "hash": 202955630
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hair-strands.svg",
     "name": "hair-strands",
     "tags": [
       "clothing",
-      "tool"
+      "tool",
+      "blade",
+      "string"
     ],
     "hash": -1638976700
   },
@@ -6167,6 +9874,15 @@ const gameIcons = [
     "hash": 636120360
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/half-log.svg",
+    "name": "half-log",
+    "tags": [
+      "wood",
+      "farm"
+    ],
+    "hash": 1730399148
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hamburger-menu.svg",
     "name": "hamburger-menu",
     "tags": [
@@ -6183,6 +9899,15 @@ const gameIcons = [
     "hash": -1130485261
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hammer-break.svg",
+    "name": "hammer-break",
+    "tags": [
+      "tool",
+      "block"
+    ],
+    "hash": -1764359366
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hammer-sickle.svg",
     "name": "hammer-sickle",
     "tags": [
@@ -6197,9 +9922,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hand-bag.svg",
     "name": "hand-bag",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": -28596564
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hand-bandage.svg",
+    "name": "hand-bandage",
+    "tags": [
+      "hand",
+      "life"
+    ],
+    "hash": 856722766
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hand-grip.svg",
@@ -6235,6 +9970,23 @@ const gameIcons = [
       "wood"
     ],
     "hash": -2106126835
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hand-truck.svg",
+    "name": "hand-truck",
+    "tags": [
+      "container"
+    ],
+    "hash": 725045251
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hand-wing.svg",
+    "name": "hand-wing",
+    "tags": [
+      "wing",
+      "hand"
+    ],
+    "hash": 113866899
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/handcuffed.svg",
@@ -6274,6 +10026,42 @@ const gameIcons = [
     "hash": -842797535
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hanging-sign.svg",
+    "name": "hanging-sign",
+    "tags": [
+      "wood"
+    ],
+    "hash": -1724937668
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/harbor-dock.svg",
+    "name": "harbor-dock",
+    "tags": [
+      "building",
+      "boat",
+      "sea"
+    ],
+    "hash": -189201858
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/harp.svg",
+    "name": "harp",
+    "tags": [
+      "celtic",
+      "musical-instrument"
+    ],
+    "hash": 1179532665
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hatchet.svg",
+    "name": "hatchet",
+    "tags": [
+      "axe",
+      "farm"
+    ],
+    "hash": 1359901913
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hazmat-suit.svg",
     "name": "hazmat-suit",
     "tags": [
@@ -6289,7 +10077,8 @@ const gameIcons = [
     "tags": [
       "clothing",
       "head",
-      "ninja"
+      "ninja",
+      "string"
     ],
     "hash": 1048612266
   },
@@ -6300,6 +10089,15 @@ const gameIcons = [
       "sound"
     ],
     "hash": -684936409
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/healing-shield.svg",
+    "name": "healing-shield",
+    "tags": [
+      "shield",
+      "life"
+    ],
+    "hash": 1664917150
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/healing.svg",
@@ -6331,13 +10129,49 @@ const gameIcons = [
     "hash": -979616626
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-armor.svg",
+    "name": "heart-armor",
+    "tags": [
+      "armor"
+    ],
+    "hash": -1467324830
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-battery.svg",
+    "name": "heart-battery",
+    "tags": [
+      "heart",
+      "energy"
+    ],
+    "hash": -446692112
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-beats.svg",
     "name": "heart-beats",
     "tags": [
       "heart",
-      "sound"
+      "sound",
+      "life"
     ],
     "hash": -2077550176
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-earrings.svg",
+    "name": "heart-earrings",
+    "tags": [
+      "heart",
+      "jewellery"
+    ],
+    "hash": 2105230166
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-key.svg",
+    "name": "heart-key",
+    "tags": [
+      "heart",
+      "lock"
+    ],
+    "hash": 1699314370
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-necklace.svg",
@@ -6349,6 +10183,25 @@ const gameIcons = [
     "hash": 947522975
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-shield.svg",
+    "name": "heart-shield",
+    "tags": [
+      "heart",
+      "shield"
+    ],
+    "hash": 324631250
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-stake.svg",
+    "name": "heart-stake",
+    "tags": [
+      "heart",
+      "vampire",
+      "spike"
+    ],
+    "hash": 1657221917
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heart-wings.svg",
     "name": "heart-wings",
     "tags": [
@@ -6356,6 +10209,31 @@ const gameIcons = [
       "wing"
     ],
     "hash": -422647189
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heaven-gate.svg",
+    "name": "heaven-gate",
+    "tags": [
+      "door"
+    ],
+    "hash": 218301479
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heavy-bullets.svg",
+    "name": "heavy-bullets",
+    "tags": [
+      "weapon",
+      "gun"
+    ],
+    "hash": 1292593045
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/heavy-collar.svg",
+    "name": "heavy-collar",
+    "tags": [
+      "clothing"
+    ],
+    "hash": 1427433061
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hedjet-white-crown.svg",
@@ -6423,6 +10301,16 @@ const gameIcons = [
     "hash": -100538879
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/herbs-bundle.svg",
+    "name": "herbs-bundle",
+    "tags": [
+      "food",
+      "plant",
+      "life"
+    ],
+    "hash": 1146662283
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hexagonal-nut.svg",
     "name": "hexagonal-nut",
     "tags": [
@@ -6431,6 +10319,15 @@ const gameIcons = [
       "tool"
     ],
     "hash": 1100159989
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hieroglyph-legs.svg",
+    "name": "hieroglyph-legs",
+    "tags": [
+      "egypt",
+      "boot"
+    ],
+    "hash": 1895928721
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hieroglyph-y.svg",
@@ -6464,9 +10361,20 @@ const gameIcons = [
     "name": "high-kick",
     "tags": [
       "body",
-      "ninja"
+      "ninja",
+      "sport"
     ],
     "hash": 304118139
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/high-punch.svg",
+    "name": "high-punch",
+    "tags": [
+      "body",
+      "ninja",
+      "sport"
+    ],
+    "hash": 824356549
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/high-tide.svg",
@@ -6477,6 +10385,24 @@ const gameIcons = [
       "sea"
     ],
     "hash": -1167370005
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/highlighter.svg",
+    "name": "highlighter",
+    "tags": [
+      "gui",
+      "office"
+    ],
+    "hash": -532796085
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hiking.svg",
+    "name": "hiking",
+    "tags": [
+      "body",
+      "action"
+    ],
+    "hash": -1328484070
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hill-conquest.svg",
@@ -6507,9 +10433,26 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/histogram.svg",
     "name": "histogram",
     "tags": [
-      "gui"
+      "gui",
+      "rank"
     ],
     "hash": -214653490
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hive-mind.svg",
+    "name": "hive-mind",
+    "tags": [
+      "action"
+    ],
+    "hash": -791698567
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hobbit-door.svg",
+    "name": "hobbit-door",
+    "tags": [
+      "door"
+    ],
+    "hash": -423813485
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hobbit-dwelling.svg",
@@ -6569,9 +10512,45 @@ const gameIcons = [
     "name": "home-garage",
     "tags": [
       "building",
-      "vehicle"
+      "vehicle",
+      "door"
     ],
     "hash": -916422977
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/honey-jar.svg",
+    "name": "honey-jar",
+    "tags": [
+      "animal",
+      "food",
+      "bottle"
+    ],
+    "hash": -2091504013
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hoodie.svg",
+    "name": "hoodie",
+    "tags": [
+      "clothing",
+      "sport"
+    ],
+    "hash": -1194546118
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hook-swords.svg",
+    "name": "hook-swords",
+    "tags": [
+      "weapon"
+    ],
+    "hash": 1295018858
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hook.svg",
+    "name": "hook",
+    "tags": [
+      "tool"
+    ],
+    "hash": 629177253
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hops.svg",
@@ -6580,6 +10559,14 @@ const gameIcons = [
       "plant"
     ],
     "hash": 665194572
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/horizon-road.svg",
+    "name": "horizon-road",
+    "tags": [
+      "nature"
+    ],
+    "hash": 2014939924
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/horizontal-flip.svg",
@@ -6642,6 +10629,14 @@ const gameIcons = [
     "hash": -324076740
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hot-dog.svg",
+    "name": "hot-dog",
+    "tags": [
+      "food"
+    ],
+    "hash": 5473574
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hot-meal.svg",
     "name": "hot-meal",
     "tags": [
@@ -6680,7 +10675,8 @@ const gameIcons = [
     "name": "human-ear",
     "tags": [
       "head",
-      "sound"
+      "sound",
+      "anatomy"
     ],
     "hash": -469390816
   },
@@ -6689,9 +10685,19 @@ const gameIcons = [
     "name": "human-pyramid",
     "tags": [
       "body",
-      "circus"
+      "circus",
+      "rank",
+      "sport"
     ],
     "hash": 1640878362
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/human-target.svg",
+    "name": "human-target",
+    "tags": [
+      "target"
+    ],
+    "hash": 782844339
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hummingbird.svg",
@@ -6702,13 +10708,30 @@ const gameIcons = [
     "hash": -1691533832
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hungary.svg",
+    "name": "hungary",
+    "tags": [
+      "map"
+    ],
+    "hash": 819936140
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hunter-eyes.svg",
+    "name": "hunter-eyes",
+    "tags": [
+      "eye"
+    ],
+    "hash": 373897337
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/hunting-bolas.svg",
     "name": "hunting-bolas",
     "tags": [
       "ball",
       "trap",
       "weapon",
-      "stone-age"
+      "stone-age",
+      "string"
     ],
     "hash": 824382781
   },
@@ -6726,7 +10749,8 @@ const gameIcons = [
     "name": "huts-village",
     "tags": [
       "building",
-      "stone-age"
+      "stone-age",
+      "civilization"
     ],
     "hash": -675348819
   },
@@ -6748,6 +10772,15 @@ const gameIcons = [
     "hash": 560445127
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ibis.svg",
+    "name": "ibis",
+    "tags": [
+      "bird",
+      "egypt"
+    ],
+    "hash": -740012411
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/icarus.svg",
     "name": "icarus",
     "tags": [
@@ -6767,6 +10800,23 @@ const gameIcons = [
     "hash": 1298025234
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ice-cream-scoop.svg",
+    "name": "ice-cream-scoop",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": 228411101
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ice-cubes.svg",
+    "name": "ice-cubes",
+    "tags": [
+      "glass",
+      "ice"
+    ],
+    "hash": 1116545414
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ice-golem.svg",
     "name": "ice-golem",
     "tags": [
@@ -6775,6 +10825,15 @@ const gameIcons = [
       "viking"
     ],
     "hash": 889295828
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ice-iris.svg",
+    "name": "ice-iris",
+    "tags": [
+      "eye",
+      "ice"
+    ],
+    "hash": 1945630103
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ice-pop.svg",
@@ -6819,7 +10878,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/iceland.svg",
     "name": "iceland",
     "tags": [
-      "map"
+      "map",
+      "ice"
     ],
     "hash": 1637655392
   },
@@ -6862,19 +10922,55 @@ const gameIcons = [
     "hash": 1205117223
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/inauguration.svg",
+    "name": "inauguration",
+    "tags": [
+      "cinema"
+    ],
+    "hash": -1287594420
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/incubator.svg",
+    "name": "incubator",
+    "tags": [
+      "bird",
+      "egg",
+      "farm"
+    ],
+    "hash": 962871467
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/india-gate.svg",
+    "name": "india-gate",
+    "tags": [
+      "door"
+    ],
+    "hash": -919081437
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/indian-palace.svg",
     "name": "indian-palace",
     "tags": [
-      "building"
+      "building",
+      "civilization"
     ],
     "hash": -807542808
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/inferno-bomb.svg",
+    "name": "inferno-bomb",
+    "tags": [
+      "bomb"
+    ],
+    "hash": 1736519458
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/info.svg",
     "name": "info",
     "tags": [
       "symbol",
-      "gui"
+      "gui",
+      "map"
     ],
     "hash": 1230515632
   },
@@ -6887,6 +10983,15 @@ const gameIcons = [
     "hash": 2127622852
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/inspiration.svg",
+    "name": "inspiration",
+    "tags": [
+      "book",
+      "light"
+    ],
+    "hash": 384692052
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/interceptor-ship.svg",
     "name": "interceptor-ship",
     "tags": [
@@ -6894,6 +10999,14 @@ const gameIcons = [
       "vehicle"
     ],
     "hash": 374558950
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/intricate-necklace.svg",
+    "name": "intricate-necklace",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": -506444400
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/invisible-face.svg",
@@ -6920,6 +11033,14 @@ const gameIcons = [
       "greek-roman"
     ],
     "hash": 1542093795
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/iraq.svg",
+    "name": "iraq",
+    "tags": [
+      "map"
+    ],
+    "hash": 344264347
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/island.svg",
@@ -6973,9 +11094,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/japan.svg",
     "name": "japan",
     "tags": [
-      "map"
+      "map",
+      "ninja"
     ],
     "hash": 738435440
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/japanese-bridge.svg",
+    "name": "japanese-bridge",
+    "tags": [
+      "bridge",
+      "ninja"
+    ],
+    "hash": 168872463
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jasmine.svg",
@@ -6989,7 +11120,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jason-mask.svg",
     "name": "jason-mask",
     "tags": [
-      "mask"
+      "mask",
+      "sport"
     ],
     "hash": 1423230080
   },
@@ -7011,14 +11143,40 @@ const gameIcons = [
     "hash": -746945496
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jelly-beans.svg",
+    "name": "jelly-beans",
+    "tags": [
+      "food"
+    ],
+    "hash": 663994238
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jelly.svg",
+    "name": "jelly",
+    "tags": [
+      "food"
+    ],
+    "hash": 189774152
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jerrycan.svg",
     "name": "jerrycan",
     "tags": [
       "container",
       "liquid",
-      "zombie"
+      "zombie",
+      "bottle"
     ],
     "hash": 1514652916
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jerusalem-cross.svg",
+    "name": "jerusalem-cross",
+    "tags": [
+      "cross",
+      "symbol"
+    ],
+    "hash": 156399397
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jester-hat.svg",
@@ -7062,7 +11220,8 @@ const gameIcons = [
     "tags": [
       "electronic",
       "household",
-      "gui"
+      "gui",
+      "video-game"
     ],
     "hash": -1497615042
   },
@@ -7102,7 +11261,8 @@ const gameIcons = [
     "name": "jump-across",
     "tags": [
       "action",
-      "body"
+      "body",
+      "rank"
     ],
     "hash": -2053960344
   },
@@ -7114,6 +11274,24 @@ const gameIcons = [
       "circus"
     ],
     "hash": -689484595
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jumping-rope.svg",
+    "name": "jumping-rope",
+    "tags": [
+      "body",
+      "sport"
+    ],
+    "hash": -963246931
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jungle.svg",
+    "name": "jungle",
+    "tags": [
+      "nature",
+      "wood"
+    ],
+    "hash": 1458190143
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/jupiter.svg",
@@ -7144,6 +11322,14 @@ const gameIcons = [
     "hash": -353502920
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kebab-spit.svg",
+    "name": "kebab-spit",
+    "tags": [
+      "meat"
+    ],
+    "hash": 1311931438
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kenku-head.svg",
     "name": "kenku-head",
     "tags": [
@@ -7155,12 +11341,47 @@ const gameIcons = [
     "hash": -774969583
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kenya.svg",
+    "name": "kenya",
+    "tags": [
+      "map"
+    ],
+    "hash": 507341510
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ketchup.svg",
+    "name": "ketchup",
+    "tags": [
+      "food",
+      "bottle"
+    ],
+    "hash": -67666556
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/key-card.svg",
+    "name": "key-card",
+    "tags": [
+      "lock"
+    ],
+    "hash": -556221248
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/key-lock.svg",
+    "name": "key-lock",
+    "tags": [
+      "lock"
+    ],
+    "hash": 1361346907
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/keyboard.svg",
     "name": "keyboard",
     "tags": [
       "electronic",
       "gui",
-      "household"
+      "household",
+      "office",
+      "video-game"
     ],
     "hash": 1871827561
   },
@@ -7171,6 +11392,30 @@ const gameIcons = [
       "lock"
     ],
     "hash": 536134905
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kick-scooter.svg",
+    "name": "kick-scooter",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": 952565868
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kid-slide.svg",
+    "name": "kid-slide",
+    "tags": [
+      "building"
+    ],
+    "hash": -972671660
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kidneys.svg",
+    "name": "kidneys",
+    "tags": [
+      "anatomy"
+    ],
+    "hash": 1741567681
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kimono.svg",
@@ -7191,11 +11436,29 @@ const gameIcons = [
     "hash": 1164317178
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kitchen-scale.svg",
+    "name": "kitchen-scale",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": 1347169739
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kitchen-tap.svg",
+    "name": "kitchen-tap",
+    "tags": [
+      "liquid",
+      "kitchenware"
+    ],
+    "hash": -716106140
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kite.svg",
     "name": "kite",
     "tags": [
       "sky",
-      "toy"
+      "toy",
+      "string"
     ],
     "hash": 670190801
   },
@@ -7203,7 +11466,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kiwi-bird.svg",
     "name": "kiwi-bird",
     "tags": [
-      "bird"
+      "bird",
+      "australia"
     ],
     "hash": -1836473568
   },
@@ -7227,6 +11491,25 @@ const gameIcons = [
     "hash": -2106179606
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knee-bandage.svg",
+    "name": "knee-bandage",
+    "tags": [
+      "body",
+      "blood",
+      "life"
+    ],
+    "hash": 1705081890
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knee-cap.svg",
+    "name": "knee-cap",
+    "tags": [
+      "anatomy",
+      "bone"
+    ],
+    "hash": -669897142
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knee-pad.svg",
     "name": "knee-pad",
     "tags": [
@@ -7244,12 +11527,31 @@ const gameIcons = [
     "hash": -1148073669
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knight-banner.svg",
+    "name": "knight-banner",
+    "tags": [
+      "cross",
+      "flag"
+    ],
+    "hash": 1242446038
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knocked-out-stars.svg",
+    "name": "knocked-out-stars",
+    "tags": [
+      "star",
+      "state"
+    ],
+    "hash": 1161792178
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/knot.svg",
     "name": "knot",
     "tags": [
       "tool",
       "sea",
-      "pirate"
+      "pirate",
+      "string"
     ],
     "hash": 683448970
   },
@@ -7262,6 +11564,15 @@ const gameIcons = [
       "australia"
     ],
     "hash": 1730750748
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/koholint-egg.svg",
+    "name": "koholint-egg",
+    "tags": [
+      "egg",
+      "zelda"
+    ],
+    "hash": 282520232
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/kraken-tentacle.svg",
@@ -7292,18 +11603,37 @@ const gameIcons = [
     "hash": 1758773345
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/labrador-head.svg",
+    "name": "labrador-head",
+    "tags": [
+      "animal",
+      "mammal"
+    ],
+    "hash": -1680417140
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ladder.svg",
     "name": "ladder",
     "tags": [
-      "building"
+      "building",
+      "tool"
     ],
     "hash": -244629468
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ladders-platform.svg",
+    "name": "ladders-platform",
+    "tags": [
+      "tool"
+    ],
+    "hash": -1027183439
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ladle.svg",
     "name": "ladle",
     "tags": [
-      "kitchenware"
+      "kitchenware",
+      "metal"
     ],
     "hash": -335006798
   },
@@ -7314,6 +11644,23 @@ const gameIcons = [
       "insect"
     ],
     "hash": 719658964
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lambda.svg",
+    "name": "lambda",
+    "tags": [
+      "symbol"
+    ],
+    "hash": 736425289
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/laptop.svg",
+    "name": "laptop",
+    "tags": [
+      "electronic",
+      "household"
+    ],
+    "hash": 793859548
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/large-dress.svg",
@@ -7328,7 +11675,8 @@ const gameIcons = [
     "name": "large-paint-brush",
     "tags": [
       "gui",
-      "tool"
+      "tool",
+      "office"
     ],
     "hash": -1825271965
   },
@@ -7348,7 +11696,8 @@ const gameIcons = [
     "name": "lasso",
     "tags": [
       "weapon",
-      "western"
+      "western",
+      "string"
     ],
     "hash": 302285796
   },
@@ -7389,10 +11738,20 @@ const gameIcons = [
     "hash": -1675426331
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/leapfrog.svg",
+    "name": "leapfrog",
+    "tags": [
+      "action",
+      "sport"
+    ],
+    "hash": -2088106226
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/leather-armor.svg",
     "name": "leather-armor",
     "tags": [
-      "armor"
+      "armor",
+      "clothing"
     ],
     "hash": -323668603
   },
@@ -7406,13 +11765,31 @@ const gameIcons = [
     "hash": -53026315
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/leek.svg",
+    "name": "leek",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -1560909727
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/leg-armor.svg",
     "name": "leg-armor",
     "tags": [
       "armor",
-      "boot"
+      "boot",
+      "robot"
     ],
     "hash": 1040018218
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/leg.svg",
+    "name": "leg",
+    "tags": [
+      "anatomy",
+      "boot"
+    ],
+    "hash": -50255752
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lemon.svg",
@@ -7435,9 +11812,20 @@ const gameIcons = [
     "name": "level-crossing",
     "tags": [
       "building",
-      "vehicle"
+      "vehicle",
+      "door"
     ],
     "hash": 242313037
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/level-end-flag.svg",
+    "name": "level-end-flag",
+    "tags": [
+      "super-mario",
+      "block",
+      "flag"
+    ],
+    "hash": 41425609
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/liar.svg",
@@ -7466,6 +11854,14 @@ const gameIcons = [
     "hash": -884352546
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/libya.svg",
+    "name": "libya",
+    "tags": [
+      "map"
+    ],
+    "hash": -683948489
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/life-bar.svg",
     "name": "life-bar",
     "tags": [
@@ -7486,12 +11882,31 @@ const gameIcons = [
     "hash": 1133195544
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/life-jacket.svg",
+    "name": "life-jacket",
+    "tags": [
+      "clothing",
+      "sea"
+    ],
+    "hash": 890827433
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/light-backpack.svg",
     "name": "light-backpack",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 1144311769
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/light-helm.svg",
+    "name": "light-helm",
+    "tags": [
+      "armor",
+      "hat"
+    ],
+    "hash": -1742086633
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/light-projector.svg",
@@ -7518,7 +11933,8 @@ const gameIcons = [
     "name": "lighter",
     "tags": [
       "fire",
-      "light"
+      "light",
+      "household"
     ],
     "hash": 1099406893
   },
@@ -7528,7 +11944,8 @@ const gameIcons = [
     "tags": [
       "building",
       "light",
-      "sea"
+      "sea",
+      "tower"
     ],
     "hash": -184774196
   },
@@ -7540,6 +11957,15 @@ const gameIcons = [
       "lightning"
     ],
     "hash": -1739981176
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lightning-flame.svg",
+    "name": "lightning-flame",
+    "tags": [
+      "fire",
+      "lightning"
+    ],
+    "hash": -140587558
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lily-pads.svg",
@@ -7561,10 +11987,21 @@ const gameIcons = [
     "hash": -1574021793
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/liquid-soap.svg",
+    "name": "liquid-soap",
+    "tags": [
+      "liquid",
+      "bottle",
+      "household"
+    ],
+    "hash": 1215249638
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/liver.svg",
     "name": "liver",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": -670627216
   },
@@ -7572,7 +12009,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/load.svg",
     "name": "load",
     "tags": [
-      "gui"
+      "gui",
+      "electronic"
     ],
     "hash": -1396788760
   },
@@ -7605,6 +12043,15 @@ const gameIcons = [
     "hash": -810859638
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/locked-door.svg",
+    "name": "locked-door",
+    "tags": [
+      "door",
+      "lock"
+    ],
+    "hash": -373112453
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/locked-heart.svg",
     "name": "locked-heart",
     "tags": [
@@ -7612,6 +12059,16 @@ const gameIcons = [
       "lock"
     ],
     "hash": -1342229947
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lockers.svg",
+    "name": "lockers",
+    "tags": [
+      "door",
+      "household",
+      "lock"
+    ],
+    "hash": -560878011
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lockpicks.svg",
@@ -7633,6 +12090,69 @@ const gameIcons = [
     "hash": 236035758
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-and.svg",
+    "name": "logic-gate-and",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": 1250105958
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-nand.svg",
+    "name": "logic-gate-nand",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": -1333232602
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-nor.svg",
+    "name": "logic-gate-nor",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": -55689632
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-not.svg",
+    "name": "logic-gate-not",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": -53842590
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-nxor.svg",
+    "name": "logic-gate-nxor",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": 1941041322
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-or.svg",
+    "name": "logic-gate-or",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": -2050566112
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/logic-gate-xor.svg",
+    "name": "logic-gate-xor",
+    "tags": [
+      "symbol",
+      "electronic"
+    ],
+    "hash": 229412586
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/loincloth.svg",
     "name": "loincloth",
     "tags": [
@@ -7646,9 +12166,28 @@ const gameIcons = [
     "name": "look-at",
     "tags": [
       "action",
-      "eye"
+      "eye",
+      "arrow"
     ],
     "hash": 578134283
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lorgnette.svg",
+    "name": "lorgnette",
+    "tags": [
+      "eye",
+      "steampunk"
+    ],
+    "hash": 76297280
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/louvre-pyramid.svg",
+    "name": "louvre-pyramid",
+    "tags": [
+      "building",
+      "france"
+    ],
+    "hash": 1834574364
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/love-letter.svg",
@@ -7663,7 +12202,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/love-mystery.svg",
     "name": "love-mystery",
     "tags": [
-      "heart"
+      "heart",
+      "machine"
     ],
     "hash": 945847270
   },
@@ -7690,9 +12230,18 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/luchador.svg",
     "name": "luchador",
     "tags": [
-      "mask"
+      "mask",
+      "mexico"
     ],
     "hash": 753041910
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lucky-fisherman.svg",
+    "name": "lucky-fisherman",
+    "tags": [
+      "fish"
+    ],
+    "hash": -1879924486
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lunar-module.svg",
@@ -7716,7 +12265,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/lungs.svg",
     "name": "lungs",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": 316347291
   },
@@ -7728,6 +12278,30 @@ const gameIcons = [
       "mammal"
     ],
     "hash": -1894378176
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/machine-gun-magazine.svg",
+    "name": "machine-gun-magazine",
+    "tags": [
+      "gun"
+    ],
+    "hash": 517967305
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/magic-axe.svg",
+    "name": "magic-axe",
+    "tags": [
+      "axe"
+    ],
+    "hash": 195152472
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/magic-broom.svg",
+    "name": "magic-broom",
+    "tags": [
+      "household"
+    ],
+    "hash": 1321876231
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/magic-hat.svg",
@@ -7766,6 +12340,14 @@ const gameIcons = [
       "circus"
     ],
     "hash": 463389478
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/magnet-man.svg",
+    "name": "magnet-man",
+    "tags": [
+      "robot"
+    ],
+    "hash": -175237127
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mailbox.svg",
@@ -7830,6 +12412,32 @@ const gameIcons = [
     "hash": -1831685168
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/manual-water-pump.svg",
+    "name": "manual-water-pump",
+    "tags": [
+      "liquid"
+    ],
+    "hash": -1698953809
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/maracas.svg",
+    "name": "maracas",
+    "tags": [
+      "mexico",
+      "musical-instrument"
+    ],
+    "hash": 836376732
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/marble-tap.svg",
+    "name": "marble-tap",
+    "tags": [
+      "toy",
+      "hand"
+    ],
+    "hash": -1075890539
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/marbles.svg",
     "name": "marbles",
     "tags": [
@@ -7859,6 +12467,33 @@ const gameIcons = [
     "hash": 1926209645
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/marshmallows.svg",
+    "name": "marshmallows",
+    "tags": [
+      "food",
+      "fire",
+      "wood"
+    ],
+    "hash": 1593692006
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/martyr-memorial.svg",
+    "name": "martyr-memorial",
+    "tags": [
+      "building"
+    ],
+    "hash": 647121636
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/matchbox.svg",
+    "name": "matchbox",
+    "tags": [
+      "fire",
+      "household"
+    ],
+    "hash": 1408293096
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/matryoshka-dolls.svg",
     "name": "matryoshka-dolls",
     "tags": [
@@ -7868,10 +12503,17 @@ const gameIcons = [
     "hash": 1973921616
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/matter-states.svg",
+    "name": "matter-states",
+    "tags": [],
+    "hash": 565646328
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mayan-pyramid.svg",
     "name": "mayan-pyramid",
     "tags": [
-      "building"
+      "building",
+      "mexico"
     ],
     "hash": -1945973569
   },
@@ -7883,6 +12525,15 @@ const gameIcons = [
       "kitchenware"
     ],
     "hash": 68307525
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/measure-tape.svg",
+    "name": "measure-tape",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": -1254662221
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mecha-head.svg",
@@ -7925,6 +12576,23 @@ const gameIcons = [
     "hash": 800960511
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medical-drip.svg",
+    "name": "medical-drip",
+    "tags": [
+      "liquid",
+      "life"
+    ],
+    "hash": 1139231603
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medical-thermometer.svg",
+    "name": "medical-thermometer",
+    "tags": [
+      "life"
+    ],
+    "hash": 350935316
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medicine-pills.svg",
     "name": "medicine-pills",
     "tags": [
@@ -7933,6 +12601,23 @@ const gameIcons = [
       "poison"
     ],
     "hash": -293096823
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medicines.svg",
+    "name": "medicines",
+    "tags": [
+      "chemical",
+      "life"
+    ],
+    "hash": 1418396515
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medieval-barracks.svg",
+    "name": "medieval-barracks",
+    "tags": [
+      "building"
+    ],
+    "hash": 1816918343
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/medieval-gate.svg",
@@ -7952,6 +12637,22 @@ const gameIcons = [
       "greek-roman"
     ],
     "hash": 761274366
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/meeple-army.svg",
+    "name": "meeple-army",
+    "tags": [
+      "board"
+    ],
+    "hash": -553318856
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/meeple-circle.svg",
+    "name": "meeple-circle",
+    "tags": [
+      "board"
+    ],
+    "hash": -930428245
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/meeple-group.svg",
@@ -7985,7 +12686,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/megaphone.svg",
     "name": "megaphone",
     "tags": [
-      "sound"
+      "sound",
+      "police"
     ],
     "hash": -738027354
   },
@@ -7998,12 +12700,21 @@ const gameIcons = [
     "hash": -1023682076
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/melting-metal.svg",
+    "name": "melting-metal",
+    "tags": [
+      "metal"
+    ],
+    "hash": -292293978
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/menhir.svg",
     "name": "menhir",
     "tags": [
       "stone",
       "greek-roman",
-      "stone-age"
+      "stone-age",
+      "france"
     ],
     "hash": 536771965
   },
@@ -8027,12 +12738,49 @@ const gameIcons = [
     "hash": 412664656
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metal-boot.svg",
+    "name": "metal-boot",
+    "tags": [
+      "armor",
+      "boot",
+      "robot"
+    ],
+    "hash": 380434682
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metal-detector.svg",
+    "name": "metal-detector",
+    "tags": [
+      "electronic",
+      "metal"
+    ],
+    "hash": -1806093618
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metal-golem-head.svg",
+    "name": "metal-golem-head",
+    "tags": [
+      "head",
+      "robot",
+      "metal"
+    ],
+    "hash": -685778967
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metal-plate.svg",
     "name": "metal-plate",
     "tags": [
       "metal"
     ],
     "hash": -1050863046
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metal-skirt.svg",
+    "name": "metal-skirt",
+    "tags": [
+      "armor"
+    ],
+    "hash": -1159412809
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/metroid.svg",
@@ -8056,7 +12804,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mexico.svg",
     "name": "mexico",
     "tags": [
-      "map"
+      "map",
+      "mexico"
     ],
     "hash": 1497964343
   },
@@ -8069,12 +12818,37 @@ const gameIcons = [
     "hash": 1218521900
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mid-summit.svg",
+    "name": "mid-summit",
+    "tags": [
+      "flag"
+    ],
+    "hash": 2064589140
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mighty-boosh.svg",
     "name": "mighty-boosh",
     "tags": [
       "mask"
     ],
     "hash": 1465524942
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mighty-force.svg",
+    "name": "mighty-force",
+    "tags": [
+      "body",
+      "energy"
+    ],
+    "hash": 732348450
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mighty-horn.svg",
+    "name": "mighty-horn",
+    "tags": [
+      "spike"
+    ],
+    "hash": 54148120
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/military-fort.svg",
@@ -8128,9 +12902,18 @@ const gameIcons = [
     "tags": [
       "action",
       "body",
-      "stone"
+      "stone",
+      "western"
     ],
     "hash": -988176535
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mineral-pearls.svg",
+    "name": "mineral-pearls",
+    "tags": [
+      "mineral"
+    ],
+    "hash": 1318336050
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mini-submarine.svg",
@@ -8138,7 +12921,8 @@ const gameIcons = [
     "tags": [
       "boat",
       "robot",
-      "sea"
+      "sea",
+      "vehicle"
     ],
     "hash": -1852109554
   },
@@ -8149,6 +12933,15 @@ const gameIcons = [
       "hat"
     ],
     "hash": 1104675828
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/misdirection.svg",
+    "name": "misdirection",
+    "tags": [
+      "arrow",
+      "state"
+    ],
+    "hash": -1800973558
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/missile-launcher.svg",
@@ -8162,7 +12955,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/moai.svg",
     "name": "moai",
     "tags": [
-      "building"
+      "building",
+      "civilization",
+      "statue"
     ],
     "hash": 350639180
   },
@@ -8170,9 +12965,28 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/modern-city.svg",
     "name": "modern-city",
     "tags": [
-      "building"
+      "building",
+      "tower",
+      "civilization"
     ],
     "hash": -2112413629
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/moka-pot.svg",
+    "name": "moka-pot",
+    "tags": [
+      "kitchenware",
+      "household"
+    ],
+    "hash": -1395765374
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/moldova.svg",
+    "name": "moldova",
+    "tags": [
+      "map"
+    ],
+    "hash": -376825366
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mona-lisa.svg",
@@ -8198,6 +13012,14 @@ const gameIcons = [
       "money"
     ],
     "hash": -1971234011
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mongolia.svg",
+    "name": "mongolia",
+    "tags": [
+      "map"
+    ],
+    "hash": -328134894
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/monk-face.svg",
@@ -8228,6 +13050,34 @@ const gameIcons = [
     "hash": -962396016
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/monstera-leaf.svg",
+    "name": "monstera-leaf",
+    "tags": [
+      "plant"
+    ],
+    "hash": 997932046
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/monument-valley.svg",
+    "name": "monument-valley",
+    "tags": [
+      "western",
+      "nature",
+      "stone"
+    ],
+    "hash": -1143928561
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/moon-bats.svg",
+    "name": "moon-bats",
+    "tags": [
+      "animal",
+      "vampire",
+      "sky"
+    ],
+    "hash": 420374452
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/moon-orbit.svg",
     "name": "moon-orbit",
     "tags": [
@@ -8235,6 +13085,15 @@ const gameIcons = [
       "space"
     ],
     "hash": -1331260800
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mooring-bollard.svg",
+    "name": "mooring-bollard",
+    "tags": [
+      "boat",
+      "sea"
+    ],
+    "hash": -1665931776
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/morgue-feet.svg",
@@ -8249,7 +13108,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/morph-ball.svg",
     "name": "morph-ball",
     "tags": [
-      "ball"
+      "ball",
+      "armor",
+      "robot"
     ],
     "hash": 1451368614
   },
@@ -8272,12 +13133,22 @@ const gameIcons = [
     "hash": -44810057
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mountain-road.svg",
+    "name": "mountain-road",
+    "tags": [
+      "nature"
+    ],
+    "hash": -734444854
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mouse.svg",
     "name": "mouse",
     "tags": [
       "electronic",
       "gui",
-      "household"
+      "household",
+      "office",
+      "video-game"
     ],
     "hash": -1109855601
   },
@@ -8311,6 +13182,14 @@ const gameIcons = [
     "hash": -75589046
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/multi-directions.svg",
+    "name": "multi-directions",
+    "tags": [
+      "arrow"
+    ],
+    "hash": -90612758
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/multiple-targets.svg",
     "name": "multiple-targets",
     "tags": [
@@ -8332,7 +13211,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/muscular-torso.svg",
     "name": "muscular-torso",
     "tags": [
-      "body"
+      "body",
+      "anatomy",
+      "sport"
     ],
     "hash": -138559768
   },
@@ -8341,15 +13222,26 @@ const gameIcons = [
     "name": "mushroom-house",
     "tags": [
       "building",
-      "plant"
+      "plant",
+      "mushroom"
     ],
     "hash": 220637421
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mushrooms-cluster.svg",
+    "name": "mushrooms-cluster",
+    "tags": [
+      "mushroom"
+    ],
+    "hash": 2081589170
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mushrooms.svg",
     "name": "mushrooms",
     "tags": [
-      "plant"
+      "plant",
+      "food",
+      "mushroom"
     ],
     "hash": -157749243
   },
@@ -8358,7 +13250,8 @@ const gameIcons = [
     "name": "musical-keyboard",
     "tags": [
       "machine",
-      "sound"
+      "sound",
+      "musical-instrument"
     ],
     "hash": -285384698
   },
@@ -8379,6 +13272,25 @@ const gameIcons = [
     "hash": 1937954175
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mussel.svg",
+    "name": "mussel",
+    "tags": [
+      "shell",
+      "food",
+      "sea"
+    ],
+    "hash": -1436030415
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mustache.svg",
+    "name": "mustache",
+    "tags": [
+      "head",
+      "hat"
+    ],
+    "hash": 718345258
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/mute.svg",
     "name": "mute",
     "tags": [
@@ -8387,6 +13299,23 @@ const gameIcons = [
       "sound"
     ],
     "hash": 1920953755
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nachos.svg",
+    "name": "nachos",
+    "tags": [
+      "food",
+      "mexico"
+    ],
+    "hash": 1456762942
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nano-bot.svg",
+    "name": "nano-bot",
+    "tags": [
+      "robot"
+    ],
+    "hash": -1543416272
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/neck-bite.svg",
@@ -8399,6 +13328,22 @@ const gameIcons = [
     "hash": -1988569840
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/necklace-display.svg",
+    "name": "necklace-display",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": 841066477
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nectar.svg",
+    "name": "nectar",
+    "tags": [
+      "bottle"
+    ],
+    "hash": 180290331
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nefertiti.svg",
     "name": "nefertiti",
     "tags": [
@@ -8407,6 +13352,23 @@ const gameIcons = [
       "egypt"
     ],
     "hash": -756172912
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nest-birds.svg",
+    "name": "nest-birds",
+    "tags": [
+      "bird"
+    ],
+    "hash": -185463897
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nest-eggs.svg",
+    "name": "nest-eggs",
+    "tags": [
+      "bird",
+      "egg"
+    ],
+    "hash": 650531917
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nested-hearts.svg",
@@ -8430,7 +13392,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/network-bars.svg",
     "name": "network-bars",
     "tags": [
-      "gui"
+      "gui",
+      "rank"
     ],
     "hash": 1446242177
   },
@@ -8439,7 +13402,8 @@ const gameIcons = [
     "name": "new-born",
     "tags": [
       "bird",
-      "farm"
+      "farm",
+      "egg"
     ],
     "hash": -1969371560
   },
@@ -8451,6 +13415,31 @@ const gameIcons = [
       "gui"
     ],
     "hash": -1928047485
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/next-button.svg",
+    "name": "next-button",
+    "tags": [
+      "gui"
+    ],
+    "hash": 1607262902
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nigeria.svg",
+    "name": "nigeria",
+    "tags": [
+      "map"
+    ],
+    "hash": -809182853
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/night-sleep.svg",
+    "name": "night-sleep",
+    "tags": [
+      "sky",
+      "action"
+    ],
+    "hash": -630063796
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/night-vision.svg",
@@ -8499,9 +13488,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nose-side.svg",
     "name": "nose-side",
     "tags": [
-      "head"
+      "head",
+      "anatomy"
     ],
     "hash": 899825915
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/notebook.svg",
+    "name": "notebook",
+    "tags": [
+      "office",
+      "book"
+    ],
+    "hash": -396368291
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nuclear-plant.svg",
@@ -8514,6 +13513,15 @@ const gameIcons = [
     "hash": 636989742
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nuclear-waste.svg",
+    "name": "nuclear-waste",
+    "tags": [
+      "chemical",
+      "container"
+    ],
+    "hash": 2126752349
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nunchaku.svg",
     "name": "nunchaku",
     "tags": [
@@ -8521,6 +13529,24 @@ const gameIcons = [
       "ninja"
     ],
     "hash": 132377185
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nurse-female.svg",
+    "name": "nurse-female",
+    "tags": [
+      "head",
+      "life"
+    ],
+    "hash": 482467326
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/nurse-male.svg",
+    "name": "nurse-male",
+    "tags": [
+      "head",
+      "life"
+    ],
+    "hash": 663625535
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/o-brick.svg",
@@ -8555,7 +13581,9 @@ const gameIcons = [
     "tags": [
       "building",
       "stone",
-      "egypt"
+      "egypt",
+      "tower",
+      "france"
     ],
     "hash": -1697899407
   },
@@ -8574,7 +13602,8 @@ const gameIcons = [
     "name": "ocarina",
     "tags": [
       "sound",
-      "zelda"
+      "zelda",
+      "musical-instrument"
     ],
     "hash": -1539983199
   },
@@ -8587,11 +13616,20 @@ const gameIcons = [
     "hash": -1512179136
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/office-chair.svg",
+    "name": "office-chair",
+    "tags": [
+      "household"
+    ],
+    "hash": -1125624202
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/offshore-platform.svg",
     "name": "offshore-platform",
     "tags": [
       "building",
-      "sea"
+      "sea",
+      "energy"
     ],
     "hash": -1767210388
   },
@@ -8606,11 +13644,21 @@ const gameIcons = [
     "hash": 1514199181
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/oil-can.svg",
+    "name": "oil-can",
+    "tags": [
+      "chemical",
+      "bottle"
+    ],
+    "hash": 1783683647
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/oil-pump.svg",
     "name": "oil-pump",
     "tags": [
       "building",
-      "liquid"
+      "liquid",
+      "energy"
     ],
     "hash": 1241785861
   },
@@ -8618,7 +13666,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/oil-rig.svg",
     "name": "oil-rig",
     "tags": [
-      "building"
+      "building",
+      "liquid",
+      "energy"
     ],
     "hash": -1861061761
   },
@@ -8627,7 +13677,8 @@ const gameIcons = [
     "name": "old-lantern",
     "tags": [
       "light",
-      "steampunk"
+      "steampunk",
+      "western"
     ],
     "hash": -1342700214
   },
@@ -8671,13 +13722,31 @@ const gameIcons = [
     "hash": -1423202604
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/onigori.svg",
+    "name": "onigori",
+    "tags": [
+      "ninja",
+      "food"
+    ],
+    "hash": -1820483213
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/open-folder.svg",
     "name": "open-folder",
     "tags": [
       "book",
-      "gui"
+      "gui",
+      "office"
     ],
     "hash": 1167233595
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/open-gate.svg",
+    "name": "open-gate",
+    "tags": [
+      "door"
+    ],
+    "hash": 863483352
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/opened-food-can.svg",
@@ -8695,6 +13764,23 @@ const gameIcons = [
       "symbol"
     ],
     "hash": -1254695488
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/opposite-hearts.svg",
+    "name": "opposite-hearts",
+    "tags": [
+      "board",
+      "heart"
+    ],
+    "hash": 250574973
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/orange-slice.svg",
+    "name": "orange-slice",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -784642123
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/orange.svg",
@@ -8718,9 +13804,27 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/organigram.svg",
     "name": "organigram",
     "tags": [
-      "gui"
+      "gui",
+      "rank"
     ],
     "hash": -914786735
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ostrich.svg",
+    "name": "ostrich",
+    "tags": [
+      "bird",
+      "australia"
+    ],
+    "hash": -679584426
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/otamatone.svg",
+    "name": "otamatone",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": 1225919628
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/outback-hat.svg",
@@ -8747,9 +13851,36 @@ const gameIcons = [
     "tags": [
       "jewellery",
       "shell",
-      "pirate"
+      "pirate",
+      "ball"
     ],
     "hash": 502483315
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/oyster.svg",
+    "name": "oyster",
+    "tags": [
+      "shell",
+      "sea"
+    ],
+    "hash": 424104122
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/packed-planks.svg",
+    "name": "packed-planks",
+    "tags": [
+      "wood"
+    ],
+    "hash": 225927856
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/paddle-steamer.svg",
+    "name": "paddle-steamer",
+    "tags": [
+      "steampunk",
+      "boat"
+    ],
+    "hash": -356647268
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/paddles.svg",
@@ -8762,11 +13893,21 @@ const gameIcons = [
     "hash": -279372493
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/padlock-open.svg",
+    "name": "padlock-open",
+    "tags": [
+      "lock"
+    ],
+    "hash": -461575685
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pagoda.svg",
     "name": "pagoda",
     "tags": [
       "building",
-      "ninja"
+      "ninja",
+      "tower",
+      "civilization"
     ],
     "hash": 1031057112
   },
@@ -8776,7 +13917,8 @@ const gameIcons = [
     "tags": [
       "book",
       "gui",
-      "tool"
+      "tool",
+      "office"
     ],
     "hash": -2030243595
   },
@@ -8813,7 +13955,8 @@ const gameIcons = [
     "name": "palette",
     "tags": [
       "book",
-      "gui"
+      "gui",
+      "office"
     ],
     "hash": -1184693147
   },
@@ -8844,7 +13987,8 @@ const gameIcons = [
     "name": "pan-flute",
     "tags": [
       "sound",
-      "greek-roman"
+      "greek-roman",
+      "musical-instrument"
     ],
     "hash": 278254682
   },
@@ -8881,7 +14025,8 @@ const gameIcons = [
     "name": "paper-clip",
     "tags": [
       "book",
-      "household"
+      "household",
+      "office"
     ],
     "hash": -1351081613
   },
@@ -8890,7 +14035,8 @@ const gameIcons = [
     "name": "paper-plane",
     "tags": [
       "book",
-      "toy"
+      "toy",
+      "office"
     ],
     "hash": 525454021
   },
@@ -8937,6 +14083,16 @@ const gameIcons = [
     "hash": -323900153
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/park-bench.svg",
+    "name": "park-bench",
+    "tags": [
+      "nature",
+      "wood",
+      "household"
+    ],
+    "hash": 1165499151
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/party-flags.svg",
     "name": "party-flags",
     "tags": [
@@ -8945,6 +14101,40 @@ const gameIcons = [
       "circus"
     ],
     "hash": -1406635446
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/party-hat.svg",
+    "name": "party-hat",
+    "tags": [
+      "star",
+      "hat"
+    ],
+    "hash": -974685282
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/party-popper.svg",
+    "name": "party-popper",
+    "tags": [
+      "household"
+    ],
+    "hash": -23706507
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/passport.svg",
+    "name": "passport",
+    "tags": [
+      "book"
+    ],
+    "hash": -1364992748
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/path-distance.svg",
+    "name": "path-distance",
+    "tags": [
+      "gui",
+      "map"
+    ],
+    "hash": -1997256057
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/path-tile.svg",
@@ -8965,6 +14155,15 @@ const gameIcons = [
     "hash": 824285253
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/peace-dove.svg",
+    "name": "peace-dove",
+    "tags": [
+      "symbol",
+      "bird"
+    ],
+    "hash": -2134949125
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/peach.svg",
     "name": "peach",
     "tags": [
@@ -8983,6 +14182,14 @@ const gameIcons = [
     "hash": 1007312360
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pearl-earring.svg",
+    "name": "pearl-earring",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": -2000583447
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pearl-necklace.svg",
     "name": "pearl-necklace",
     "tags": [
@@ -8992,11 +14199,20 @@ const gameIcons = [
     "hash": 1310380447
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/peas.svg",
+    "name": "peas",
+    "tags": [
+      "fruit"
+    ],
+    "hash": 1008235881
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pelvis-bone.svg",
     "name": "pelvis-bone",
     "tags": [
       "body",
-      "bone"
+      "bone",
+      "anatomy"
     ],
     "hash": 125167570
   },
@@ -9011,6 +14227,15 @@ const gameIcons = [
     "hash": -1444073092
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pencil-ruler.svg",
+    "name": "pencil-ruler",
+    "tags": [
+      "cross",
+      "office"
+    ],
+    "hash": 845718840
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pencil.svg",
     "name": "pencil",
     "tags": [
@@ -9021,11 +14246,22 @@ const gameIcons = [
     "hash": -200860785
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pendant-key.svg",
+    "name": "pendant-key",
+    "tags": [
+      "jewellery",
+      "lock",
+      "string"
+    ],
+    "hash": -1460972776
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pendulum-swing.svg",
     "name": "pendulum-swing",
     "tags": [
       "ball",
-      "toy"
+      "toy",
+      "time"
     ],
     "hash": -1544228019
   },
@@ -9047,6 +14283,14 @@ const gameIcons = [
       "sea"
     ],
     "hash": 1618739538
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/person-in-bed.svg",
+    "name": "person-in-bed",
+    "tags": [
+      "household"
+    ],
+    "hash": 1602585915
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/person.svg",
@@ -9162,11 +14406,20 @@ const gameIcons = [
     "hash": -1114392551
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/peru.svg",
+    "name": "peru",
+    "tags": [
+      "map"
+    ],
+    "hash": 1496778490
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pharoah.svg",
     "name": "pharoah",
     "tags": [
       "mask",
-      "egypt"
+      "egypt",
+      "statue"
     ],
     "hash": 639805687
   },
@@ -9192,7 +14445,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/phrygian-cap.svg",
     "name": "phrygian-cap",
     "tags": [
-      "hat"
+      "hat",
+      "france"
     ],
     "hash": -1407176875
   },
@@ -9200,7 +14454,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/piano-keys.svg",
     "name": "piano-keys",
     "tags": [
-      "sound"
+      "sound",
+      "musical-instrument"
     ],
     "hash": -141872390
   },
@@ -9212,6 +14467,15 @@ const gameIcons = [
       "sound"
     ],
     "hash": -392433486
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pickle.svg",
+    "name": "pickle",
+    "tags": [
+      "food",
+      "fruit"
+    ],
+    "hash": 2052696412
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pie-chart.svg",
@@ -9256,6 +14520,16 @@ const gameIcons = [
     "hash": 1548134755
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pimiento.svg",
+    "name": "pimiento",
+    "tags": [
+      "food",
+      "fruit",
+      "mexico"
+    ],
+    "hash": 687114555
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pin.svg",
     "name": "pin",
     "tags": [
@@ -9263,6 +14537,15 @@ const gameIcons = [
       "household"
     ],
     "hash": -674227073
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pinata.svg",
+    "name": "pinata",
+    "tags": [
+      "animal",
+      "mexico"
+    ],
+    "hash": -310989477
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pinball-flipper.svg",
@@ -9309,6 +14592,15 @@ const gameIcons = [
       "pirate"
     ],
     "hash": -475231511
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pirate-cannon.svg",
+    "name": "pirate-cannon",
+    "tags": [
+      "pirate",
+      "gun"
+    ],
+    "hash": 317154011
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pirate-captain.svg",
@@ -9361,7 +14653,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pisa-tower.svg",
     "name": "pisa-tower",
     "tags": [
-      "building"
+      "building",
+      "tower"
     ],
     "hash": 1274886469
   },
@@ -9372,6 +14665,16 @@ const gameIcons = [
       "symbol"
     ],
     "hash": 1175321081
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pitchfork.svg",
+    "name": "pitchfork",
+    "tags": [
+      "tool",
+      "farm",
+      "spike"
+    ],
+    "hash": -876325524
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pizza-slice.svg",
@@ -9410,12 +14713,28 @@ const gameIcons = [
     "hash": -1862481739
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plain-padlock.svg",
+    "name": "plain-padlock",
+    "tags": [
+      "lock"
+    ],
+    "hash": -1516270043
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plain-square.svg",
     "name": "plain-square",
     "tags": [
       "gui"
     ],
     "hash": 1338734210
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plane-pilot.svg",
+    "name": "plane-pilot",
+    "tags": [
+      "head"
+    ],
+    "hash": -1600713231
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plane-wing.svg",
@@ -9425,6 +14744,15 @@ const gameIcons = [
       "wing"
     ],
     "hash": -689014306
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/planet-conquest.svg",
+    "name": "planet-conquest",
+    "tags": [
+      "space",
+      "flag"
+    ],
+    "hash": 1069408799
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/planet-core.svg",
@@ -9444,6 +14772,34 @@ const gameIcons = [
     "hash": 86490835
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plant-roots.svg",
+    "name": "plant-roots",
+    "tags": [
+      "plant",
+      "farm"
+    ],
+    "hash": -1728428071
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plant-seed.svg",
+    "name": "plant-seed",
+    "tags": [
+      "plant",
+      "farm"
+    ],
+    "hash": -1533503979
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plant-watering.svg",
+    "name": "plant-watering",
+    "tags": [
+      "liquid",
+      "plant",
+      "farm"
+    ],
+    "hash": 76339983
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plastic-duck.svg",
     "name": "plastic-duck",
     "tags": [
@@ -9451,6 +14807,42 @@ const gameIcons = [
       "toy"
     ],
     "hash": 816672968
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/player-base.svg",
+    "name": "player-base",
+    "tags": [
+      "board",
+      "building"
+    ],
+    "hash": -401681113
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/player-next.svg",
+    "name": "player-next",
+    "tags": [
+      "board",
+      "arrow"
+    ],
+    "hash": -1550747575
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/player-previous.svg",
+    "name": "player-previous",
+    "tags": [
+      "board",
+      "arrow"
+    ],
+    "hash": -729328051
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/player-time.svg",
+    "name": "player-time",
+    "tags": [
+      "board",
+      "time"
+    ],
+    "hash": -757546205
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plesiosaurus.svg",
@@ -9479,6 +14871,22 @@ const gameIcons = [
       "machine"
     ],
     "hash": -807672176
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plum.svg",
+    "name": "plum",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -802131050
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/plunger.svg",
+    "name": "plunger",
+    "tags": [
+      "tool"
+    ],
+    "hash": 1296750985
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pocket-radio.svg",
@@ -9526,6 +14934,22 @@ const gameIcons = [
     "hash": 30757726
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/poland.svg",
+    "name": "poland",
+    "tags": [
+      "map"
+    ],
+    "hash": -1925439380
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/polar-star.svg",
+    "name": "polar-star",
+    "tags": [
+      "star"
+    ],
+    "hash": 1610821123
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/police-car.svg",
     "name": "police-car",
     "tags": [
@@ -9566,7 +14990,8 @@ const gameIcons = [
     "name": "poncho",
     "tags": [
       "clothing",
-      "western"
+      "western",
+      "mexico"
     ],
     "hash": -1121394819
   },
@@ -9577,6 +15002,23 @@ const gameIcons = [
       "sport"
     ],
     "hash": 1973236975
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pool-table-corner.svg",
+    "name": "pool-table-corner",
+    "tags": [
+      "sport"
+    ],
+    "hash": 650940207
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pool-triangle.svg",
+    "name": "pool-triangle",
+    "tags": [
+      "ball",
+      "sport"
+    ],
+    "hash": -1278362493
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/popcorn.svg",
@@ -9606,6 +15048,31 @@ const gameIcons = [
     "hash": 1627111421
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/porcupinefish.svg",
+    "name": "porcupinefish",
+    "tags": [
+      "fish",
+      "spike"
+    ],
+    "hash": -671281481
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/portrait.svg",
+    "name": "portrait",
+    "tags": [
+      "head"
+    ],
+    "hash": 1324359709
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/portugal.svg",
+    "name": "portugal",
+    "tags": [
+      "map"
+    ],
+    "hash": -1243510464
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/position-marker.svg",
     "name": "position-marker",
     "tags": [
@@ -9613,6 +15080,22 @@ const gameIcons = [
       "map"
     ],
     "hash": -2054912568
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/post-office.svg",
+    "name": "post-office",
+    "tags": [
+      "building"
+    ],
+    "hash": -332875405
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/post-stamp.svg",
+    "name": "post-stamp",
+    "tags": [
+      "office"
+    ],
+    "hash": -454323112
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/potato.svg",
@@ -9624,10 +15107,20 @@ const gameIcons = [
     "hash": -685924951
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pouring-pot.svg",
+    "name": "pouring-pot",
+    "tags": [
+      "liquid",
+      "kitchenware"
+    ],
+    "hash": -1512667144
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/powder-bag.svg",
     "name": "powder-bag",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": -508748810
   },
@@ -9679,9 +15172,18 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pretzel.svg",
     "name": "pretzel",
     "tags": [
-      "food"
+      "food",
+      "string"
     ],
     "hash": 516257338
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/previous-button.svg",
+    "name": "previous-button",
+    "tags": [
+      "gui"
+    ],
+    "hash": -578081230
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/price-tag.svg",
@@ -9713,6 +15215,15 @@ const gameIcons = [
     "hash": 1759813632
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/prism.svg",
+    "name": "prism",
+    "tags": [
+      "glass",
+      "light"
+    ],
+    "hash": 938457899
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/prisoner.svg",
     "name": "prisoner",
     "tags": [
@@ -9736,6 +15247,16 @@ const gameIcons = [
       "rank"
     ],
     "hash": 777244525
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/progression.svg",
+    "name": "progression",
+    "tags": [
+      "gui",
+      "arrow",
+      "rank"
+    ],
+    "hash": -312983899
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/propeller-beanie.svg",
@@ -9801,6 +15322,22 @@ const gameIcons = [
     "hash": -1344775519
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pumpkin.svg",
+    "name": "pumpkin",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -340613422
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/punching-bag.svg",
+    "name": "punching-bag",
+    "tags": [
+      "sport"
+    ],
+    "hash": 1639131953
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/purple-tentacle.svg",
     "name": "purple-tentacle",
     "tags": [
@@ -9825,6 +15362,43 @@ const gameIcons = [
       "toy"
     ],
     "hash": -599302592
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pylon.svg",
+    "name": "pylon",
+    "tags": [
+      "building",
+      "tower",
+      "energy"
+    ],
+    "hash": -1492820980
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/pyre.svg",
+    "name": "pyre",
+    "tags": [
+      "stone-age",
+      "fire",
+      "wood"
+    ],
+    "hash": 2052206590
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/qaitbay-citadel.svg",
+    "name": "qaitbay-citadel",
+    "tags": [
+      "building"
+    ],
+    "hash": 1511385972
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/quick-man.svg",
+    "name": "quick-man",
+    "tags": [
+      "head",
+      "robot"
+    ],
+    "hash": -976409884
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/quiver.svg",
@@ -9856,13 +15430,68 @@ const gameIcons = [
     "hash": 2021959708
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/raccoon-head.svg",
+    "name": "raccoon-head",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 374293136
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/radar-cross-section.svg",
+    "name": "radar-cross-section",
+    "tags": [
+      "energy",
+      "map"
+    ],
+    "hash": 988610747
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/raddish.svg",
+    "name": "raddish",
+    "tags": [
+      "fruit"
+    ],
+    "hash": -1850169575
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/radiations.svg",
+    "name": "radiations",
+    "tags": [
+      "chemical",
+      "energy"
+    ],
+    "hash": 1731806740
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/radio-tower.svg",
     "name": "radio-tower",
     "tags": [
       "building",
-      "sound"
+      "sound",
+      "tower"
     ],
     "hash": 181845153
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/raft.svg",
+    "name": "raft",
+    "tags": [
+      "boat",
+      "sea",
+      "wood"
+    ],
+    "hash": 1087911103
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rail-road.svg",
+    "name": "rail-road",
+    "tags": [
+      "steampunk",
+      "western",
+      "vehicle"
+    ],
+    "hash": 828506469
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/railway.svg",
@@ -9892,6 +15521,16 @@ const gameIcons = [
     "hash": -1495129244
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ranch-gate.svg",
+    "name": "ranch-gate",
+    "tags": [
+      "door",
+      "western",
+      "farm"
+    ],
+    "hash": 452136246
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/raspberry.svg",
     "name": "raspberry",
     "tags": [
@@ -9918,6 +15557,23 @@ const gameIcons = [
     "hash": 2057508098
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/raw-egg.svg",
+    "name": "raw-egg",
+    "tags": [
+      "food",
+      "egg"
+    ],
+    "hash": 1498092618
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/razor.svg",
+    "name": "razor",
+    "tags": [
+      "blade"
+    ],
+    "hash": -146693960
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/receive-money.svg",
     "name": "receive-money",
     "tags": [
@@ -9926,6 +15582,14 @@ const gameIcons = [
       "money"
     ],
     "hash": 165966528
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/red-carpet.svg",
+    "name": "red-carpet",
+    "tags": [
+      "cinema"
+    ],
+    "hash": -273848055
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/reed.svg",
@@ -9944,6 +15608,33 @@ const gameIcons = [
     "hash": -21452426
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/reload-gun-barrel.svg",
+    "name": "reload-gun-barrel",
+    "tags": [
+      "western",
+      "weapon",
+      "gun"
+    ],
+    "hash": -174057359
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/remedy.svg",
+    "name": "remedy",
+    "tags": [
+      "chemical",
+      "life"
+    ],
+    "hash": -692830750
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rempart.svg",
+    "name": "rempart",
+    "tags": [
+      "building"
+    ],
+    "hash": -812198793
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/reptile-tail.svg",
     "name": "reptile-tail",
     "tags": [
@@ -9958,6 +15649,16 @@ const gameIcons = [
       "gui"
     ],
     "hash": 1040514998
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/resting-vampire.svg",
+    "name": "resting-vampire",
+    "tags": [
+      "creature",
+      "death",
+      "vampire"
+    ],
+    "hash": 436406457
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/revolver.svg",
@@ -9980,6 +15681,14 @@ const gameIcons = [
     "hash": -1664398886
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rialto-bridge.svg",
+    "name": "rialto-bridge",
+    "tags": [
+      "bridge"
+    ],
+    "hash": 2077840547
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ribbon-medal.svg",
     "name": "ribbon-medal",
     "tags": [
@@ -9995,6 +15704,14 @@ const gameIcons = [
       "shield"
     ],
     "hash": -27351894
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ring-box.svg",
+    "name": "ring-box",
+    "tags": [
+      "jewellery"
+    ],
+    "hash": -939366480
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ring-mould.svg",
@@ -10013,6 +15730,14 @@ const gameIcons = [
       "jewellery"
     ],
     "hash": -184966606
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ringed-tentacle.svg",
+    "name": "ringed-tentacle",
+    "tags": [
+      "tentacle"
+    ],
+    "hash": 933536314
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ringing-alarm.svg",
@@ -10067,7 +15792,8 @@ const gameIcons = [
       "action",
       "body",
       "money",
-      "police"
+      "police",
+      "bag"
     ],
     "hash": -1923929940
   },
@@ -10089,6 +15815,15 @@ const gameIcons = [
     "hash": -186061355
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/robot-grab.svg",
+    "name": "robot-grab",
+    "tags": [
+      "claw",
+      "robot"
+    ],
+    "hash": -1700336815
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/robot-helmet.svg",
     "name": "robot-helmet",
     "tags": [
@@ -10107,6 +15842,15 @@ const gameIcons = [
     "hash": -280419051
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rock-golem.svg",
+    "name": "rock-golem",
+    "tags": [
+      "creature",
+      "stone"
+    ],
+    "hash": 788198598
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rocket-thruster.svg",
     "name": "rocket-thruster",
     "tags": [
@@ -10117,6 +15861,26 @@ const gameIcons = [
     "hash": -370926008
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rocking-chair.svg",
+    "name": "rocking-chair",
+    "tags": [
+      "western",
+      "household"
+    ],
+    "hash": -974045889
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rod-of-asclepius.svg",
+    "name": "rod-of-asclepius",
+    "tags": [
+      "symbol",
+      "reptile",
+      "greek-roman",
+      "life"
+    ],
+    "hash": -439390125
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rolled-cloth.svg",
     "name": "rolled-cloth",
     "tags": [
@@ -10124,6 +15888,15 @@ const gameIcons = [
       "catan"
     ],
     "hash": -1310497173
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/roller-skate.svg",
+    "name": "roller-skate",
+    "tags": [
+      "boot",
+      "sport"
+    ],
+    "hash": -838243303
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rolling-dice-cup.svg",
@@ -10168,9 +15941,19 @@ const gameIcons = [
     "tags": [
       "animal",
       "bird",
-      "farm"
+      "farm",
+      "france"
     ],
     "hash": -1855137014
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rope-bridge.svg",
+    "name": "rope-bridge",
+    "tags": [
+      "bridge",
+      "string"
+    ],
+    "hash": 576716846
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rope-coil.svg",
@@ -10179,9 +15962,19 @@ const gameIcons = [
       "tool",
       "sea",
       "cluedo",
-      "pirate"
+      "pirate",
+      "string"
     ],
     "hash": -113395724
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rope-dart.svg",
+    "name": "rope-dart",
+    "tags": [
+      "ninja",
+      "string"
+    ],
+    "hash": -1940651804
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ropeway.svg",
@@ -10249,12 +16042,39 @@ const gameIcons = [
     "hash": 1391689404
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rub-el-hizb.svg",
+    "name": "rub-el-hizb",
+    "tags": [
+      "symbol"
+    ],
+    "hash": -1696623381
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rubber-boot.svg",
+    "name": "rubber-boot",
+    "tags": [
+      "boot",
+      "farm"
+    ],
+    "hash": -1464457511
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rugby-conversion.svg",
     "name": "rugby-conversion",
     "tags": [
       "sport"
     ],
     "hash": 596758090
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rule-book.svg",
+    "name": "rule-book",
+    "tags": [
+      "board",
+      "dice",
+      "book"
+    ],
+    "hash": 1981979780
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/running-shoe.svg",
@@ -10275,6 +16095,14 @@ const gameIcons = [
       "zelda"
     ],
     "hash": -233625129
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/rusty-sword.svg",
+    "name": "rusty-sword",
+    "tags": [
+      "blade"
+    ],
+    "hash": -395982289
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/s-brick.svg",
@@ -10307,7 +16135,8 @@ const gameIcons = [
     "name": "saddle",
     "tags": [
       "animal",
-      "farm"
+      "farm",
+      "western"
     ],
     "hash": -1431825719
   },
@@ -10316,7 +16145,8 @@ const gameIcons = [
     "name": "safety-pin",
     "tags": [
       "clothing",
-      "household"
+      "household",
+      "spike"
     ],
     "hash": -553507300
   },
@@ -10339,11 +16169,22 @@ const gameIcons = [
     "hash": 1754633157
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sail.svg",
+    "name": "sail",
+    "tags": [
+      "pirate",
+      "boat",
+      "sea"
+    ],
+    "hash": -1385746573
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sailboat.svg",
     "name": "sailboat",
     "tags": [
       "boat",
-      "sea"
+      "sea",
+      "sport"
     ],
     "hash": 1638433331
   },
@@ -10351,7 +16192,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/saint-basil-cathedral.svg",
     "name": "saint-basil-cathedral",
     "tags": [
-      "building"
+      "building",
+      "civilization"
     ],
     "hash": 110414196
   },
@@ -10368,9 +16210,28 @@ const gameIcons = [
     "name": "saloon-doors",
     "tags": [
       "building",
-      "western"
+      "western",
+      "door"
     ],
     "hash": 1542930538
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/saloon.svg",
+    "name": "saloon",
+    "tags": [
+      "building",
+      "western"
+    ],
+    "hash": 892560114
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/samara-mosque.svg",
+    "name": "samara-mosque",
+    "tags": [
+      "building",
+      "tower"
+    ],
+    "hash": -1850497098
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/samurai-helmet.svg",
@@ -10380,6 +16241,15 @@ const gameIcons = [
       "ninja"
     ],
     "hash": -910241672
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/samus-helmet.svg",
+    "name": "samus-helmet",
+    "tags": [
+      "hat",
+      "robot"
+    ],
+    "hash": 1329397503
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sand-castle.svg",
@@ -10401,6 +16271,37 @@ const gameIcons = [
     "hash": -1756664263
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sandal.svg",
+    "name": "sandal",
+    "tags": [
+      "greek-roman",
+      "boot"
+    ],
+    "hash": -1492047567
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sandstorm.svg",
+    "name": "sandstorm",
+    "tags": [],
+    "hash": -569710897
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sandwich.svg",
+    "name": "sandwich",
+    "tags": [
+      "food"
+    ],
+    "hash": -808967747
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/santa-hat.svg",
+    "name": "santa-hat",
+    "tags": [
+      "hat"
+    ],
+    "hash": 1467177989
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sarcophagus.svg",
     "name": "sarcophagus",
     "tags": [
@@ -10419,12 +16320,38 @@ const gameIcons = [
     "hash": -1884312053
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/satellite-communication.svg",
+    "name": "satellite-communication",
+    "tags": [
+      "machine",
+      "space"
+    ],
+    "hash": 455442478
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sauropod-head.svg",
     "name": "sauropod-head",
     "tags": [
       "reptile"
     ],
     "hash": -2025930954
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sausage.svg",
+    "name": "sausage",
+    "tags": [
+      "meat"
+    ],
+    "hash": 1501827581
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sausages-ribbon.svg",
+    "name": "sausages-ribbon",
+    "tags": [
+      "meat",
+      "string"
+    ],
+    "hash": 606411373
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/save-arrow.svg",
@@ -10439,7 +16366,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/save.svg",
     "name": "save",
     "tags": [
-      "gui"
+      "gui",
+      "electronic",
+      "video-game"
     ],
     "hash": -1020032257
   },
@@ -10457,7 +16386,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/saxophone.svg",
     "name": "saxophone",
     "tags": [
-      "sound"
+      "sound",
+      "musical-instrument"
     ],
     "hash": -1954400077
   },
@@ -10468,6 +16398,22 @@ const gameIcons = [
       "blade"
     ],
     "hash": 1443083684
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/school-bag.svg",
+    "name": "school-bag",
+    "tags": [
+      "bag"
+    ],
+    "hash": 1557199281
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/school-of-fish.svg",
+    "name": "school-of-fish",
+    "tags": [
+      "fish"
+    ],
+    "hash": -1807773257
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/scooter.svg",
@@ -10495,6 +16441,33 @@ const gameIcons = [
     "hash": 196990253
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/screw.svg",
+    "name": "screw",
+    "tags": [
+      "tool",
+      "metal"
+    ],
+    "hash": -1555263810
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/scroll-quill.svg",
+    "name": "scroll-quill",
+    "tags": [
+      "book"
+    ],
+    "hash": -927068793
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/scuba-mask.svg",
+    "name": "scuba-mask",
+    "tags": [
+      "mask",
+      "sea",
+      "sport"
+    ],
+    "hash": 984768631
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/scuba-tanks.svg",
     "name": "scuba-tanks",
     "tags": [
@@ -10505,14 +16478,51 @@ const gameIcons = [
     "hash": 614891082
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sea-cliff.svg",
+    "name": "sea-cliff",
+    "tags": [
+      "nature",
+      "sea"
+    ],
+    "hash": 467309644
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sea-star.svg",
     "name": "sea-star",
     "tags": [
       "animal",
       "sea",
-      "star"
+      "star",
+      "fish"
     ],
     "hash": -2073073902
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sea-turtle.svg",
+    "name": "sea-turtle",
+    "tags": [
+      "reptile",
+      "sea"
+    ],
+    "hash": 1734797948
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sea-urchin.svg",
+    "name": "sea-urchin",
+    "tags": [
+      "animal",
+      "spike"
+    ],
+    "hash": 155643943
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/seagull.svg",
+    "name": "seagull",
+    "tags": [
+      "bird",
+      "sea"
+    ],
+    "hash": -508915545
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/seahorse.svg",
@@ -10540,9 +16550,19 @@ const gameIcons = [
     "tags": [
       "building",
       "lock",
-      "trap"
+      "trap",
+      "door"
     ],
     "hash": 109797525
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/security-gate.svg",
+    "name": "security-gate",
+    "tags": [
+      "door",
+      "machine"
+    ],
+    "hash": -824344670
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/seedling.svg",
@@ -10571,6 +16591,23 @@ const gameIcons = [
     "hash": -810195605
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/server-rack.svg",
+    "name": "server-rack",
+    "tags": [
+      "electronic"
+    ],
+    "hash": -347545589
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sesame.svg",
+    "name": "sesame",
+    "tags": [
+      "food",
+      "farm"
+    ],
+    "hash": 1961727674
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/settings-knobs.svg",
     "name": "settings-knobs",
     "tags": [
@@ -10586,6 +16623,16 @@ const gameIcons = [
       "star"
     ],
     "hash": 1790280690
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sewing-string.svg",
+    "name": "sewing-string",
+    "tags": [
+      "clothing",
+      "household",
+      "string"
+    ],
+    "hash": -1581291925
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sextant.svg",
@@ -10635,6 +16682,14 @@ const gameIcons = [
     "hash": -421529816
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/share.svg",
+    "name": "share",
+    "tags": [
+      "gui"
+    ],
+    "hash": 1016715465
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shark-bite.svg",
     "name": "shark-bite",
     "tags": [
@@ -10675,6 +16730,25 @@ const gameIcons = [
     "hash": -745426481
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shattered-heart.svg",
+    "name": "shattered-heart",
+    "tags": [
+      "heart",
+      "glass",
+      "spike"
+    ],
+    "hash": 1244611931
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shears.svg",
+    "name": "shears",
+    "tags": [
+      "tool",
+      "farm"
+    ],
+    "hash": -1934101580
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sheep.svg",
     "name": "sheep",
     "tags": [
@@ -10691,7 +16765,8 @@ const gameIcons = [
     "tags": [
       "hat",
       "head",
-      "police"
+      "police",
+      "steampunk"
     ],
     "hash": -1688360000
   },
@@ -10704,6 +16779,22 @@ const gameIcons = [
       "shield"
     ],
     "hash": -20434910
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shield-impact.svg",
+    "name": "shield-impact",
+    "tags": [
+      "shield"
+    ],
+    "hash": -1088206956
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shield-opposition.svg",
+    "name": "shield-opposition",
+    "tags": [
+      "shield"
+    ],
+    "hash": -766733736
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shinto-shrine-mirror.svg",
@@ -10719,9 +16810,18 @@ const gameIcons = [
     "name": "shinto-shrine",
     "tags": [
       "building",
-      "ninja"
+      "ninja",
+      "door"
     ],
     "hash": -1491595387
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ship-bow.svg",
+    "name": "ship-bow",
+    "tags": [
+      "boat"
+    ],
+    "hash": -1413876677
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ship-wheel.svg",
@@ -10744,12 +16844,37 @@ const gameIcons = [
     "hash": -1476532605
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shirt-button.svg",
+    "name": "shirt-button",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": -980579733
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shoebill-stork.svg",
+    "name": "shoebill-stork",
+    "tags": [
+      "bird"
+    ],
+    "hash": -1027568690
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shop.svg",
     "name": "shop",
     "tags": [
       "building"
     ],
     "hash": 707280888
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shopping-bag.svg",
+    "name": "shopping-bag",
+    "tags": [
+      "bag"
+    ],
+    "hash": -1302943579
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/shopping-cart.svg",
@@ -10780,7 +16905,8 @@ const gameIcons = [
     "name": "shoulder-armor",
     "tags": [
       "armor",
-      "metal"
+      "metal",
+      "robot"
     ],
     "hash": 653792980
   },
@@ -10789,7 +16915,8 @@ const gameIcons = [
     "name": "shoulder-bag",
     "tags": [
       "clothing",
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 469991645
   },
@@ -10807,7 +16934,8 @@ const gameIcons = [
     "name": "shrimp",
     "tags": [
       "insect",
-      "sea"
+      "sea",
+      "fish"
     ],
     "hash": 1906742129
   },
@@ -10844,7 +16972,8 @@ const gameIcons = [
     "name": "siege-tower",
     "tags": [
       "building",
-      "vehicle"
+      "vehicle",
+      "tower"
     ],
     "hash": -2116996077
   },
@@ -10868,6 +16997,15 @@ const gameIcons = [
     "hash": -717467661
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/silver-bullet.svg",
+    "name": "silver-bullet",
+    "tags": [
+      "vampire",
+      "weapon"
+    ],
+    "hash": 839814956
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sinagot.svg",
     "name": "sinagot",
     "tags": [
@@ -10886,12 +17024,30 @@ const gameIcons = [
     "hash": -1577376804
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sitting-dog.svg",
+    "name": "sitting-dog",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 227825829
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skateboard.svg",
+    "name": "skateboard",
+    "tags": [
+      "vehicle",
+      "sport"
+    ],
+    "hash": -570829074
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skeletal-hand.svg",
     "name": "skeletal-hand",
     "tags": [
       "bone",
       "death",
-      "hand"
+      "hand",
+      "anatomy"
     ],
     "hash": -66046451
   },
@@ -10906,12 +17062,56 @@ const gameIcons = [
     "hash": -844888784
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skier.svg",
+    "name": "skier",
+    "tags": [
+      "sport"
+    ],
+    "hash": 100100840
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skills.svg",
+    "name": "skills",
+    "tags": [
+      "body",
+      "action",
+      "rank"
+    ],
+    "hash": 615607364
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skimmer-hat.svg",
+    "name": "skimmer-hat",
+    "tags": [
+      "hat"
+    ],
+    "hash": 875428502
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skipping-rope.svg",
+    "name": "skipping-rope",
+    "tags": [
+      "toy",
+      "sport",
+      "string"
+    ],
+    "hash": -1761814728
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skirt.svg",
     "name": "skirt",
     "tags": [
       "clothing"
     ],
     "hash": 474126845
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skis.svg",
+    "name": "skis",
+    "tags": [
+      "sport"
+    ],
+    "hash": -1094179708
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/skull-staff.svg",
@@ -10933,12 +17133,45 @@ const gameIcons = [
     "hash": 2125885732
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sleeping-bag.svg",
+    "name": "sleeping-bag",
+    "tags": [
+      "body"
+    ],
+    "hash": 125381096
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sleeveless-jacket.svg",
     "name": "sleeveless-jacket",
     "tags": [
       "clothing"
     ],
     "hash": 1187005124
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sleeveless-top.svg",
+    "name": "sleeveless-top",
+    "tags": [
+      "clothing"
+    ],
+    "hash": 251964619
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sliced-mushroom.svg",
+    "name": "sliced-mushroom",
+    "tags": [
+      "food",
+      "mushroom"
+    ],
+    "hash": -1973187427
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sliced-sausage.svg",
+    "name": "sliced-sausage",
+    "tags": [
+      "meat"
+    ],
+    "hash": -1699021990
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/slime.svg",
@@ -10953,7 +17186,8 @@ const gameIcons = [
     "name": "sling",
     "tags": [
       "weapon",
-      "stone-age"
+      "stone-age",
+      "string"
     ],
     "hash": 2090414803
   },
@@ -10965,6 +17199,31 @@ const gameIcons = [
       "zelda"
     ],
     "hash": 49678925
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/slipknot.svg",
+    "name": "slipknot",
+    "tags": [
+      "western",
+      "death"
+    ],
+    "hash": -1569317430
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/slippers.svg",
+    "name": "slippers",
+    "tags": [
+      "boot"
+    ],
+    "hash": -757834952
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/slumbering-sanctuary.svg",
+    "name": "slumbering-sanctuary",
+    "tags": [
+      "symbol"
+    ],
+    "hash": 441106557
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/smart.svg",
@@ -11014,9 +17273,26 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/snake-egg.svg",
     "name": "snake-egg",
     "tags": [
-      "reptile"
+      "reptile",
+      "egg"
     ],
     "hash": 1361813602
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/snake-jar.svg",
+    "name": "snake-jar",
+    "tags": [
+      "reptile"
+    ],
+    "hash": 1342748536
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/snake-spiral.svg",
+    "name": "snake-spiral",
+    "tags": [
+      "reptile"
+    ],
+    "hash": 869714208
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/snake-tongue.svg",
@@ -11046,6 +17322,23 @@ const gameIcons = [
     "hash": 716730563
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/snowboard.svg",
+    "name": "snowboard",
+    "tags": [
+      "ice",
+      "sport"
+    ],
+    "hash": 862000173
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/soap.svg",
+    "name": "soap",
+    "tags": [
+      "household"
+    ],
+    "hash": -2070936051
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/soccer-ball.svg",
     "name": "soccer-ball",
     "tags": [
@@ -11062,6 +17355,15 @@ const gameIcons = [
       "sport"
     ],
     "hash": -891548520
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/soccer-kick.svg",
+    "name": "soccer-kick",
+    "tags": [
+      "ball",
+      "sport"
+    ],
+    "hash": 35633300
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/socks.svg",
@@ -11113,9 +17415,36 @@ const gameIcons = [
     "name": "sombrero",
     "tags": [
       "hat",
-      "western"
+      "western",
+      "mexico"
     ],
     "hash": 376709539
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sonic-shoes.svg",
+    "name": "sonic-shoes",
+    "tags": [
+      "boot",
+      "video-game"
+    ],
+    "hash": 44605937
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/soul-vessel.svg",
+    "name": "soul-vessel",
+    "tags": [
+      "mask",
+      "energy"
+    ],
+    "hash": 237727930
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/soul.svg",
+    "name": "soul",
+    "tags": [
+      "death"
+    ],
+    "hash": -1502047115
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sound-off.svg",
@@ -11160,6 +17489,22 @@ const gameIcons = [
     "hash": -560950408
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/south-korea.svg",
+    "name": "south-korea",
+    "tags": [
+      "map"
+    ],
+    "hash": -1743702764
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/space-needle.svg",
+    "name": "space-needle",
+    "tags": [
+      "building"
+    ],
+    "hash": -581162952
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/space-shuttle.svg",
     "name": "space-shuttle",
     "tags": [
@@ -11188,11 +17533,29 @@ const gameIcons = [
     "hash": 1824945587
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spark-plug.svg",
+    "name": "spark-plug",
+    "tags": [
+      "electronic",
+      "energy"
+    ],
+    "hash": 391890560
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sparkles.svg",
+    "name": "sparkles",
+    "tags": [
+      "star"
+    ],
+    "hash": 22755743
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spartan-helmet.svg",
     "name": "spartan-helmet",
     "tags": [
       "hat",
-      "greek-roman"
+      "greek-roman",
+      "armor"
     ],
     "hash": -847381655
   },
@@ -11264,7 +17627,8 @@ const gameIcons = [
     "tags": [
       "animal",
       "mammal",
-      "sea"
+      "sea",
+      "fish"
     ],
     "hash": 264249001
   },
@@ -11277,6 +17641,24 @@ const gameIcons = [
     "hash": 581795425
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spider-eye.svg",
+    "name": "spider-eye",
+    "tags": [
+      "insect",
+      "eye",
+      "creature"
+    ],
+    "hash": -778222133
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spider-mask.svg",
+    "name": "spider-mask",
+    "tags": [
+      "mask"
+    ],
+    "hash": -962635714
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiked-dragon-head.svg",
     "name": "spiked-dragon-head",
     "tags": [
@@ -11284,6 +17666,15 @@ const gameIcons = [
       "reptile"
     ],
     "hash": -993089363
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiked-shield.svg",
+    "name": "spiked-shield",
+    "tags": [
+      "shield",
+      "spike"
+    ],
+    "hash": 1103289186
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiked-shoulder-armor.svg",
@@ -11305,6 +17696,16 @@ const gameIcons = [
     "hash": -732344889
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiked-wall.svg",
+    "name": "spiked-wall",
+    "tags": [
+      "body",
+      "spike",
+      "trap"
+    ],
+    "hash": -1554081277
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiky-pit.svg",
     "name": "spiky-pit",
     "tags": [
@@ -11312,6 +17713,14 @@ const gameIcons = [
       "trap"
     ],
     "hash": -418210862
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiky-wing.svg",
+    "name": "spiky-wing",
+    "tags": [
+      "wing"
+    ],
+    "hash": -886056480
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spiral-hilt.svg",
@@ -11331,11 +17740,28 @@ const gameIcons = [
     "hash": 668955985
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/split-arrows.svg",
+    "name": "split-arrows",
+    "tags": [
+      "arrow"
+    ],
+    "hash": 1543239967
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spock-hand.svg",
+    "name": "spock-hand",
+    "tags": [
+      "hand"
+    ],
+    "hash": 950153924
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spooky-house.svg",
     "name": "spooky-house",
     "tags": [
       "building",
-      "lightning"
+      "lightning",
+      "vampire"
     ],
     "hash": 467640064
   },
@@ -11347,6 +17773,15 @@ const gameIcons = [
       "sport"
     ],
     "hash": -48271928
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spring.svg",
+    "name": "spring",
+    "tags": [
+      "machine",
+      "metal"
+    ],
+    "hash": 352325775
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/spy.svg",
@@ -11387,9 +17822,20 @@ const gameIcons = [
     "name": "stabbed-note",
     "tags": [
       "blade",
-      "book"
+      "book",
+      "western"
     ],
     "hash": -774363646
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stable.svg",
+    "name": "stable",
+    "tags": [
+      "animal",
+      "building",
+      "farm"
+    ],
+    "hash": 172774077
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stack.svg",
@@ -11399,6 +17845,14 @@ const gameIcons = [
       "gui"
     ],
     "hash": 31706866
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stairs-cake.svg",
+    "name": "stairs-cake",
+    "tags": [
+      "food"
+    ],
+    "hash": 1737881541
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stairs-goal.svg",
@@ -11437,7 +17891,8 @@ const gameIcons = [
       "building",
       "spike",
       "wood",
-      "stone-age"
+      "stone-age",
+      "trap"
     ],
     "hash": -22261985
   },
@@ -11449,6 +17904,33 @@ const gameIcons = [
       "spike"
     ],
     "hash": -926652215
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stamper.svg",
+    "name": "stamper",
+    "tags": [
+      "office"
+    ],
+    "hash": -1927104742
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-altar.svg",
+    "name": "star-altar",
+    "tags": [
+      "star",
+      "stone"
+    ],
+    "hash": -1414773791
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-flag.svg",
+    "name": "star-flag",
+    "tags": [
+      "star",
+      "flag",
+      "rank"
+    ],
+    "hash": 1200675057
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-formation.svg",
@@ -11467,9 +17949,28 @@ const gameIcons = [
       "lock",
       "machine",
       "egypt",
-      "science-fiction"
+      "science-fiction",
+      "door"
     ],
     "hash": -1981980976
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-key.svg",
+    "name": "star-key",
+    "tags": [
+      "star",
+      "lock"
+    ],
+    "hash": -137136026
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-medal.svg",
+    "name": "star-medal",
+    "tags": [
+      "star",
+      "rank"
+    ],
+    "hash": 2030107838
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/star-struck.svg",
@@ -11504,9 +18005,18 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/steak.svg",
     "name": "steak",
     "tags": [
-      "food"
+      "food",
+      "meat"
     ],
     "hash": -770504008
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stealth-bomber.svg",
+    "name": "stealth-bomber",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": 1213221979
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/steam-blast.svg",
@@ -11522,7 +18032,8 @@ const gameIcons = [
     "tags": [
       "smoke",
       "vehicle",
-      "steampunk"
+      "steampunk",
+      "western"
     ],
     "hash": -1281305580
   },
@@ -11594,11 +18105,21 @@ const gameIcons = [
     "hash": -648486208
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stockpiles.svg",
+    "name": "stockpiles",
+    "tags": [
+      "building",
+      "machine"
+    ],
+    "hash": 1607783853
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stomach.svg",
     "name": "stomach",
     "tags": [
       "body",
-      "food"
+      "food",
+      "anatomy"
     ],
     "hash": -1955810287
   },
@@ -11607,7 +18128,8 @@ const gameIcons = [
     "name": "stone-bridge",
     "tags": [
       "building",
-      "stone"
+      "stone",
+      "bridge"
     ],
     "hash": -1986990733
   },
@@ -11617,9 +18139,19 @@ const gameIcons = [
     "tags": [
       "body",
       "stone",
-      "greek-roman"
+      "greek-roman",
+      "statue"
     ],
     "hash": 1525193566
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stone-path.svg",
+    "name": "stone-path",
+    "tags": [
+      "greek-roman",
+      "stone"
+    ],
+    "hash": -397923057
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stone-pile.svg",
@@ -11671,9 +18203,18 @@ const gameIcons = [
     "name": "stork-delivery",
     "tags": [
       "bird",
-      "life"
+      "life",
+      "bag"
     ],
     "hash": -401363428
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/straight-pipe.svg",
+    "name": "straight-pipe",
+    "tags": [
+      "metal"
+    ],
+    "hash": -1173100405
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/strawberry.svg",
@@ -11705,9 +18246,21 @@ const gameIcons = [
     "name": "strong-man",
     "tags": [
       "body",
-      "circus"
+      "circus",
+      "sport"
     ],
     "hash": -316902874
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/strongbox.svg",
+    "name": "strongbox",
+    "tags": [
+      "door",
+      "container",
+      "lock",
+      "money"
+    ],
+    "hash": 1660606526
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/stump-regrowth.svg",
@@ -11726,6 +18279,15 @@ const gameIcons = [
       "police"
     ],
     "hash": 40504765
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/submarine-missile.svg",
+    "name": "submarine-missile",
+    "tags": [
+      "sea",
+      "weapon"
+    ],
+    "hash": -1945240763
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/submarine.svg",
@@ -11757,7 +18319,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/suitcase.svg",
     "name": "suitcase",
     "tags": [
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 1188543295
   },
@@ -11779,6 +18342,15 @@ const gameIcons = [
       "star"
     ],
     "hash": 2104746974
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sun-priest.svg",
+    "name": "sun-priest",
+    "tags": [
+      "star",
+      "body"
+    ],
+    "hash": 1913055010
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sun-spear.svg",
@@ -11831,6 +18403,44 @@ const gameIcons = [
     "hash": 1563126936
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/surf-board.svg",
+    "name": "surf-board",
+    "tags": [
+      "australia",
+      "sea",
+      "sport"
+    ],
+    "hash": 491884017
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/surfer-van.svg",
+    "name": "surfer-van",
+    "tags": [
+      "vehicle",
+      "australia",
+      "sea"
+    ],
+    "hash": 1141444635
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sushis.svg",
+    "name": "sushis",
+    "tags": [
+      "fish",
+      "ninja",
+      "food"
+    ],
+    "hash": 628231203
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/suspension-bridge.svg",
+    "name": "suspension-bridge",
+    "tags": [
+      "bridge"
+    ],
+    "hash": 27539811
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sverd-i-fjell.svg",
     "name": "sverd-i-fjell",
     "tags": [
@@ -11839,6 +18449,14 @@ const gameIcons = [
       "viking"
     ],
     "hash": 342973614
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/swallow.svg",
+    "name": "swallow",
+    "tags": [
+      "bird"
+    ],
+    "hash": 1071373391
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/swallower.svg",
@@ -11854,7 +18472,8 @@ const gameIcons = [
     "name": "swamp-bat",
     "tags": [
       "creature",
-      "mammal"
+      "mammal",
+      "vampire"
     ],
     "hash": 901088274
   },
@@ -11876,6 +18495,14 @@ const gameIcons = [
       "sea"
     ],
     "hash": 970229330
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/swipe-card.svg",
+    "name": "swipe-card",
+    "tags": [
+      "money"
+    ],
+    "hash": 1700753221
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/swiss-army-knife.svg",
@@ -11923,6 +18550,15 @@ const gameIcons = [
     "hash": 435284713
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sword-mold.svg",
+    "name": "sword-mold",
+    "tags": [
+      "metal",
+      "blade"
+    ],
+    "hash": -1305530772
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/swords-power.svg",
     "name": "swords-power",
     "tags": [
@@ -11932,12 +18568,30 @@ const gameIcons = [
     "hash": -1644942448
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/sydney-opera-house.svg",
+    "name": "sydney-opera-house",
+    "tags": [
+      "building",
+      "australia"
+    ],
+    "hash": 591658751
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/t-brick.svg",
     "name": "t-brick",
     "tags": [
       "block"
     ],
     "hash": -2026150638
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/t-rex-skull.svg",
+    "name": "t-rex-skull",
+    "tags": [
+      "reptile",
+      "skull"
+    ],
+    "hash": 1945530758
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/t-shirt.svg",
@@ -11969,9 +18623,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tacos.svg",
     "name": "tacos",
     "tags": [
-      "food"
+      "food",
+      "mexico"
     ],
     "hash": 1596539748
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tadpole.svg",
+    "name": "tadpole",
+    "tags": [
+      "fish",
+      "reptile"
+    ],
+    "hash": -883337287
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/take-my-money.svg",
@@ -11986,9 +18650,28 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tall-bridge.svg",
     "name": "tall-bridge",
     "tags": [
-      "building"
+      "building",
+      "bridge",
+      "sea"
     ],
     "hash": -138069613
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tally-mark-5.svg",
+    "name": "tally-mark-5",
+    "tags": [
+      "stone-age",
+      "time"
+    ],
+    "hash": 827366840
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tambourine.svg",
+    "name": "tambourine",
+    "tags": [
+      "musical-instrument"
+    ],
+    "hash": -1225044904
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tangerine.svg",
@@ -12000,6 +18683,23 @@ const gameIcons = [
     "hash": 2034258647
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tank-top.svg",
+    "name": "tank-top",
+    "tags": [
+      "clothing",
+      "sport"
+    ],
+    "hash": 957433588
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tanzania.svg",
+    "name": "tanzania",
+    "tags": [
+      "map"
+    ],
+    "hash": -1168437888
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tap.svg",
     "name": "tap",
     "tags": [
@@ -12007,6 +18707,31 @@ const gameIcons = [
       "liquid"
     ],
     "hash": -1646365811
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tapir.svg",
+    "name": "tapir",
+    "tags": [
+      "mammal"
+    ],
+    "hash": 76487286
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/target-poster.svg",
+    "name": "target-poster",
+    "tags": [
+      "target"
+    ],
+    "hash": -983961357
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/target-prize.svg",
+    "name": "target-prize",
+    "tags": [
+      "arrow",
+      "rank"
+    ],
+    "hash": 1063530968
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/taurus.svg",
@@ -12017,13 +18742,33 @@ const gameIcons = [
     "hash": 2040373994
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tavern-sign.svg",
+    "name": "tavern-sign",
+    "tags": [
+      "liquid",
+      "wood"
+    ],
+    "hash": -915062340
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/teacher.svg",
     "name": "teacher",
     "tags": [
       "action",
-      "body"
+      "body",
+      "rank"
     ],
     "hash": 465317452
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/team-downgrade.svg",
+    "name": "team-downgrade",
+    "tags": [
+      "board",
+      "body",
+      "rank"
+    ],
+    "hash": 1719880583
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/team-idea.svg",
@@ -12032,6 +18777,16 @@ const gameIcons = [
       "action"
     ],
     "hash": -1809024175
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/team-upgrade.svg",
+    "name": "team-upgrade",
+    "tags": [
+      "board",
+      "body",
+      "rank"
+    ],
+    "hash": 273047726
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/teapot-leaves.svg",
@@ -12044,6 +18799,24 @@ const gameIcons = [
     "hash": 372047246
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tee-pipe.svg",
+    "name": "tee-pipe",
+    "tags": [
+      "building",
+      "liquid"
+    ],
+    "hash": -123716023
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/telescope.svg",
+    "name": "telescope",
+    "tags": [
+      "star",
+      "tool"
+    ],
+    "hash": -872012204
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/templar-shield.svg",
     "name": "templar-shield",
     "tags": [
@@ -12051,6 +18824,23 @@ const gameIcons = [
       "shield"
     ],
     "hash": 1911253743
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/temple-door.svg",
+    "name": "temple-door",
+    "tags": [
+      "door"
+    ],
+    "hash": 1679098776
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/temple-gate.svg",
+    "name": "temple-gate",
+    "tags": [
+      "building",
+      "door"
+    ],
+    "hash": -1091414475
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/temporary-shield.svg",
@@ -12087,14 +18877,41 @@ const gameIcons = [
     "hash": 912577378
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tentacles-barrier.svg",
+    "name": "tentacles-barrier",
+    "tags": [
+      "tentacle",
+      "trap"
+    ],
+    "hash": 57164789
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/texas.svg",
+    "name": "texas",
+    "tags": [
+      "western",
+      "map"
+    ],
+    "hash": 1034746499
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/theater-curtains.svg",
     "name": "theater-curtains",
     "tags": [
       "building",
       "cinema",
-      "circus"
+      "circus",
+      "door"
     ],
     "hash": -46714401
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/theater.svg",
+    "name": "theater",
+    "tags": [
+      "cinema"
+    ],
+    "hash": -189617413
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/thermometer-cold.svg",
@@ -12138,7 +18955,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/three-friends.svg",
     "name": "three-friends",
     "tags": [
-      "body"
+      "body",
+      "sport"
     ],
     "hash": -1294070320
   },
@@ -12150,6 +18968,16 @@ const gameIcons = [
       "hat"
     ],
     "hash": 1808284806
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/throwing-ball.svg",
+    "name": "throwing-ball",
+    "tags": [
+      "action",
+      "ball",
+      "sport"
+    ],
+    "hash": -1505463718
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/thrust-bend.svg",
@@ -12176,6 +19004,17 @@ const gameIcons = [
       "hand"
     ],
     "hash": 31330036
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/thwomp.svg",
+    "name": "thwomp",
+    "tags": [
+      "creature",
+      "stone",
+      "super-mario",
+      "spike"
+    ],
+    "hash": -1430566799
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tiara.svg",
@@ -12240,9 +19079,27 @@ const gameIcons = [
     "tags": [
       "body",
       "sport",
-      "circus"
+      "circus",
+      "bridge"
     ],
     "hash": -1985502854
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/time-dynamite.svg",
+    "name": "time-dynamite",
+    "tags": [
+      "bomb",
+      "time"
+    ],
+    "hash": 946502399
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/time-synchronization.svg",
+    "name": "time-synchronization",
+    "tags": [
+      "time"
+    ],
+    "hash": 1390187362
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tipi.svg",
@@ -12254,6 +19111,25 @@ const gameIcons = [
     "hash": -935207888
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tire-iron-cross.svg",
+    "name": "tire-iron-cross",
+    "tags": [
+      "cross",
+      "tool",
+      "vehicle"
+    ],
+    "hash": 16417258
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tire-iron.svg",
+    "name": "tire-iron",
+    "tags": [
+      "tool",
+      "vehicle"
+    ],
+    "hash": -365540361
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tire-tracks.svg",
     "name": "tire-tracks",
     "tags": [
@@ -12261,6 +19137,14 @@ const gameIcons = [
       "police"
     ],
     "hash": 683484535
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tired-eye.svg",
+    "name": "tired-eye",
+    "tags": [
+      "eye"
+    ],
+    "hash": -855359158
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/toaster.svg",
@@ -12271,6 +19155,23 @@ const gameIcons = [
       "kitchenware"
     ],
     "hash": -1619513730
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/toggles.svg",
+    "name": "toggles",
+    "tags": [
+      "gui"
+    ],
+    "hash": -1822364791
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/token.svg",
+    "name": "token",
+    "tags": [
+      "board",
+      "money"
+    ],
+    "hash": -1554733597
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tomahawk.svg",
@@ -12357,11 +19258,29 @@ const gameIcons = [
     "hash": 1500961336
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tow-truck.svg",
+    "name": "tow-truck",
+    "tags": [
+      "vehicle"
+    ],
+    "hash": -524645352
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/towel.svg",
+    "name": "towel",
+    "tags": [
+      "household"
+    ],
+    "hash": 503528941
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tower-bridge.svg",
     "name": "tower-bridge",
     "tags": [
       "building",
-      "steampunk"
+      "steampunk",
+      "bridge",
+      "tower"
     ],
     "hash": -1171115953
   },
@@ -12370,7 +19289,8 @@ const gameIcons = [
     "name": "tower-flag",
     "tags": [
       "building",
-      "flag"
+      "flag",
+      "tower"
     ],
     "hash": -1586293070
   },
@@ -12438,6 +19358,15 @@ const gameIcons = [
     "hash": -497383117
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trail.svg",
+    "name": "trail",
+    "tags": [
+      "map",
+      "nature"
+    ],
+    "hash": -793702544
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/transform.svg",
     "name": "transform",
     "tags": [
@@ -12454,6 +19383,14 @@ const gameIcons = [
       "household"
     ],
     "hash": 1239887013
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/travel-dress.svg",
+    "name": "travel-dress",
+    "tags": [
+      "clothing"
+    ],
+    "hash": -1211571258
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trebuchet.svg",
@@ -12474,6 +19411,16 @@ const gameIcons = [
     "hash": -1237512635
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tree-door.svg",
+    "name": "tree-door",
+    "tags": [
+      "door",
+      "wood",
+      "lock"
+    ],
+    "hash": -101198745
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tree-growth.svg",
     "name": "tree-growth",
     "tags": [
@@ -12481,6 +19428,14 @@ const gameIcons = [
       "wood"
     ],
     "hash": 1949620544
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tree-roots.svg",
+    "name": "tree-roots",
+    "tags": [
+      "wood"
+    ],
+    "hash": 1742170852
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tree-swing.svg",
@@ -12501,20 +19456,47 @@ const gameIcons = [
     "hash": -1047560864
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tribal-gear.svg",
+    "name": "tribal-gear",
+    "tags": [
+      "weapon",
+      "shield"
+    ],
+    "hash": 226812516
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tribal-pendant.svg",
     "name": "tribal-pendant",
     "tags": [
       "jewellery",
       "spike",
-      "stone-age"
+      "stone-age",
+      "string"
     ],
     "hash": -784727085
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tribal-shield.svg",
+    "name": "tribal-shield",
+    "tags": [
+      "shield"
+    ],
+    "hash": -398102658
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tribunal-jury.svg",
+    "name": "tribunal-jury",
+    "tags": [
+      "body"
+    ],
+    "hash": -1069825874
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/triceratops-head.svg",
     "name": "triceratops-head",
     "tags": [
-      "reptile"
+      "reptile",
+      "spike"
     ],
     "hash": 1852239445
   },
@@ -12537,10 +19519,20 @@ const gameIcons = [
     "hash": -1163413982
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trinacria.svg",
+    "name": "trinacria",
+    "tags": [
+      "symbol",
+      "greek-roman"
+    ],
+    "hash": 766183247
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/triple-gate.svg",
     "name": "triple-gate",
     "tags": [
-      "building"
+      "building",
+      "door"
     ],
     "hash": 2099870020
   },
@@ -12587,6 +19579,15 @@ const gameIcons = [
     "hash": -1222485224
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trophies-shelf.svg",
+    "name": "trophies-shelf",
+    "tags": [
+      "rank",
+      "sport"
+    ],
+    "hash": -1209348627
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trophy-cup.svg",
     "name": "trophy-cup",
     "tags": [
@@ -12613,6 +19614,15 @@ const gameIcons = [
     "hash": -810488177
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/truce.svg",
+    "name": "truce",
+    "tags": [
+      "hand",
+      "flag"
+    ],
+    "hash": -401737661
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/truck.svg",
     "name": "truck",
     "tags": [
@@ -12633,9 +19643,37 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trumpet.svg",
     "name": "trumpet",
     "tags": [
-      "sound"
+      "sound",
+      "mexico",
+      "musical-instrument"
     ],
     "hash": -823565645
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/trunk-mushroom.svg",
+    "name": "trunk-mushroom",
+    "tags": [
+      "mushroom",
+      "wood"
+    ],
+    "hash": 105446611
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tumbleweed.svg",
+    "name": "tumbleweed",
+    "tags": [
+      "western",
+      "plant"
+    ],
+    "hash": 1551354174
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tunisia.svg",
+    "name": "tunisia",
+    "tags": [
+      "map"
+    ],
+    "hash": -1562620103
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/turban.svg",
@@ -12653,6 +19691,15 @@ const gameIcons = [
       "vehicle"
     ],
     "hash": 344463801
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/turnstile.svg",
+    "name": "turnstile",
+    "tags": [
+      "door",
+      "trap"
+    ],
+    "hash": -53683282
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tusks-flag.svg",
@@ -12676,7 +19723,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/tv-tower.svg",
     "name": "tv-tower",
     "tags": [
-      "building"
+      "building",
+      "tower"
     ],
     "hash": -178119936
   },
@@ -12758,6 +19806,22 @@ const gameIcons = [
     "hash": 1836110115
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/underground-cave.svg",
+    "name": "underground-cave",
+    "tags": [
+      "nature"
+    ],
+    "hash": -705204547
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/underwear-shorts.svg",
+    "name": "underwear-shorts",
+    "tags": [
+      "clothing"
+    ],
+    "hash": -429850833
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/underwear.svg",
     "name": "underwear",
     "tags": [
@@ -12798,7 +19862,8 @@ const gameIcons = [
     "name": "up-card",
     "tags": [
       "arrow",
-      "board"
+      "board",
+      "rank"
     ],
     "hash": -1258272404
   },
@@ -12843,7 +19908,8 @@ const gameIcons = [
     "tags": [
       "flag",
       "star",
-      "world-wars"
+      "world-wars",
+      "western"
     ],
     "hash": -904375176
   },
@@ -12854,6 +19920,15 @@ const gameIcons = [
       "electronic"
     ],
     "hash": 1451187968
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/ushanka.svg",
+    "name": "ushanka",
+    "tags": [
+      "star",
+      "hat"
+    ],
+    "hash": -1854625865
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/uzi.svg",
@@ -12908,7 +19983,8 @@ const gameIcons = [
     "name": "van-damme-split",
     "tags": [
       "body",
-      "ninja"
+      "ninja",
+      "sport"
     ],
     "hash": -315061131
   },
@@ -12950,13 +20026,22 @@ const gameIcons = [
     "hash": 1470755713
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/venezuela.svg",
+    "name": "venezuela",
+    "tags": [
+      "map"
+    ],
+    "hash": 377469059
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/venus-of-willendorf.svg",
     "name": "venus-of-willendorf",
     "tags": [
       "body",
       "stone",
       "symbol",
-      "stone-age"
+      "stone-age",
+      "statue"
     ],
     "hash": 409109066
   },
@@ -12986,6 +20071,15 @@ const gameIcons = [
     "hash": 1928568556
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/vibrating-smartphone.svg",
+    "name": "vibrating-smartphone",
+    "tags": [
+      "gui",
+      "electronic"
+    ],
+    "hash": -1194262456
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/video-camera.svg",
     "name": "video-camera",
     "tags": [
@@ -12996,11 +20090,21 @@ const gameIcons = [
     "hash": -1973651143
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/video-conference.svg",
+    "name": "video-conference",
+    "tags": [
+      "machine",
+      "electronic"
+    ],
+    "hash": -375625552
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/viking-church.svg",
     "name": "viking-church",
     "tags": [
       "building",
-      "viking"
+      "viking",
+      "civilization"
     ],
     "hash": -1393321100
   },
@@ -13045,9 +20149,19 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/village.svg",
     "name": "village",
     "tags": [
-      "building"
+      "building",
+      "civilization"
     ],
     "hash": -1393716714
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/vines.svg",
+    "name": "vines",
+    "tags": [
+      "plant",
+      "string"
+    ],
+    "hash": -74473997
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/virgo.svg",
@@ -13091,6 +20205,16 @@ const gameIcons = [
       "container"
     ],
     "hash": -603677204
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/vr-headset.svg",
+    "name": "vr-headset",
+    "tags": [
+      "mask",
+      "electronic",
+      "video-game"
+    ],
+    "hash": 374058739
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/vuvuzelas.svg",
@@ -13145,7 +20269,8 @@ const gameIcons = [
     "name": "wall-light",
     "tags": [
       "light",
-      "steampunk"
+      "steampunk",
+      "france"
     ],
     "hash": -631623467
   },
@@ -13168,6 +20293,15 @@ const gameIcons = [
     "hash": 419174857
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wanted-reward.svg",
+    "name": "wanted-reward",
+    "tags": [
+      "symbol",
+      "western"
+    ],
+    "hash": 852580855
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/war-axe.svg",
     "name": "war-axe",
     "tags": [
@@ -13178,6 +20312,16 @@ const gameIcons = [
     "hash": -1514558061
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/war-bonnet.svg",
+    "name": "war-bonnet",
+    "tags": [
+      "wing",
+      "western",
+      "hat"
+    ],
+    "hash": 684769603
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/war-pick.svg",
     "name": "war-pick",
     "tags": [
@@ -13185,6 +20329,22 @@ const gameIcons = [
       "weapon"
     ],
     "hash": 235056872
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/warehouse.svg",
+    "name": "warehouse",
+    "tags": [
+      "building"
+    ],
+    "hash": -1203365971
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/warhammer.svg",
+    "name": "warhammer",
+    "tags": [
+      "weapon"
+    ],
+    "hash": -115177704
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/warlock-eye.svg",
@@ -13215,10 +20375,20 @@ const gameIcons = [
     "hash": -207603011
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/washing-machine.svg",
+    "name": "washing-machine",
+    "tags": [
+      "clothing",
+      "household"
+    ],
+    "hash": 749050439
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/watch.svg",
     "name": "watch",
     "tags": [
-      "time"
+      "time",
+      "electronic"
     ],
     "hash": -1976871495
   },
@@ -13227,7 +20397,8 @@ const gameIcons = [
     "name": "watchtower",
     "tags": [
       "building",
-      "wood"
+      "wood",
+      "tower"
     ],
     "hash": -2091014756
   },
@@ -13250,6 +20421,14 @@ const gameIcons = [
     "hash": 1272243738
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-flask.svg",
+    "name": "water-flask",
+    "tags": [
+      "bottle"
+    ],
+    "hash": -1936834905
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-fountain.svg",
     "name": "water-fountain",
     "tags": [
@@ -13267,6 +20446,56 @@ const gameIcons = [
       "liquid"
     ],
     "hash": -1456640719
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-gun.svg",
+    "name": "water-gun",
+    "tags": [
+      "toy",
+      "liquid",
+      "gun"
+    ],
+    "hash": 67078388
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-polo.svg",
+    "name": "water-polo",
+    "tags": [
+      "ball",
+      "sport"
+    ],
+    "hash": -444488262
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-recycling.svg",
+    "name": "water-recycling",
+    "tags": [
+      "liquid",
+      "arrow"
+    ],
+    "hash": 1276272580
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-tank.svg",
+    "name": "water-tank",
+    "tags": [
+      "building",
+      "tower",
+      "liquid",
+      "farm"
+    ],
+    "hash": -1549766942
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/water-tower.svg",
+    "name": "water-tower",
+    "tags": [
+      "building",
+      "tower",
+      "liquid",
+      "western"
+    ],
+    "hash": 1412938429
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/waterfall.svg",
@@ -13295,6 +20524,15 @@ const gameIcons = [
       "fruit"
     ],
     "hash": -431081218
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/waterskin.svg",
+    "name": "waterskin",
+    "tags": [
+      "liquid",
+      "bottle"
+    ],
+    "hash": 716215166
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wave-surfer.svg",
@@ -13335,6 +20573,14 @@ const gameIcons = [
     "hash": -701930224
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/weight-scale.svg",
+    "name": "weight-scale",
+    "tags": [
+      "household"
+    ],
+    "hash": 1498826551
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/weight.svg",
     "name": "weight",
     "tags": [
@@ -13367,7 +20613,8 @@ const gameIcons = [
     "tags": [
       "animal",
       "mammal",
-      "sea"
+      "sea",
+      "fish"
     ],
     "hash": 957503350
   },
@@ -13382,6 +20629,14 @@ const gameIcons = [
     "hash": -589683604
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/whisk.svg",
+    "name": "whisk",
+    "tags": [
+      "kitchenware"
+    ],
+    "hash": 921097338
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/whistle.svg",
     "name": "whistle",
     "tags": [
@@ -13390,6 +20645,15 @@ const gameIcons = [
       "police"
     ],
     "hash": 1568825788
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wifi-router.svg",
+    "name": "wifi-router",
+    "tags": [
+      "electronic",
+      "household"
+    ],
+    "hash": 405258731
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wind-turbine.svg",
@@ -13406,7 +20670,8 @@ const gameIcons = [
     "name": "windmill",
     "tags": [
       "building",
-      "farm"
+      "farm",
+      "energy"
     ],
     "hash": -1770223578
   },
@@ -13414,7 +20679,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/window-bars.svg",
     "name": "window-bars",
     "tags": [
-      "building"
+      "building",
+      "door",
+      "police"
     ],
     "hash": -939997849
   },
@@ -13424,7 +20691,8 @@ const gameIcons = [
     "tags": [
       "building",
       "glass",
-      "household"
+      "household",
+      "door"
     ],
     "hash": 853098738
   },
@@ -13433,7 +20701,9 @@ const gameIcons = [
     "name": "windpump",
     "tags": [
       "building",
-      "farm"
+      "farm",
+      "tower",
+      "western"
     ],
     "hash": 1255672946
   },
@@ -13451,16 +20721,27 @@ const gameIcons = [
     "tags": [
       "bottle",
       "food",
-      "glass"
+      "glass",
+      "france"
     ],
     "hash": -868492172
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/winged-scepter.svg",
+    "name": "winged-scepter",
+    "tags": [
+      "wing",
+      "weapon"
+    ],
+    "hash": -514311707
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/winter-gloves.svg",
     "name": "winter-gloves",
     "tags": [
       "clothing",
-      "hand"
+      "hand",
+      "ice"
     ],
     "hash": 1011635884
   },
@@ -13469,9 +20750,19 @@ const gameIcons = [
     "name": "winter-hat",
     "tags": [
       "clothing",
-      "hat"
+      "hat",
+      "ice"
     ],
     "hash": -1093375723
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wire-coil.svg",
+    "name": "wire-coil",
+    "tags": [
+      "metal",
+      "string"
+    ],
+    "hash": -1653842495
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wireframe-globe.svg",
@@ -13502,6 +20793,16 @@ const gameIcons = [
     "hash": 23695209
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wolverine-claws.svg",
+    "name": "wolverine-claws",
+    "tags": [
+      "claw",
+      "hand",
+      "blade"
+    ],
+    "hash": -1048395902
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/woman-elf-face.svg",
     "name": "woman-elf-face",
     "tags": [
@@ -13509,6 +20810,14 @@ const gameIcons = [
       "medieval-fantasy"
     ],
     "hash": -2051076424
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wood-beam.svg",
+    "name": "wood-beam",
+    "tags": [
+      "wood"
+    ],
+    "hash": -1842968135
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wood-cabin.svg",
@@ -13541,6 +20850,14 @@ const gameIcons = [
     "hash": -1915142336
   },
   {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wood-frame.svg",
+    "name": "wood-frame",
+    "tags": [
+      "wood"
+    ],
+    "hash": 1293113039
+  },
+  {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wood-pile.svg",
     "name": "wood-pile",
     "tags": [
@@ -13558,6 +20875,14 @@ const gameIcons = [
       "stone-age"
     ],
     "hash": 986006642
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wooden-chair.svg",
+    "name": "wooden-chair",
+    "tags": [
+      "household"
+    ],
+    "hash": -2049406128
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/wooden-clogs.svg",
@@ -13594,7 +20919,8 @@ const gameIcons = [
     "name": "wooden-pier",
     "tags": [
       "sea",
-      "wood"
+      "wood",
+      "bridge"
     ],
     "hash": -646986073
   },
@@ -13603,7 +20929,8 @@ const gameIcons = [
     "name": "wool",
     "tags": [
       "animal",
-      "clothing"
+      "clothing",
+      "string"
     ],
     "hash": 1002452023
   },
@@ -13620,9 +20947,20 @@ const gameIcons = [
     "name": "xylophone",
     "tags": [
       "sound",
-      "toy"
+      "toy",
+      "musical-instrument"
     ],
     "hash": -234850028
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/yarn.svg",
+    "name": "yarn",
+    "tags": [
+      "animal",
+      "clothing",
+      "string"
+    ],
+    "hash": 740690246
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/yin-yang.svg",
@@ -13633,6 +20971,15 @@ const gameIcons = [
       "ninja"
     ],
     "hash": 95122898
+  },
+  {
+    "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/yunluo.svg",
+    "name": "yunluo",
+    "tags": [
+      "ninja",
+      "musical-instrument"
+    ],
+    "hash": -1080063754
   },
   {
     "path": "public/app/assets/icons/delapouite/originals/svg/000000/transparent/z-brick.svg",
@@ -13667,236 +21014,330 @@ const gameIcons = [
     "name": "zipper",
     "tags": [
       "clothing",
-      "metal"
+      "metal",
+      "lock"
     ],
     "hash": 1223412062
   },
   {
     "path": "public/app/assets/icons/delapouite/social/svg/000000/transparent/rss.svg",
     "name": "rss",
-    "tags": [],
+    "tags": [
+      "gui",
+      "symbol"
+    ],
     "hash": -1029793247
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/american-football-ball.svg",
     "name": "american-football-ball",
-    "tags": [],
+    "tags": [
+      "australia",
+      "ball",
+      "sport"
+    ],
     "hash": 374395265
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/baseball-bat.svg",
     "name": "baseball-bat",
-    "tags": [],
+    "tags": [
+      "weapon",
+      "sport"
+    ],
     "hash": -945923737
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/basketball-ball.svg",
     "name": "basketball-ball",
-    "tags": [],
+    "tags": [
+      "ball",
+      "sport"
+    ],
     "hash": -1985321340
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/basketball-basket.svg",
     "name": "basketball-basket",
-    "tags": [],
+    "tags": [
+      "sport"
+    ],
     "hash": -927664373
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/bowling-pin.svg",
     "name": "bowling-pin",
-    "tags": [],
+    "tags": [
+      "sport"
+    ],
     "hash": 1103260293
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/corner-flag.svg",
     "name": "corner-flag",
-    "tags": [],
+    "tags": [
+      "ball",
+      "flag",
+      "sport"
+    ],
     "hash": 671381857
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/eight-ball.svg",
     "name": "eight-ball",
-    "tags": [],
+    "tags": [
+      "ball",
+      "sport"
+    ],
     "hash": -1282173812
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/golf-flag.svg",
     "name": "golf-flag",
-    "tags": [],
+    "tags": [
+      "flag",
+      "sport"
+    ],
     "hash": 320880564
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/hockey.svg",
     "name": "hockey",
-    "tags": [],
+    "tags": [
+      "ice",
+      "sport"
+    ],
     "hash": -1172390350
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/ping-pong-bat.svg",
     "name": "ping-pong-bat",
-    "tags": [],
+    "tags": [
+      "toy",
+      "ball",
+      "sport"
+    ],
     "hash": -1944468744
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/podium.svg",
     "name": "podium",
-    "tags": [],
+    "tags": [
+      "rank",
+      "sport"
+    ],
     "hash": 1965256043
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/rugby-conversion.svg",
     "name": "rugby-conversion",
-    "tags": [],
+    "tags": [
+      "sport"
+    ],
     "hash": 388267031
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/shuttlecock.svg",
     "name": "shuttlecock",
-    "tags": [],
+    "tags": [
+      "sport"
+    ],
     "hash": 1807016714
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/soccer-ball.svg",
     "name": "soccer-ball",
-    "tags": [],
+    "tags": [
+      "toy",
+      "ball",
+      "sport"
+    ],
     "hash": -1525799456
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/soccer-field.svg",
     "name": "soccer-field",
-    "tags": [],
+    "tags": [
+      "sport"
+    ],
     "hash": 492808421
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/tennis-ball.svg",
     "name": "tennis-ball",
-    "tags": [],
+    "tags": [
+      "ball",
+      "sport"
+    ],
     "hash": 140463790
   },
   {
     "path": "public/app/assets/icons/delapouite/sports/svg/000000/transparent/volleyball-ball.svg",
     "name": "volleyball-ball",
-    "tags": [],
+    "tags": [
+      "ball",
+      "sport"
+    ],
     "hash": 1899373373
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/i-brick.svg",
     "name": "i-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": -83726976
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/j-brick.svg",
     "name": "j-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": -1880678335
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/l-brick.svg",
     "name": "l-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": -1179613757
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/o-brick.svg",
     "name": "o-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": 2019466758
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/s-brick.svg",
     "name": "s-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": -873371382
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/t-brick.svg",
     "name": "t-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": 1624644555
   },
   {
     "path": "public/app/assets/icons/delapouite/tetris/svg/000000/transparent/z-brick.svg",
     "name": "z-brick",
-    "tags": [],
+    "tags": [
+      "block"
+    ],
     "hash": -567129007
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/aquarius.svg",
     "name": "aquarius",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": -652605891
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/aries.svg",
     "name": "aries",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 239105478
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/cancer.svg",
     "name": "cancer",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 1395273452
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/capricorn.svg",
     "name": "capricorn",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 454608625
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/gemini.svg",
     "name": "gemini",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 1505931297
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/leo.svg",
     "name": "leo",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": -1814410922
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/libra.svg",
     "name": "libra",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 1764516148
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/ophiuchus.svg",
     "name": "ophiuchus",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 87673366
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/pisces.svg",
     "name": "pisces",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 1685871971
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/sagittarius.svg",
     "name": "sagittarius",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": -1587678202
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/scorpio.svg",
     "name": "scorpio",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 762137667
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/taurus.svg",
     "name": "taurus",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": -1744042412
   },
   {
     "path": "public/app/assets/icons/delapouite/zodiac/svg/000000/transparent/virgo.svg",
     "name": "virgo",
-    "tags": [],
+    "tags": [
+      "symbol"
+    ],
     "hash": 1883006343
   },
   {
@@ -14016,7 +21457,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/felbrigg/arrows/svg/000000/transparent/thrust.svg",
     "name": "thrust",
     "tags": [
-      "arrow"
+      "arrow",
+      "rank"
     ],
     "hash": 1052950048
   },
@@ -14305,7 +21747,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/anatomy.svg",
     "name": "anatomy",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": 1009736811
   },
@@ -14611,7 +22054,8 @@ const gameIcons = [
     "name": "aura",
     "tags": [
       "body",
-      "energy"
+      "energy",
+      "rank"
     ],
     "hash": 391660639
   },
@@ -14728,7 +22172,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/ball-heart.svg",
     "name": "ball-heart",
     "tags": [
-      "heart"
+      "heart",
+      "ball"
     ],
     "hash": -935426316
   },
@@ -14773,7 +22218,8 @@ const gameIcons = [
     "name": "barbed-coil",
     "tags": [
       "metal",
-      "spike"
+      "spike",
+      "string"
     ],
     "hash": -47072738
   },
@@ -14828,7 +22274,8 @@ const gameIcons = [
     "tags": [
       "hat",
       "head",
-      "medieval-fantasy"
+      "medieval-fantasy",
+      "armor"
     ],
     "hash": 1011679687
   },
@@ -14899,6 +22346,15 @@ const gameIcons = [
       "shield"
     ],
     "hash": -327948492
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/battle-tank.svg",
+    "name": "battle-tank",
+    "tags": [
+      "world-wars",
+      "vehicle"
+    ],
+    "hash": 1964416271
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/batwing-emblem.svg",
@@ -15016,7 +22472,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/belt-buckles.svg",
     "name": "belt-buckles",
     "tags": [
-      "clothing"
+      "clothing",
+      "lock"
     ],
     "hash": 1566715257
   },
@@ -15389,6 +22846,15 @@ const gameIcons = [
     "hash": -1911476047
   },
   {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/boot-kick.svg",
+    "name": "boot-kick",
+    "tags": [
+      "boot",
+      "action"
+    ],
+    "hash": 177558001
+  },
+  {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/boot-prints.svg",
     "name": "boot-prints",
     "tags": [
@@ -15527,7 +22993,8 @@ const gameIcons = [
     "name": "brain-stem",
     "tags": [
       "body",
-      "head"
+      "head",
+      "anatomy"
     ],
     "hash": -346612932
   },
@@ -15537,7 +23004,8 @@ const gameIcons = [
     "tags": [
       "body",
       "head",
-      "zombie"
+      "zombie",
+      "anatomy"
     ],
     "hash": -1105952986
   },
@@ -15593,7 +23061,8 @@ const gameIcons = [
     "name": "bridge",
     "tags": [
       "building",
-      "stone"
+      "stone",
+      "bridge"
     ],
     "hash": 838557189
   },
@@ -15777,7 +23246,8 @@ const gameIcons = [
     "name": "bull-horns",
     "tags": [
       "animal",
-      "mammal"
+      "mammal",
+      "western"
     ],
     "hash": -173064430
   },
@@ -15937,7 +23407,8 @@ const gameIcons = [
     "tags": [
       "fire",
       "light",
-      "stone-age"
+      "stone-age",
+      "western"
     ],
     "hash": 1750348339
   },
@@ -16002,7 +23473,8 @@ const gameIcons = [
     "tags": [
       "ball",
       "gun",
-      "weapon"
+      "weapon",
+      "pirate"
     ],
     "hash": 231231743
   },
@@ -16031,7 +23503,8 @@ const gameIcons = [
     "name": "capitol",
     "tags": [
       "building",
-      "greek-roman"
+      "greek-roman",
+      "civilization"
     ],
     "hash": 1120222922
   },
@@ -16065,7 +23538,8 @@ const gameIcons = [
     "name": "carrion",
     "tags": [
       "death",
-      "skull"
+      "skull",
+      "anatomy"
     ],
     "hash": -865053734
   },
@@ -16084,7 +23558,8 @@ const gameIcons = [
     "tags": [
       "metal",
       "money",
-      "catan"
+      "catan",
+      "bag"
     ],
     "hash": -952796625
   },
@@ -16093,7 +23568,8 @@ const gameIcons = [
     "name": "castle",
     "tags": [
       "building",
-      "vampire"
+      "vampire",
+      "civilization"
     ],
     "hash": -1284431884
   },
@@ -16146,7 +23622,8 @@ const gameIcons = [
     "name": "chalice-drops",
     "tags": [
       "kitchenware",
-      "liquid"
+      "liquid",
+      "vampire"
     ],
     "hash": -495323006
   },
@@ -16205,7 +23682,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/cheese-wedge.svg",
     "name": "cheese-wedge",
     "tags": [
-      "food"
+      "food",
+      "france"
     ],
     "hash": -874114630
   },
@@ -16269,7 +23747,8 @@ const gameIcons = [
       "animal",
       "bird",
       "food",
-      "stone-age"
+      "stone-age",
+      "meat"
     ],
     "hash": -1326587226
   },
@@ -16278,7 +23757,8 @@ const gameIcons = [
     "name": "chopped-skull",
     "tags": [
       "axe",
-      "skull"
+      "skull",
+      "bone"
     ],
     "hash": 1661884297
   },
@@ -16521,7 +24001,8 @@ const gameIcons = [
     "tags": [
       "map",
       "tool",
-      "pirate"
+      "pirate",
+      "zelda"
     ],
     "hash": -750519102
   },
@@ -16604,6 +24085,14 @@ const gameIcons = [
       "medieval-fantasy"
     ],
     "hash": -1149106276
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/cpu-shot.svg",
+    "name": "cpu-shot",
+    "tags": [
+      "electronic"
+    ],
+    "hash": 56297979
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/crab-claw.svg",
@@ -16726,7 +24215,8 @@ const gameIcons = [
     "name": "crested-helmet",
     "tags": [
       "hat",
-      "greek-roman"
+      "greek-roman",
+      "armor"
     ],
     "hash": 2008566656
   },
@@ -17012,7 +24502,8 @@ const gameIcons = [
     "name": "crystalize",
     "tags": [
       "liquid",
-      "mineral"
+      "mineral",
+      "jewellery"
     ],
     "hash": 885184346
   },
@@ -17240,7 +24731,8 @@ const gameIcons = [
     "tags": [
       "plant",
       "poison",
-      "skull"
+      "skull",
+      "mushroom"
     ],
     "hash": 376004172
   },
@@ -17277,7 +24769,8 @@ const gameIcons = [
     "name": "demolish",
     "tags": [
       "building",
-      "explosion"
+      "explosion",
+      "tower"
     ],
     "hash": -1602592783
   },
@@ -17361,7 +24854,8 @@ const gameIcons = [
     "name": "dig-dug",
     "tags": [
       "cross",
-      "tool"
+      "tool",
+      "western"
     ],
     "hash": -1504052901
   },
@@ -17379,7 +24873,9 @@ const gameIcons = [
     "name": "dinosaur-egg",
     "tags": [
       "creature",
-      "super-mario"
+      "super-mario",
+      "reptile",
+      "egg"
     ],
     "hash": 1086137765
   },
@@ -17400,6 +24896,14 @@ const gameIcons = [
       "mammal"
     ],
     "hash": -1764474810
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/disc.svg",
+    "name": "disc",
+    "tags": [
+      "electronic"
+    ],
+    "hash": -704509039
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/disintegrate.svg",
@@ -17423,7 +24927,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/divergence.svg",
     "name": "divergence",
     "tags": [
-      "arrow"
+      "arrow",
+      "rank"
     ],
     "hash": 328064880
   },
@@ -17499,6 +25004,14 @@ const gameIcons = [
     "hash": -1900084895
   },
   {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/doorway.svg",
+    "name": "doorway",
+    "tags": [
+      "door"
+    ],
+    "hash": -841330511
+  },
+  {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/dorsal-scales.svg",
     "name": "dorsal-scales",
     "tags": [
@@ -17518,7 +25031,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/double-dragon.svg",
     "name": "double-dragon",
     "tags": [
-      "creature"
+      "creature",
+      "reptile"
     ],
     "hash": -505096897
   },
@@ -17571,7 +25085,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/dozen.svg",
     "name": "dozen",
     "tags": [
-      "body"
+      "body",
+      "civilization"
     ],
     "hash": -761119384
   },
@@ -17606,7 +25121,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/dragon-spiral.svg",
     "name": "dragon-spiral",
     "tags": [
-      "creature"
+      "creature",
+      "tentacle"
     ],
     "hash": -1874484325
   },
@@ -17626,7 +25142,8 @@ const gameIcons = [
     "tags": [
       "mask",
       "state",
-      "circus"
+      "circus",
+      "cinema"
     ],
     "hash": 2012622673
   },
@@ -17891,7 +25408,8 @@ const gameIcons = [
     "tags": [
       "bird",
       "food",
-      "farm"
+      "farm",
+      "egg"
     ],
     "hash": 1671484273
   },
@@ -17899,7 +25417,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/egg-defense.svg",
     "name": "egg-defense",
     "tags": [
-      "explosion"
+      "explosion",
+      "egg"
     ],
     "hash": -1933994968
   },
@@ -18049,7 +25568,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/entangled-typhoon.svg",
     "name": "entangled-typhoon",
     "tags": [
-      "energy"
+      "energy",
+      "sky"
     ],
     "hash": 1420847152
   },
@@ -18183,7 +25703,8 @@ const gameIcons = [
     "tags": [
       "explosion",
       "light",
-      "star"
+      "star",
+      "space"
     ],
     "hash": -1381033539
   },
@@ -18193,7 +25714,8 @@ const gameIcons = [
     "tags": [
       "energy",
       "explosion",
-      "light"
+      "light",
+      "bomb"
     ],
     "hash": -1811264524
   },
@@ -18236,7 +25758,8 @@ const gameIcons = [
     "name": "eyeball",
     "tags": [
       "ball",
-      "eye"
+      "eye",
+      "anatomy"
     ],
     "hash": 723734624
   },
@@ -18292,7 +25815,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/falling-boulder.svg",
     "name": "falling-boulder",
     "tags": [
-      "arrow"
+      "arrow",
+      "rank"
     ],
     "hash": 1431879639
   },
@@ -18595,7 +26119,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/fission.svg",
     "name": "fission",
     "tags": [
-      "explosion"
+      "explosion",
+      "bomb"
     ],
     "hash": 697274613
   },
@@ -18906,7 +26431,8 @@ const gameIcons = [
     "name": "fountain-pen",
     "tags": [
       "book",
-      "household"
+      "household",
+      "office"
     ],
     "hash": -476121412
   },
@@ -19193,7 +26719,10 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/gibbet.svg",
     "name": "gibbet",
     "tags": [
-      "head"
+      "head",
+      "death",
+      "string",
+      "trap"
     ],
     "hash": 2104994637
   },
@@ -19402,7 +26931,8 @@ const gameIcons = [
       "food",
       "fruit",
       "farm",
-      "greek-roman"
+      "greek-roman",
+      "france"
     ],
     "hash": 814189444
   },
@@ -19413,7 +26943,8 @@ const gameIcons = [
       "tool",
       "weapon",
       "ninja",
-      "pirate"
+      "pirate",
+      "string"
     ],
     "hash": 491006591
   },
@@ -19487,7 +27018,8 @@ const gameIcons = [
     "name": "guarded-tower",
     "tags": [
       "building",
-      "lock"
+      "lock",
+      "tower"
     ],
     "hash": 1471005488
   },
@@ -19497,7 +27029,8 @@ const gameIcons = [
     "tags": [
       "blade",
       "death",
-      "head"
+      "head",
+      "france"
     ],
     "hash": -1637244740
   },
@@ -19505,7 +27038,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/guitar.svg",
     "name": "guitar",
     "tags": [
-      "sound"
+      "sound",
+      "musical-instrument"
     ],
     "hash": -116018554
   },
@@ -19726,7 +27260,8 @@ const gameIcons = [
     "tags": [
       "blood",
       "body",
-      "heart"
+      "heart",
+      "anatomy"
     ],
     "hash": 485310586
   },
@@ -19735,7 +27270,8 @@ const gameIcons = [
     "name": "heart-tower",
     "tags": [
       "building",
-      "heart"
+      "heart",
+      "tower"
     ],
     "hash": 537876850
   },
@@ -19778,7 +27314,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/heavy-helm.svg",
     "name": "heavy-helm",
     "tags": [
-      "hat"
+      "hat",
+      "armor"
     ],
     "hash": -1536231808
   },
@@ -19944,7 +27481,8 @@ const gameIcons = [
       "animal",
       "mammal",
       "arimaa",
-      "farm"
+      "farm",
+      "western"
     ],
     "hash": -1867898420
   },
@@ -20171,7 +27709,8 @@ const gameIcons = [
     "name": "imprisoned",
     "tags": [
       "body",
-      "state"
+      "state",
+      "death"
     ],
     "hash": 120172938
   },
@@ -20281,7 +27820,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/internal-organ.svg",
     "name": "internal-organ",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": -225180803
   },
@@ -20315,7 +27855,8 @@ const gameIcons = [
     "name": "james-bond-aperture",
     "tags": [
       "target",
-      "symbol"
+      "symbol",
+      "cinema"
     ],
     "hash": -367766591
   },
@@ -20336,7 +27877,8 @@ const gameIcons = [
       "poison",
       "sea",
       "tentacle",
-      "australia"
+      "australia",
+      "fish"
     ],
     "hash": -388905370
   },
@@ -20394,7 +27936,8 @@ const gameIcons = [
       "action",
       "ball",
       "body",
-      "circus"
+      "circus",
+      "sport"
     ],
     "hash": -1398082434
   },
@@ -20458,7 +28001,8 @@ const gameIcons = [
     "name": "knapsack",
     "tags": [
       "clothing",
-      "container"
+      "container",
+      "bag"
     ],
     "hash": 1208380548
   },
@@ -20505,7 +28049,8 @@ const gameIcons = [
     "name": "land-mine",
     "tags": [
       "explosion",
-      "trap"
+      "trap",
+      "bomb"
     ],
     "hash": -122429787
   },
@@ -20729,7 +28274,8 @@ const gameIcons = [
     "name": "lift",
     "tags": [
       "arrow",
-      "body"
+      "body",
+      "rank"
     ],
     "hash": -3407353
   },
@@ -20949,7 +28495,8 @@ const gameIcons = [
     "tags": [
       "fire",
       "household",
-      "light"
+      "light",
+      "vampire"
     ],
     "hash": 1246642237
   },
@@ -21022,7 +28569,8 @@ const gameIcons = [
     "name": "lotus",
     "tags": [
       "plant",
-      "ninja"
+      "ninja",
+      "egypt"
     ],
     "hash": 1391743327
   },
@@ -21059,7 +28607,8 @@ const gameIcons = [
     "name": "lyre",
     "tags": [
       "sound",
-      "greek-roman"
+      "greek-roman",
+      "musical-instrument"
     ],
     "hash": 1641446652
   },
@@ -21105,7 +28654,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/magic-gate.svg",
     "name": "magic-gate",
     "tags": [
-      "building"
+      "building",
+      "door"
     ],
     "hash": -978268313
   },
@@ -21132,7 +28682,8 @@ const gameIcons = [
     "name": "magic-portal",
     "tags": [
       "building",
-      "lock"
+      "lock",
+      "door"
     ],
     "hash": 1867301128
   },
@@ -21351,7 +28902,8 @@ const gameIcons = [
     "tags": [
       "bone",
       "food",
-      "zelda"
+      "zelda",
+      "meat"
     ],
     "hash": -1953757497
   },
@@ -21540,7 +29092,8 @@ const gameIcons = [
       "action",
       "spike",
       "stone",
-      "tool"
+      "tool",
+      "western"
     ],
     "hash": -1766951092
   },
@@ -21566,7 +29119,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/miracle-medecine.svg",
     "name": "miracle-medecine",
     "tags": [
-      "chemical"
+      "chemical",
+      "life"
     ],
     "hash": 545252494
   },
@@ -21656,7 +29210,8 @@ const gameIcons = [
     "name": "molotov",
     "tags": [
       "bomb",
-      "fire"
+      "fire",
+      "bottle"
     ],
     "hash": -1904564666
   },
@@ -21675,7 +29230,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/monster-grasp.svg",
     "name": "monster-grasp",
     "tags": [
-      "hand"
+      "hand",
+      "claw"
     ],
     "hash": -1390766288
   },
@@ -21684,7 +29240,8 @@ const gameIcons = [
     "name": "moon-claws",
     "tags": [
       "claw",
-      "hand"
+      "hand",
+      "vampire"
     ],
     "hash": -1021635548
   },
@@ -21776,7 +29333,8 @@ const gameIcons = [
     "name": "muscle-up",
     "tags": [
       "action",
-      "body"
+      "body",
+      "sport"
     ],
     "hash": 1504367399
   },
@@ -21787,7 +29345,9 @@ const gameIcons = [
       "energy",
       "explosion",
       "smoke",
-      "world-wars"
+      "world-wars",
+      "mushroom",
+      "bomb"
     ],
     "hash": -1159111300
   },
@@ -21796,7 +29356,8 @@ const gameIcons = [
     "name": "mushroom-gills",
     "tags": [
       "food",
-      "plant"
+      "plant",
+      "mushroom"
     ],
     "hash": 656188440
   },
@@ -21806,7 +29367,8 @@ const gameIcons = [
     "tags": [
       "food",
       "plant",
-      "poison"
+      "poison",
+      "mushroom"
     ],
     "hash": -2046984748
   },
@@ -21872,6 +29434,14 @@ const gameIcons = [
       "space"
     ],
     "hash": -14683950
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/new-shoot.svg",
+    "name": "new-shoot",
+    "tags": [
+      "plant"
+    ],
+    "hash": 2013369058
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/night-sky.svg",
@@ -22032,7 +29602,8 @@ const gameIcons = [
     "name": "orb-direction",
     "tags": [
       "arrow",
-      "ball"
+      "ball",
+      "rank"
     ],
     "hash": -1076911423
   },
@@ -22040,7 +29611,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/orbital-rays.svg",
     "name": "orbital-rays",
     "tags": [
-      "star"
+      "star",
+      "space"
     ],
     "hash": -1285287843
   },
@@ -22076,7 +29648,8 @@ const gameIcons = [
     "name": "overdose",
     "tags": [
       "chemical",
-      "food"
+      "food",
+      "life"
     ],
     "hash": -251669523
   },
@@ -22110,7 +29683,8 @@ const gameIcons = [
     "name": "palm",
     "tags": [
       "body",
-      "hand"
+      "hand",
+      "anatomy"
     ],
     "hash": 33114798
   },
@@ -22505,7 +30079,8 @@ const gameIcons = [
     "name": "poker-hand",
     "tags": [
       "board",
-      "hand"
+      "hand",
+      "western"
     ],
     "hash": -276040641
   },
@@ -22530,7 +30105,8 @@ const gameIcons = [
     "name": "portculis",
     "tags": [
       "building",
-      "spike"
+      "spike",
+      "door"
     ],
     "hash": -754355789
   },
@@ -22550,7 +30126,8 @@ const gameIcons = [
     "tags": [
       "action",
       "kitchenware",
-      "liquid"
+      "liquid",
+      "vampire"
     ],
     "hash": -1824054108
   },
@@ -22558,7 +30135,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/powder.svg",
     "name": "powder",
     "tags": [
-      "food"
+      "food",
+      "farm"
     ],
     "hash": 2094019893
   },
@@ -22594,7 +30172,8 @@ const gameIcons = [
     "name": "processor",
     "tags": [
       "electronic",
-      "machine"
+      "machine",
+      "robot"
     ],
     "hash": -942611006
   },
@@ -22604,7 +30183,8 @@ const gameIcons = [
     "tags": [
       "action",
       "arrow",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": 1800414016
   },
@@ -22718,7 +30298,8 @@ const gameIcons = [
     "name": "quill-ink",
     "tags": [
       "book",
-      "household"
+      "household",
+      "office"
     ],
     "hash": 2044238926
   },
@@ -22804,7 +30385,8 @@ const gameIcons = [
       "action",
       "arrow",
       "flag",
-      "greek-roman"
+      "greek-roman",
+      "civilization"
     ],
     "hash": -1416534276
   },
@@ -22929,7 +30511,8 @@ const gameIcons = [
     "tags": [
       "clothing",
       "rank",
-      "symbol"
+      "symbol",
+      "string"
     ],
     "hash": 224096466
   },
@@ -22937,7 +30520,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/ribcage.svg",
     "name": "ribcage",
     "tags": [
-      "bone"
+      "bone",
+      "anatomy"
     ],
     "hash": 408048247
   },
@@ -22972,7 +30556,8 @@ const gameIcons = [
     "name": "riot-shield",
     "tags": [
       "metal",
-      "shield"
+      "shield",
+      "police"
     ],
     "hash": -1244799318
   },
@@ -22982,7 +30567,8 @@ const gameIcons = [
     "tags": [
       "animal",
       "bird",
-      "food"
+      "food",
+      "meat"
     ],
     "hash": -1605928515
   },
@@ -23230,7 +30816,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/sands-of-time.svg",
     "name": "sands-of-time",
     "tags": [
-      "time"
+      "time",
+      "board"
     ],
     "hash": -603671467
   },
@@ -23301,7 +30888,8 @@ const gameIcons = [
     "name": "scalpel",
     "tags": [
       "blade",
-      "tool"
+      "tool",
+      "life"
     ],
     "hash": 479915884
   },
@@ -23326,7 +30914,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/scarecrow.svg",
     "name": "scarecrow",
     "tags": [
-      "bird"
+      "bird",
+      "farm"
     ],
     "hash": -1727361205
   },
@@ -23354,7 +30943,9 @@ const gameIcons = [
     "name": "scorpion",
     "tags": [
       "animal",
-      "insect"
+      "insect",
+      "western",
+      "mexico"
     ],
     "hash": 679458887
   },
@@ -23375,6 +30966,15 @@ const gameIcons = [
       "explosion"
     ],
     "hash": 91414391
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/screw.svg",
+    "name": "screw",
+    "tags": [
+      "tool",
+      "metal"
+    ],
+    "hash": -43803260
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/screwdriver.svg",
@@ -23492,7 +31092,8 @@ const gameIcons = [
     "name": "sewing-needle",
     "tags": [
       "clothing",
-      "tool"
+      "tool",
+      "string"
     ],
     "hash": -1745860433
   },
@@ -23508,7 +31109,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/shadow-grasp.svg",
     "name": "shadow-grasp",
     "tags": [
-      "hand"
+      "hand",
+      "claw"
     ],
     "hash": 1088589378
   },
@@ -23698,7 +31300,8 @@ const gameIcons = [
     "name": "shiny-purse",
     "tags": [
       "container",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": 214053761
   },
@@ -23924,7 +31527,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/slavery-whip.svg",
     "name": "slavery-whip",
     "tags": [
-      "weapon"
+      "weapon",
+      "body"
     ],
     "hash": -1895026493
   },
@@ -24052,9 +31656,18 @@ const gameIcons = [
     "tags": [
       "action",
       "hand",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": 578508335
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/snout.svg",
+    "name": "snout",
+    "tags": [
+      "mammal"
+    ],
+    "hash": -259973949
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/snow-bottle.svg",
@@ -24148,7 +31761,8 @@ const gameIcons = [
     "tags": [
       "armor",
       "space",
-      "science-fiction"
+      "science-fiction",
+      "robot"
     ],
     "hash": 909543792
   },
@@ -24312,7 +31926,8 @@ const gameIcons = [
     "name": "spiked-fence",
     "tags": [
       "lock",
-      "spike"
+      "spike",
+      "door"
     ],
     "hash": 57434174
   },
@@ -24571,7 +32186,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/spotted-mushroom.svg",
     "name": "spotted-mushroom",
     "tags": [
-      "plant"
+      "plant",
+      "mushroom"
     ],
     "hash": 835594320
   },
@@ -24652,7 +32268,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/squib.svg",
     "name": "squib",
     "tags": [
-      "explosion"
+      "explosion",
+      "bomb"
     ],
     "hash": 1343371360
   },
@@ -24771,7 +32388,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/static-guard.svg",
     "name": "static-guard",
     "tags": [
-      "body"
+      "body",
+      "statue"
     ],
     "hash": -996561406
   },
@@ -24835,7 +32453,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/sticking-plaster.svg",
     "name": "sticking-plaster",
     "tags": [
-      "blood"
+      "blood",
+      "life"
     ],
     "hash": -1774241740
   },
@@ -25080,7 +32699,8 @@ const gameIcons = [
     "tags": [
       "light",
       "sky",
-      "star"
+      "star",
+      "mexico"
     ],
     "hash": 49610236
   },
@@ -25131,7 +32751,8 @@ const gameIcons = [
     "tags": [
       "plant",
       "poison",
-      "super-mario"
+      "super-mario",
+      "mushroom"
     ],
     "hash": -721725850
   },
@@ -25231,7 +32852,8 @@ const gameIcons = [
     "tags": [
       "container",
       "household",
-      "money"
+      "money",
+      "bag"
     ],
     "hash": -1957705910
   },
@@ -25303,7 +32925,8 @@ const gameIcons = [
     "name": "sword-slice",
     "tags": [
       "ball",
-      "blade"
+      "blade",
+      "ninja"
     ],
     "hash": -430690190
   },
@@ -25367,7 +32990,8 @@ const gameIcons = [
     "tags": [
       "chemical",
       "life",
-      "cluedo"
+      "cluedo",
+      "poison"
     ],
     "hash": 1426921151
   },
@@ -25432,7 +33056,8 @@ const gameIcons = [
     "tags": [
       "food",
       "kitchenware",
-      "liquid"
+      "liquid",
+      "steampunk"
     ],
     "hash": 568800449
   },
@@ -25568,7 +33193,8 @@ const gameIcons = [
     "name": "tesla-coil",
     "tags": [
       "energy",
-      "lightning"
+      "lightning",
+      "tower"
     ],
     "hash": 300696321
   },
@@ -25817,7 +33443,8 @@ const gameIcons = [
     "tags": [
       "bone",
       "head",
-      "mouth"
+      "mouth",
+      "anatomy"
     ],
     "hash": -364329480
   },
@@ -25880,7 +33507,8 @@ const gameIcons = [
     "name": "tower-fall",
     "tags": [
       "building",
-      "spike"
+      "spike",
+      "tower"
     ],
     "hash": 10193979
   },
@@ -26149,7 +33777,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/tumor.svg",
     "name": "tumor",
     "tags": [
-      "body"
+      "body",
+      "anatomy"
     ],
     "hash": -406319969
   },
@@ -26186,7 +33815,8 @@ const gameIcons = [
     "name": "turtle",
     "tags": [
       "animal",
-      "reptile"
+      "reptile",
+      "shell"
     ],
     "hash": 432611896
   },
@@ -26426,7 +34056,8 @@ const gameIcons = [
     "tags": [
       "animal",
       "body",
-      "poison"
+      "poison",
+      "anatomy"
     ],
     "hash": 1150100397
   },
@@ -26480,7 +34111,8 @@ const gameIcons = [
     "name": "vulture",
     "tags": [
       "animal",
-      "bird"
+      "bird",
+      "western"
     ],
     "hash": -994530383
   },
@@ -26540,6 +34172,14 @@ const gameIcons = [
       "weapon"
     ],
     "hash": -429451850
+  },
+  {
+    "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/waves.svg",
+    "name": "waves",
+    "tags": [
+      "sea"
+    ],
+    "hash": 1377013450
   },
   {
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/wavy-chains.svg",
@@ -26611,7 +34251,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/whiplash.svg",
     "name": "whiplash",
     "tags": [
-      "spike"
+      "spike",
+      "string"
     ],
     "hash": 222596798
   },
@@ -26638,7 +34279,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lorc/originals/svg/000000/transparent/white-tower.svg",
     "name": "white-tower",
     "tags": [
-      "building"
+      "building",
+      "tower"
     ],
     "hash": -744950379
   },
@@ -26853,7 +34495,8 @@ const gameIcons = [
     "tags": [
       "building",
       "lock",
-      "wood"
+      "wood",
+      "door"
     ],
     "hash": -142743499
   },
@@ -26862,7 +34505,8 @@ const gameIcons = [
     "name": "wooden-fence",
     "tags": [
       "spike",
-      "wood"
+      "wood",
+      "door"
     ],
     "hash": -966462154
   },
@@ -27039,7 +34683,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/lord-berandas/originals/svg/000000/transparent/diagram.svg",
     "name": "diagram",
     "tags": [
-      "machine"
+      "machine",
+      "time"
     ],
     "hash": 1721726591
   },
@@ -27075,7 +34720,8 @@ const gameIcons = [
     "name": "microscope",
     "tags": [
       "electronic",
-      "machine"
+      "machine",
+      "chemical"
     ],
     "hash": -1504176624
   },
@@ -27127,6 +34773,39 @@ const gameIcons = [
       "clothing"
     ],
     "hash": -347727261
+  },
+  {
+    "path": "public/app/assets/icons/pepijn-poolman/originals/svg/000000/transparent/elven-castle.svg",
+    "name": "elven-castle",
+    "tags": [
+      "building"
+    ],
+    "hash": -1368730824
+  },
+  {
+    "path": "public/app/assets/icons/pierre-leducq/originals/svg/000000/transparent/anti-aircraft-gun.svg",
+    "name": "anti-aircraft-gun",
+    "tags": [
+      "weapon",
+      "gun"
+    ],
+    "hash": -291572986
+  },
+  {
+    "path": "public/app/assets/icons/pierre-leducq/originals/svg/000000/transparent/shooner-sailboat.svg",
+    "name": "shooner-sailboat",
+    "tags": [
+      "boat"
+    ],
+    "hash": -119595758
+  },
+  {
+    "path": "public/app/assets/icons/pierre-leducq/originals/svg/000000/transparent/small-fishing-sailboat.svg",
+    "name": "small-fishing-sailboat",
+    "tags": [
+      "boat"
+    ],
+    "hash": -1598461548
   },
   {
     "path": "public/app/assets/icons/priorblue/batteries/svg/000000/transparent/battery-0.svg",
@@ -27267,7 +34946,8 @@ const gameIcons = [
       "bone",
       "boot",
       "world-wars",
-      "zombie"
+      "zombie",
+      "anatomy"
     ],
     "hash": 883217568
   },
@@ -27384,7 +35064,8 @@ const gameIcons = [
       "animal",
       "bird",
       "food",
-      "farm"
+      "farm",
+      "egg"
     ],
     "hash": 1766821998
   },
@@ -27508,7 +35189,8 @@ const gameIcons = [
     "name": "egg-pod",
     "tags": [
       "food",
-      "kitchenware"
+      "kitchenware",
+      "egg"
     ],
     "hash": -1832136525
   },
@@ -27856,7 +35538,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/sbed/originals/svg/000000/transparent/pounce.svg",
     "name": "pounce",
     "tags": [
-      "arrow"
+      "arrow",
+      "rank"
     ],
     "hash": -2033166736
   },
@@ -28007,7 +35690,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/sbed/originals/svg/000000/transparent/suicide.svg",
     "name": "suicide",
     "tags": [
-      "death"
+      "death",
+      "string"
     ],
     "hash": -1604893212
   },
@@ -28135,6 +35819,47 @@ const gameIcons = [
       "tool"
     ],
     "hash": 1941386207
+  },
+  {
+    "path": "public/app/assets/icons/seregacthtuf/originals/svg/000000/transparent/acid-shield.svg",
+    "name": "acid-shield",
+    "tags": [
+      "shield"
+    ],
+    "hash": 2084905424
+  },
+  {
+    "path": "public/app/assets/icons/seregacthtuf/originals/svg/000000/transparent/armor-blueprint.svg",
+    "name": "armor-blueprint",
+    "tags": [
+      "armor"
+    ],
+    "hash": 699415644
+  },
+  {
+    "path": "public/app/assets/icons/seregacthtuf/originals/svg/000000/transparent/pouch-with-beads.svg",
+    "name": "pouch-with-beads",
+    "tags": [
+      "bag",
+      "ball"
+    ],
+    "hash": -1693924019
+  },
+  {
+    "path": "public/app/assets/icons/seregacthtuf/originals/svg/000000/transparent/sake-bottle.svg",
+    "name": "sake-bottle",
+    "tags": [
+      "bottle"
+    ],
+    "hash": 1407565154
+  },
+  {
+    "path": "public/app/assets/icons/seregacthtuf/originals/svg/000000/transparent/thought-bubble.svg",
+    "name": "thought-bubble",
+    "tags": [
+      "gui"
+    ],
+    "hash": 2064124469
   },
   {
     "path": "public/app/assets/icons/skoll/originals/svg/000000/transparent/achievement.svg",
@@ -28454,7 +36179,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/skoll/originals/svg/000000/transparent/chess-rook.svg",
     "name": "chess-rook",
     "tags": [
-      "board"
+      "board",
+      "tower"
     ],
     "hash": -1741528725
   },
@@ -28506,7 +36232,8 @@ const gameIcons = [
     "name": "console-controller",
     "tags": [
       "electronic",
-      "toy"
+      "toy",
+      "video-game"
     ],
     "hash": 521166519
   },
@@ -28739,7 +36466,8 @@ const gameIcons = [
     "name": "glider",
     "tags": [
       "sky",
-      "vehicle"
+      "vehicle",
+      "wing"
     ],
     "hash": -896443566
   },
@@ -28776,7 +36504,9 @@ const gameIcons = [
     "path": "public/app/assets/icons/skoll/originals/svg/000000/transparent/ham-shank.svg",
     "name": "ham-shank",
     "tags": [
-      "food"
+      "food",
+      "bone",
+      "meat"
     ],
     "hash": 143862551
   },
@@ -28924,7 +36654,8 @@ const gameIcons = [
     "name": "knockout",
     "tags": [
       "head",
-      "state"
+      "state",
+      "blood"
     ],
     "hash": 592841119
   },
@@ -29110,7 +36841,8 @@ const gameIcons = [
     "name": "orbit",
     "tags": [
       "map",
-      "space"
+      "space",
+      "ball"
     ],
     "hash": 1410250737
   },
@@ -29135,7 +36867,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/skoll/originals/svg/000000/transparent/pc.svg",
     "name": "pc",
     "tags": [
-      "electronic"
+      "electronic",
+      "video-game"
     ],
     "hash": -91671464
   },
@@ -29280,7 +37013,8 @@ const gameIcons = [
     "name": "retro-controller",
     "tags": [
       "electronic",
-      "gui"
+      "gui",
+      "video-game"
     ],
     "hash": -1851008432
   },
@@ -29315,7 +37049,8 @@ const gameIcons = [
     "tags": [
       "machine",
       "vehicle",
-      "greek-roman"
+      "greek-roman",
+      "door"
     ],
     "hash": -1747755675
   },
@@ -29341,7 +37076,8 @@ const gameIcons = [
     "name": "skeleton",
     "tags": [
       "body",
-      "bone"
+      "bone",
+      "anatomy"
     ],
     "hash": -597355918
   },
@@ -29438,7 +37174,8 @@ const gameIcons = [
     "name": "steel-claws",
     "tags": [
       "blade",
-      "metal"
+      "metal",
+      "spike"
     ],
     "hash": 1881654873
   },
@@ -29448,7 +37185,8 @@ const gameIcons = [
     "tags": [
       "lock",
       "metal",
-      "police"
+      "police",
+      "door"
     ],
     "hash": 1673632597
   },
@@ -29683,11 +37421,21 @@ const gameIcons = [
     "hash": 1242211693
   },
   {
+    "path": "public/app/assets/icons/starseeker/originals/svg/000000/transparent/potion-of-madness.svg",
+    "name": "potion-of-madness",
+    "tags": [
+      "poison",
+      "bottle"
+    ],
+    "hash": 339500088
+  },
+  {
     "path": "public/app/assets/icons/various-artists/public-domain/svg/000000/transparent/infinity.svg",
     "name": "infinity",
     "tags": [
       "gui",
-      "symbol"
+      "symbol",
+      "time"
     ],
     "hash": 1174405894
   },
@@ -30697,7 +38445,8 @@ const gameIcons = [
     "name": "gold-bar",
     "tags": [
       "metal",
-      "money"
+      "money",
+      "western"
     ],
     "hash": -452923188
   },
@@ -30739,7 +38488,8 @@ const gameIcons = [
     "path": "public/app/assets/icons/zajkonur/originals/svg/000000/transparent/violin.svg",
     "name": "violin",
     "tags": [
-      "sound"
+      "sound",
+      "musical-instrument"
     ],
     "hash": -1781377183
   },
