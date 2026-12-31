@@ -160,6 +160,7 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
 * This is probably the most complex change. Take it slow and be careful.  
 * First read public/posts/performance.html, to understand more about the background (why the existing implementation is slow, how tiling works).  
 * Until we can be sure this outperforms the existing rendering logic, make canvas rendering depend on a toggleable flag, just like we have a toggleable tiling flag. Make this flag true by default for dev mode, though.  
+  * It's now true by default everywhere, including production. Adding `canvas=no` to the URL goes back to the existing rendering (done).  
 * Almost all rendering is done by cells rendering themselves in mipui/public/app/cell.js, so that’s the initial expected change.  
 * Interaction (hovering, clicking, dragging) is done by DOM events, it should be changed to canvas events that find the hovered cells using math.  
 * Scrolling/panning/zooming should also be handled by canvas events. DO NOT scroll the canvas itself - instead re-render the view with logically different position / zoom. This is important for performance, since the underlying map could be huge. It means elements such as limiting the scrolling/panning when the edge is reached should be implemented in code.  
