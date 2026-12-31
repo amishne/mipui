@@ -181,10 +181,6 @@ changed the styles that are read from the elements inside of them. */
   background-repeat: no-repeat;
 }
 
-.transforming-map .map-resize-button {
-  visibility: hidden;
-}
-
 .map-resize-button-add-column-right {
   background-image: url("assets/ic_keyboard_capslock_white_24px.svg");
   transform: rotate(90deg);

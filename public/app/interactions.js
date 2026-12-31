@@ -13,7 +13,6 @@ const mapResizeButtons = [
   {name: 'add-row-top', pos: 'top', place: 0},
   {name: 'remove-row-top', pos: 'top', place: 1},
 ];
-let refreshMapResizeButtonLocationsTimeout = null;
 
 function getCached(obj, fieldName) {
   const cachedObj = cached[obj] || {};
@@ -47,6 +46,7 @@ function handleResizeEvent() {
   invalidateCached(mapContainer, 'offsetWidth');
   invalidateCached(mapContainer, 'offsetHeight');
   if (state.mapViewport) state.mapViewport.handleResize();
+  else refreshMapResizeButtonLocations();
 }
 
 function handleKeyDownEvent(keyDownEvent) {
@@ -116,9 +116,6 @@ function updateMapTransform(shouldRefreshMapResizeButtonLocations) {
   if (state.mapViewport) {
     // The limits depend on the zoom level.
     if (!state.mapViewport.moveBy(0, 0)) state.mapViewport.applyPosition();
-    if (shouldRefreshMapResizeButtonLocations) {
-      refreshMapResizeButtonLocations();
-    }
     return;
   }
   const theMap = document.getElementById('theMap');
@@ -248,7 +245,7 @@ function handleMapMoved() {
   window.requestAnimationFrame(() => {
     invalidateCached(mapContainer, 'scrollLeft');
     invalidateCached(mapContainer, 'scrollTop');
-    refreshMapResizeButtonLocations();
+    if (!state.mapViewport) refreshMapResizeButtonLocations();
     scrollCallRequested = false;
 
     if (!isTouchDevice) return;
@@ -473,12 +470,6 @@ function resizeGridBy(
   });
   // Update transform so that elements on the viewport won't move around.
   if (firstColumnDiff != 0 || firstRowDiff != 0) {
-    // The below will trigger a scroll event, though. To prevent that event from
-    // starting a resize button refresh flow, we set the button refresh timer id
-    // here to be some invalid number, if it's not defined.
-    if (refreshMapResizeButtonLocationsTimeout == null) {
-      refreshMapResizeButtonLocationsTimeout = -1;
-    }
     const nav = state.navigation;
     pan(
         firstColumnDiff * nav.scale *
@@ -571,52 +562,35 @@ function resetGrid() {
   state.opCenter.recordOperationComplete(true);
 }
 
-function refreshMapResizeButtonLocations() {
-  if (refreshMapResizeButtonLocationsTimeout) {
-    clearTimeout(refreshMapResizeButtonLocationsTimeout);
-  } else {
-    mapResizeButtons.forEach(button => {
-      if (!button.element) {
-        button.element =
-            document
-                .getElementsByClassName('map-resize-button-' + button.name)[0];
-      }
-      document.getElementById('app').classList.add('transforming-map');
-    });
-  }
-  refreshMapResizeButtonLocationsTimeout = setTimeout(() => {
-    const theMap = document.getElementById('theMap');
-    document.getElementById('app').classList.remove('transforming-map');
-    const nav = state.navigation;
-    const {left, top} = state.mapViewport ?
-      state.mapViewport.getMapPosition() :
-      {left: theMap.offsetLeft, top: theMap.offsetTop};
-    // The buttons are inside of what scrolls, when the browser scrolls.
-    const scrolled = state.mapViewport ? {x: 0, y: 0} : getMapCenter();
-    const right = left + (theMap.offsetWidth * nav.scale);
-    const bottom = top + (theMap.offsetHeight * nav.scale);
-    const rect = {left, right, top, bottom};
-    mapResizeButtons.forEach(button => {
-      if (!button.element) return;
-      let x = clamp(rect.left + 70, scrolled.x +
-          getCached(mapContainer, 'offsetWidth') / 2, rect.right - 70);
-      let y = clamp(rect.top + 70, scrolled.y +
-          getCached(mapContainer, 'offsetHeight') / 2, rect.bottom - 70);
-      let offsetX = button.place == 0 ? -70 : 40;
-      let offsetY = offsetX;
-      switch (button.pos) {
-        case 'right': x = rect.right; offsetX = 50; break;
-        case 'bottom': y = rect.bottom; offsetY = 50; break;
-        case 'left': x = rect.left; offsetX = -70; break;
-        case 'top': y = rect.top; offsetY = -70; break;
-      }
-      button.element.style.left = (x + offsetX) + 'px';
-      button.element.style.top = (y + offsetY) + 'px';
-      refreshMapResizeButtonLocationsTimeout = null;
-    });
-    theMap.classList.add('resized-map');
-    setTimeout(() => { theMap.classList.remove('resized-map'); }, 100);
-  }, 1000);
+function refreshMapResizeButtonLocations(mapPosition) {
+  if (!mapResizeButtons[0].element || !state.theMap.mapWidth) return;
+  const theMap = document.getElementById('theMap');
+  const nav = state.navigation;
+  const {left, top} = mapPosition || (state.mapViewport ?
+    state.mapViewport.getMapPosition() :
+    {left: theMap.offsetLeft, top: theMap.offsetTop});
+  // The buttons are inside of what scrolls, when the browser scrolls.
+  const scrolled = state.mapViewport ? {x: 0, y: 0} : getMapCenter();
+  const right = left + (state.theMap.mapWidth * nav.scale);
+  const bottom = top + (state.theMap.mapHeight * nav.scale);
+  const rect = {left, right, top, bottom};
+  const centerX = scrolled.x + getCached(mapContainer, 'offsetWidth') / 2;
+  const centerY = scrolled.y + getCached(mapContainer, 'offsetHeight') / 2;
+  mapResizeButtons.forEach(button => {
+    if (!button.element) return;
+    let x = clamp(rect.left + 70, centerX, rect.right - 70);
+    let y = clamp(rect.top + 70, centerY, rect.bottom - 70);
+    let offsetX = button.place == 0 ? -70 : 40;
+    let offsetY = offsetX;
+    switch (button.pos) {
+      case 'right': x = rect.right; offsetX = 50; break;
+      case 'bottom': y = rect.bottom; offsetY = 50; break;
+      case 'left': x = rect.left; offsetX = -70; break;
+      case 'top': y = rect.top; offsetY = -70; break;
+    }
+    button.element.style.left = (x + offsetX) + 'px';
+    button.element.style.top = (y + offsetY) + 'px';
+  });
 }
 
 let isActionClicked = false;

@@ -57,23 +57,12 @@ async function wheel(app, x, y, times = 1) {
   await app.settle();
 }
 
-// Adds a test that starts only once the buttons for resizing the map are in
-// place. Until then they might be outside of the map, and allow scrolling to
-// there.
-function addInteractionTest(name, options, callback, bug) {
-  addAppTest(name, options, async app => {
-    await app.page.waitForFunction(
-        () => refreshMapResizeButtonLocationsTimeout == null);
-    await callback(app);
-  }, bug);
-}
-
 describe('interactions', () => {
   setUp();
 
   describe('scrolling', () => {
     for (const zoom of ZOOM_LEVELS) {
-      addInteractionTest(`moves by the scrolled distance, zoom x${zoom}`, {map},
+      addAppTest(`moves by the scrolled distance, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
             await app.page.mouse.move(CENTER.x, CENTER.y);
@@ -90,7 +79,7 @@ describe('interactions', () => {
             assert.equal(await app.zoom(), zoom);
           });
 
-      addInteractionTest(
+      addAppTest(
           `stops when the map ends at the center, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
@@ -109,7 +98,7 @@ describe('interactions', () => {
 
   describe('panning', () => {
     for (const zoom of ZOOM_LEVELS) {
-      addInteractionTest(`the map follows the mouse, zoom x${zoom}`, {map},
+      addAppTest(`the map follows the mouse, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
             const from = add(CENTER, -20, 10);
@@ -120,7 +109,7 @@ describe('interactions', () => {
             await app.assertUnchanged();
           });
 
-      addInteractionTest(
+      addAppTest(
           `stops when the map ends at the center, zoom x${zoom}`, {map},
           async app => {
             await app.setZoom(zoom);
@@ -141,7 +130,7 @@ describe('interactions', () => {
       // each is tested separately.
       for (const [direction, x, y] of
         [['horizontally', 1, 0], ['vertically', 0, 1]]) {
-        addInteractionTest(
+        addAppTest(
             `the map follows a finger ${direction}, zoom x${zoom}`,
             {map, context: PHONE}, async app => {
               await app.setZoom(zoom);
@@ -163,7 +152,7 @@ describe('interactions', () => {
   });
 
   describe('zooming', () => {
-    addInteractionTest('the wheel zooms in steps', {map}, async app => {
+    addAppTest('the wheel zooms in steps', {map}, async app => {
       await app.page.mouse.move(CENTER.x, CENTER.y);
       const zooms = [];
       for (const direction of [-1, -1, 1, 1, 1]) {
@@ -174,7 +163,7 @@ describe('interactions', () => {
     });
 
     for (const [name, direction] of [['in', -1], ['out', 1]]) {
-      addInteractionTest(
+      addAppTest(
           `zooming ${name} keeps the point under the mouse`, {map},
           async app => {
             await app.setZoom(2);
@@ -187,7 +176,7 @@ describe('interactions', () => {
           });
     }
 
-    addInteractionTest('stops at the minimum and maximum', {map}, async app => {
+    addAppTest('stops at the minimum and maximum', {map}, async app => {
       await app.page.mouse.move(CENTER.x, CENTER.y);
       await wheel(app, 0, -100, 40);
       assertNear({zoom: await app.zoom()}, {zoom: MAX_ZOOM}, 'Maximum', 0.001);
@@ -197,7 +186,7 @@ describe('interactions', () => {
       assertNear({zoom: await app.zoom()}, {zoom: 0.4}, 'Back', 0.001);
     });
 
-    addInteractionTest('zooms with a trackpad, up to the same limits', {map},
+    addAppTest('zooms with a trackpad, up to the same limits', {map},
         async app => {
           await app.page.mouse.move(CENTER.x, CENTER.y);
           // This is how browsers report pinching a trackpad.
@@ -212,7 +201,7 @@ describe('interactions', () => {
           assert(min > 0.2 && min <= 0.3, `Minimum is ${min}`);
         });
 
-    addInteractionTest('the menu zooms and resets', {map}, async app => {
+    addAppTest('the menu zooms and resets', {map}, async app => {
       const original = await app.mapRect();
       await app.choose('Map', 'Zoom in');
       assert(await app.zoom() > 1);
@@ -237,7 +226,7 @@ describe('interactions', () => {
   }
 
   // Phones don't do that, since the page asks them not to.
-  addInteractionTest('pinching with a touch laptop does not zoom the page',
+  addAppTest('pinching with a touch laptop does not zoom the page',
       {map, context: TOUCH_LAPTOP}, async app => {
         await app.touch([
           line(add(CENTER, -40, 0), add(CENTER, -120, 0), 10),
@@ -245,6 +234,84 @@ describe('interactions', () => {
         ]);
         assert.equal(await app.page.evaluate(() => visualViewport.scale), 1);
       });
+
+  describe('resize buttons', () => {
+    const assertResizeButtons = async app => {
+      const {hasTransformingClass, buttons} = await app.page.evaluate(() => {
+        const hasTransformingClass =
+            document.getElementById('app').classList
+                .contains('transforming-map');
+        const buttons = mapResizeButtons.map(({name, pos}) => {
+          const el =
+              document.getElementsByClassName('map-resize-button-' + name)[0];
+          const rect = el.getBoundingClientRect();
+          return {
+            name,
+            pos,
+            visibility: getComputedStyle(el).visibility,
+            left: rect.left,
+            top: rect.top,
+          };
+        });
+        return {hasTransformingClass, buttons};
+      });
+      assert.equal(hasTransformingClass, false);
+      assert.equal(buttons.length, 8);
+      const mapRect = await app.mapRect();
+      for (const button of buttons) {
+        assert.equal(
+            button.visibility, 'visible', `${button.name} should be visible`);
+        if (button.pos == 'left') {
+          assertNear(
+              {left: button.left}, {left: mapRect.left - 70},
+              button.name, 2);
+        } else if (button.pos == 'right') {
+          assertNear(
+              {left: button.left}, {left: mapRect.right + 50},
+              button.name, 2);
+        } else if (button.pos == 'top') {
+          assertNear(
+              {top: button.top}, {top: mapRect.top - 70},
+              button.name, 2);
+        } else if (button.pos == 'bottom') {
+          assertNear(
+              {top: button.top}, {top: mapRect.bottom + 50},
+              button.name, 2);
+        }
+      }
+    };
+
+    addAppTest('are always visible and follow the map', {map}, async app => {
+      await assertResizeButtons(app);
+
+      await app.page.click('.map-resize-button-remove-row-top');
+      await app.settle();
+      await assertResizeButtons(app);
+
+      await app.page.click('.map-resize-button-add-row-top');
+      await app.settle();
+      await assertResizeButtons(app);
+
+      await app.page.click('.map-resize-button-add-column-right');
+      await app.settle();
+      await assertResizeButtons(app);
+
+      await app.page.click('.map-resize-button-remove-column-right');
+      await app.settle();
+      await assertResizeButtons(app);
+
+      await panWithMouse(app, line(CENTER, add(CENTER, 80, -60)));
+      await assertResizeButtons(app);
+
+      await app.page.mouse.move(CENTER.x, CENTER.y);
+      await wheel(app, 0, -100);
+      await assertResizeButtons(app);
+
+      await app.page.setViewportSize({width: 700, height: 600});
+      await app.settle();
+      await assertResizeButtons(app);
+    });
+  });
 });
 
 function addPinchTests(options, center) {
@@ -253,7 +320,7 @@ function addPinchTests(options, center) {
       () => app.touch(from.map((point, i) => line(point, to[i], 10))));
 
   for (const zoom of [1, 2]) {
-    const addPinchTest = (name, to) => addInteractionTest(
+    const addPinchTest = (name, to) => addAppTest(
         `${name}, zoom x${zoom}`, options, async app => {
           await app.setZoom(zoom);
           await pinch(app, [left, right], to);
@@ -271,7 +338,7 @@ function addPinchTests(options, center) {
         [add(left, -10, 40), add(right, 50, 40)]);
   }
 
-  addInteractionTest('stops at the limits', options, async app => {
+  addAppTest('stops at the limits', options, async app => {
     const [near1, near2] = [add(center, -8, 0), add(center, 8, 0)];
     const [far1, far2] = [add(center, -160, 0), add(center, 160, 0)];
     await app.touch([line(near1, far1, 10), line(near2, far2, 10)]);
@@ -284,7 +351,7 @@ function addPinchTests(options, center) {
 
   // The browser has its own way of panning with two fingers, which might happen
   // in addition to ours.
-  addInteractionTest('the map never moves back while panning', options,
+  addAppTest('the map never moves back while panning', options,
       async app => {
         await app.delayTouchMoves();
         await app.page.evaluate(() => {
@@ -315,7 +382,7 @@ function addPinchTests(options, center) {
         });
       });
 
-  addInteractionTest('the second finger can join later', options, async app => {
+  addAppTest('the second finger can join later', options, async app => {
     // Enough for the browser to start panning.
     for (let i = 0; i <= 10; i++) {
       await app.sendTouch(i == 0 ? 'touchStart' : 'touchMove',
@@ -340,7 +407,7 @@ function addPinchTests(options, center) {
   for (const [name, remaining] of [
     ['both fingers', []], ['one finger and then the other', [left]],
   ]) {
-    addInteractionTest(`lifting ${name} quickly keeps the position`, options,
+    addAppTest(`lifting ${name} quickly keeps the position`, options,
         async app => {
           const before = await app.mapPointAt(center);
           await app.sendTouch('touchStart', [left, right]);
