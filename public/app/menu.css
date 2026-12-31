@@ -1,11 +1,17 @@
 .menu {
-  background-color: rgba(75, 83, 107, 0.5);
-  display: inline-block;
-  width: 100%;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ui-edge);
+  background-color: var(--ui-panel);
+  color: var(--ui-text);
+  color-scheme: dark;
+  font-family: var(--ui-font);
+  user-select: none;
 }
 
 .menu-shortcut {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 
 /*
@@ -40,71 +46,127 @@
 }
 
 .menu-top {
-  align-items: center;
-  padding: 4px;
+  padding: 0 4px;
   white-space: nowrap;
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .menu-bottom {
-  background-color: rgba(43, 43, 44, 0.28);
+  background-color: var(--ui-panel-raised);
 }
 
 .menu-tip {
-  color: lightgrey;
+  color: var(--ui-text-muted);
   display: inline-block;
-  padding: 1px;
+  padding: 10px 8px;
+  vertical-align: top;
+  font-size: 13px;
+  line-height: 17px;
 }
 
+.menu-tip:empty {
+  display: none;
+}
+
+.menu-tip a {
+  color: var(--ui-text);
+}
+
+/* The container is the clickable area: it holds both the button and its
+label. */
+.menu-item-container {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 4px 4px 3px;
+  vertical-align: top;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The tab of the current menu blends into the submenu below it. */
+.menu-top .menu-item-container {
+  border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+}
+
+.menu-top .menu-item-container:has(.selected-menu-item) {
+  background-color: var(--ui-panel-raised);
+}
+
+/* Submenu columns are only as wide as the longest word, so that long labels
+wrap into a second line instead of pushing the buttons apart. */
+.submenu .menu-item-container {
+  width: min-content;
+  min-width: 58px;
+  padding: 4px 2px 3px;
+  border-radius: var(--ui-radius);
+}
+
+/* For labels that would otherwise need more than two lines. */
+.submenu .menu-item-container:has(.menu-item-wide-label) {
+  width: 82px;
+}
+
+.submenu .menu-item-container:has(.menu-separator) {
+  min-width: 16px;
+}
+
+/* Items that only show or edit a value aren't clickable. */
+.submenu .menu-item-container:has(.menu-input-container),
+.submenu .menu-item-container:has(#createdOn),
+.submenu .menu-item-container:has(#userStatus) {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding-left: 5px;
+  padding-right: 7px;
+  text-align: left;
+}
+
+.menu-item-container:has(.menu-input-container),
+.menu-item-container:has(.menu-separator),
+.menu-item-container:has(#createdOn),
+.menu-item-container:has(#userStatus),
+.menu-item-container:has(#statusIcon) {
+  cursor: auto;
+}
+
+/* All buttons are 34px squares. The inner 32px must not change, since the icons
+in menu_icons.png are aligned to it (see Menu.updateIconMapItem_). */
 .menu-item {
   min-height: 30px;
   min-width: 30px;
-  margin: 4px;
-  border: 1px solid rgba(31, 31, 31, 0.6);
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
   padding: 1px;
-  background-color: rgba(31, 31, 31, 0.6);
+  background-color: var(--ui-button);
   text-align: center;
   vertical-align: middle;
   line-height: 30px;
-  cursor: pointer;
   display: inline-block;
   position: relative;
   background-repeat: no-repeat;
 }
 
-.menu-item-container {
-  display: inline-block;
-  text-align: center;
-  margin: 0 1px;
-}
-
 .menu-separator {
-  display: inline-table;
-  min-width: 6px;
+  min-width: 12px;
   visibility: hidden;
 }
 
 .menu-item-label {
-  text-align: center;
-  color: aliceblue;
-  font-size: 10pt;
-  margin-top: -4px;
-  display: table-caption;
-  caption-side: bottom;
-  width: 100%;
-  min-width: 42px;
+  padding-top: 4px;
+  color: var(--ui-text);
+  font-size: 12px;
+  line-height: 13px;
 }
 
-.menu-item-label-wide {
-  display: table;
+.menu-top .menu-item-label {
+  min-width: 46px;
+  line-height: 14px;
 }
 
 .disabled-menu-item {
-  background-color: rgba(100, 100, 100, 0.6);
-}
-
-.menu-icon {
-  color: aliceblue;
+  opacity: 0.35;
 }
 
 .menu-icon-from-map {
@@ -117,43 +179,96 @@
 }
 
 .menu-label {
-  color: aliceblue;
-}
-
-.menu-input-container {
-  cursor: auto;
-}
-
-.menu-numberbox {
-  width: 40px;
-}
-
-.menu-textarea {
   white-space: nowrap;
-  z-index: 1;
+  font-size: 13px;
 }
 
-.menu-label {
-  display: inline-block;
-  color: aliceblue;
-  padding: 0 4px;
+/* Fields are exactly as tall as the buttons, so that they and their labels line
+up with everything else in the row. */
+.menu-input-container, #createdOn, #userStatus {
+  display: block;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  text-align: left;
+  line-height: 34px;
 }
 
-.selected-menu-item, .selected-submenu-item {
-  box-shadow: 0 0 1px 1px white, 0 0 0 2px blue;
+.menu-item input, .menu-item textarea, .menu-item select {
+  display: block;
+  box-sizing: border-box;
+  height: 34px;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--ui-button-border);
+  border-radius: var(--ui-radius);
+  padding: 4px 6px;
+  background-color: var(--ui-field);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.menu-item textarea {
+  padding: 1px 6px;
+  line-height: 15px;
+  resize: none;
+}
+
+.menu-item input:focus, .menu-item textarea:focus, .menu-item select:focus {
+  outline: 1px solid var(--ui-selected);
+  border-color: var(--ui-selected);
+}
+
+.menu-item .menu-numberbox {
+  width: 48px;
+}
+
+#mapTitle input {
+  width: 220px;
+}
+
+#mapLongDesc textarea {
+  width: 380px;
+}
+
+.selected-menu-item {
+  border-color: var(--ui-selected);
+}
+
+.selected-submenu-item {
+  border-color: var(--ui-panel-raised);
+  box-shadow: 0 0 0 2px var(--ui-selected);
+}
+
+/* Selected white icons are inverted into black-on-white. */
+.selected-submenu-item.menu-icon:not(.menu-icon-from-map) {
+  background-color: var(--ui-selected);
+}
+
+.selected-submenu-item.menu-icon:not(.menu-icon-from-map) img {
+  filter: brightness(0);
+}
+
+/* Touch devices keep the last tapped element hovered, so this is only for
+devices that really can hover. */
+@media (any-hover: hover) {
+  .menu-top .menu-item-container:not(:has(.selected-menu-item)):hover {
+    background-color: var(--ui-panel-hover);
+  }
+
+  .submenu .menu-item-container:not(:has(.menu-input-container, .menu-separator,
+      #createdOn, #userStatus, #statusIcon, .disabled-menu-item)):hover {
+    background-color: var(--ui-panel-raised-hover);
+  }
 }
 
 .submenu {
   display: none;
-  min-height: 40px;
-}
-
-.menu-input-element {
-  margin: 5px 0;
-}
-
-.menu-select-element {
-  margin: 6px 0;
+  padding: 3px 4px;
 }
 
 .selector-submenu {
@@ -161,16 +276,29 @@
   overflow-x: auto;
 }
 
-.status-bad {
-  background-color: firebrick;
+/* The save status is a small light in the corner of the button. */
+.status-bad::before, .status-unstable::before, .status-good::before {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ui-panel);
 }
 
-.status-unstable {
-  background-color: goldenrod;
+.status-bad::before {
+  background-color: var(--ui-bad);
 }
 
-.status-good {
-  background-color: green;
+.status-unstable::before {
+  background-color: var(--ui-unstable);
+}
+
+.status-good::before {
+  background-color: var(--ui-good);
 }
 
 .toolbox > button {
@@ -255,22 +383,31 @@
   left: 14px;
 }
 
-.menu-text .floor-cell {
-  position: relative;
-  top: 2px;
+/* Buttons that are drawn with map cells are filled by the floor from edge to
+edge, like the ones that use menu_icons.png. */
+.menu-text, .menu-images, .menu-shapes, .menu-elevation, .menu-tokens {
+  overflow: hidden;
 }
 
-.menu-text .text-cell {
+.menu-item .floor-cell {
   position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.menu-text .text-cell, .menu-text .gm-note {
+  position: absolute;
+  display: flex;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   font-size: 8pt;
-  top: 1px;
-}
-
-.menu-text .gm-note {
-  position: absolute;
-  display: inherit;
-  top: -1px;
-  left: 2px;
+  line-height: normal;
 }
 
 .menu .hidden-secret-door-cell {
@@ -285,31 +422,16 @@
   border-color: mediumvioletred;
 }
 
-.menu-images .floor-cell {
-  position: relative;
-  top: 2px;
-}
-
 .menu-images .image-cell {
   position: absolute;
   left: 4px;
   top: 4px;
 }
 
-.menu-shapes .floor-cell {
-  position: relative;
-  top: 2px;
-}
-
 .menu-shapes .shape-cell {
   position: absolute;
   left: 4px;
   top: 4px;
-}
-
-.menu-elevation .floor-cell {
-  position: relative;
-  top: 2px;
 }
 
 .menu-elevation .stairs-cell {
@@ -319,25 +441,48 @@
   overflow: hidden;
   left: 2px;
   top: 2px;
-}
-
-.menu-tokens .floor-cell {
-  position: relative;
-  top: 2px;
+  margin: 0;
 }
 
 .menu-tokens .image-cell {
   position: absolute;
-  left: 4px;
-  top: 4px;
+  left: 3px;
+  top: 3px;
+  width: 26px;
+  height: 26px;
 }
 
-#createdOn {
-  color: aliceblue;
-  cursor: auto;
-  padding: 0 4px;
+/* Small touch screens. Lengths here are scaled up, see switchToMobileMode(). */
+@media (any-hover: none) and (max-width: 700px) {
+  /* Fit as many buttons as possible in each row. */
+  .submenu .menu-item-container {
+    min-width: 46px;
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+
+  .submenu .menu-item-container:has(.menu-item-wide-label) {
+    width: 76px;
+  }
+
+  .submenu .menu-item-container:has(.menu-separator) {
+    display: none;
+  }
+
+  #mapTitle input, #mapLongDesc textarea {
+    width: 220px;
+  }
 }
 
-.user-menu {
+/* Fills the entire button. */
+.menu-item .user-photo {
+  display: block;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.menu-item.user-menu {
   border-radius: 50%;
 }

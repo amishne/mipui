@@ -172,6 +172,7 @@ class OperationCenter {
       // Replace the current map with the incoming one.
       state.load(fullMap);
       this.lastFullMapNum_ = fullMap.lastOpNum;
+      state.currentMapStar.mapLoaded();
       // This is a bit problematic since if there are additional remote ops, the
       // status will be set to 'ready' here and will remain so until those ops
       // are detected. But there's nothing much to do.
@@ -467,6 +468,23 @@ class OperationCenter {
     callback(!!secret);
   }
 
+  // Should be called after a different user is signed in, for example when
+  // logging in while a map is open.
+  handleUserChanged() {
+    const mid = state.getMid();
+    const secret = state.getSecret();
+    if (!mid || !secret) return;
+    // Only users who know the secret can modify the map, so nothing can be saved
+    // until this is written.
+    firebase.database().ref(`/users/${state.user.uid}/secrets/${mid}`)
+      .set(secret).then(() => {
+        // Try again with whatever couldn't be saved meanwhile.
+        if (this.pendingLocalOperations_.length > 0) {
+          this.startSendingPendingLocalOperations_();
+        }
+      }).catch(() => { this.setStatus_(Status.AUTH_ERROR); });
+  }
+
   startListening_() {
     this.startListeningForMap();
     this.startListeningForOperations();
@@ -540,6 +558,9 @@ class OperationCenter {
       }
       firebase.database().ref(`/maps/${state.getMid()}`).set(data)
         .then(() => {
+          if (isLoggedIn()) {
+            state.currentMapStar.star().catch(error => console.error(error));
+          }
           this.connectToExistingMap(
             state.getMid(), state.getSecret(), false, false, callback);
         })
@@ -565,6 +586,7 @@ class OperationCenter {
       document.getElementById('createdOn').textContent =
         new Date(state.metadata.created).toUTCString();
     }
+    state.currentMapStar.mapLoaded();
   }
 
   fork(callback, origin) {
@@ -629,6 +651,7 @@ class OperationCenter {
     debug('Local operation accepted');
     debug(op);
     this.mapKnownToExist_ = true;
+    state.currentMapStar.mapSaved();
     this.pendingLocalOperations_.shift();
     if (state.getLastOpNum() < op.num) {
       state.setLastOpNum(op.num);

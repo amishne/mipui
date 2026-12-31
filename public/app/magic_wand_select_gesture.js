@@ -3,7 +3,6 @@ class MagicWandSelectGesture extends SelectGesture {
     super();
     this.includePredicate_ = null;
     this.advancePredicate_ = null;
-    this.partialCellsConsideredFloor = false;
   }
 
   startGesture() {
@@ -13,12 +12,7 @@ class MagicWandSelectGesture extends SelectGesture {
     this.includePredicate_ = cell => {
       const isWall = cell.isKind(ct.walls, ct.walls.smooth);
       if (isWall && anchorIsWall) return true;
-      if (!isWall && !anchorIsWall) return true;
-      if (anchorIsWall || !this.partialCellsConsideredFloor) return false;
-      const isPartialWall =
-          cell.isVariation(ct.walls, ct.walls.smooth, ct.walls.smooth.angled) ||
-          cell.isVariation(ct.walls, ct.walls.smooth, ct.walls.smooth.oval);
-      return anchorIsWall != isPartialWall;
+      return !isWall && !anchorIsWall;
     };
     this.advancePredicate_ =
         cell => anchorIsWall == cell.isKind(ct.walls, ct.walls.smooth);

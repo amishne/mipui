@@ -19,14 +19,58 @@
 <body>
   <h1>Mipui Update History</h1>
   <p style="text-align: center"><a href="https://twitter.com/MipuiMapEditor">Follow on Twitter</a> for updates.</p>
-  <!--
   <article>
-    <a id="Upcoming"><h2>Upcoming</h2></a>
+    <a id="2026-12-31"><h2>2026-12-31</h2></a>
     <ul>
-      <li>Something</li>
+      <li>Mipui 2.0! Only six years after the previous update. All existing maps continue to work as before.</li>
+      <li>Accounts and starred maps
+        <ul>
+          <li>Can now log in, with either Google or an email and a password. This is entirely optional: everything that was possible without an account still is.</li>
+          <li>Logged-in users can star maps, to easily find them later. Maps created while logged in are starred automatically.</li>
+          <li>New "My maps" page under the User menu, which lists all of your starred maps along with their descriptions, dates and a small preview. It can also star all of the maps previously opened with the same browser.</li>
+          <li>See <a href="privacy_policy.html">the updated privacy policy</a> for what's stored for each account.</li>
+        </ul>
+      </li>
+      <li>User Interface
+        <ul>
+          <li>New look for the menus, the dialogs, and everything else around the map.</li>
+          <li>The save status is now a small light on the File button.</li>
+          <li>Menus fit more buttons on phones, and dialogs scroll when they are larger than the screen.</li>
+          <li>The menus and dialogs now need a browser version from around December 2023 or later.</li>
+        </ul>
+      </li>
+      <li>Walls
+        <ul>
+          <li>New tool: Line! Draws a straight wall between any two corners.</li>
+          <li>The paint bucket tool now fills exactly up to lines, ellipses and angled walls, instead of only working with entire cells.</li>
+          <li>Lines, ellipses, angled walls and filled areas can now be drawn on top of each other in any order. For example, an ellipse can now remove just a part of an angled wall.</li>
+          <li>Fixed a bug where clicking between cells with the Rectangle or Rectangular Room tools would draw in the last hovered cell.</li>
+        </ul>
+      </li>
+      <li>Performance
+        <ul>
+          <li>Maps are now drawn using a canvas instead of a separate element for each part of each cell. Loading, panning, zooming and drawing are all significantly faster, especially on large and busy maps.</li>
+          <li>When moving around quickly, areas that are not ready yet are briefly shown in gray.</li>
+          <li>Token-heavy maps no longer slow down panning.</li>
+        </ul>
+      </li>
+      <li>Bug fixes
+        <ul>
+          <li>Pinching now keeps the map under your fingers, no longer jumps to the top-left corner of the map when done, and has the same zoom limits as the mouse wheel. On laptops with touch screens it also no longer zooms the entire page.</li>
+          <li>Fixed a bug where separator tools would stop working on phones after tapping a cell.</li>
+          <li>Fixed a bug where deleting or cutting just a part of a text, token or stairs would leave cells that nothing could be added to.</li>
+          <li>Fixed a bug where content outside of a cropped area would return after undoing, redoing and enlarging the map.</li>
+          <li>Fixed a bug where the move, delete, and resize widgets would sometimes not appear when returning from the menu.</li>
+        </ul>
+      </li>
+      <li>Behind the scenes
+        <ul>
+          <li>New versions of Mipui are now used right away, instead of up to an hour after they are released.</li>
+          <li>Added hundreds of automated tests for how maps are rendered and for each of the tools.</li>
+        </ul>
+      </li>
     </ul>
   </article>
-  -->
   <article>
     <article>
       <a id="2020-12-08"><h2>2020-12-08</h2></a>

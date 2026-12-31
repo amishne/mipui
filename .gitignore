@@ -6,3 +6,4 @@ functions/content.js
 firebase-debug.log
 functions/test_integration.bat
 *-debug.log
+test/e2e/ui/output

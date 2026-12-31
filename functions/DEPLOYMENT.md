@@ -29,8 +29,15 @@ exist nowhere else. When in doubt stop and ask the owner; no step here is urgent
 
 * Everything is in the `v2` branch. The live site is `master`, which has no commits
   that `v2` doesn't have, so it can be fast-forwarded.
-* This is tasks 0 and 1 of the [roadmap](../public/docs/mipui2.md). Tasks 2-5
+* This is tasks 0 to 3 of the [roadmap](../public/docs/mipui2.md). Tasks 4 and 5
   weren't started, and don't need to be for this to be deployed.
+* Logging in must be set up by the owner in the Firebase console of each project
+  before the site is deployed there, under Authentication. Otherwise everything
+  else works, but logging in fails:
+  * Under "Sign-in method" enable "Email/Password", "Google" and "Anonymous".
+  * Under "Settings", "Authorized domains", add the domains that the site is
+    served from: `mipui-dev.web.app` in `mipui-dev`, and `www.mipui.net` and
+    `mipui.net` in `mipui-prod`.
 * There's no CI. Pushing or merging to any branch deploys nothing.
 * All tests pass locally with emulators. **Nothing of this was tested in a real
   project.** What the emulators can't show is covered in step 2: permissions, real
@@ -38,7 +45,8 @@ exist nowhere else. When in doubt stop and ask the owner; no step here is urgent
 
 What the site does differently: `lastModified` is updated on every write, a map
 that isn't in the database is requested from cold storage, and the Firebase SDK is
-8.10.1 instead of 4.3.1. No existing map changes until it's edited or restored.
+8.10.1 instead of 4.3.1. Users can also log in, star maps, and see them in
+`/app/user.html`. No existing map changes until it's edited or restored.
 
 ## The switch
 
@@ -70,7 +78,7 @@ The owner can do the same in the Firebase console, without the quotes.
 Requires Node 22, Java 21+ and the Firebase CLI. Run all the tests as described in
 [README.md](README.md#testing). They only use emulators.
 
-Expected: 6 unit tests, 23 integration tests and 19 end-to-end tests pass. Don't
+Expected: 6 unit tests, 23 integration tests and 40 end-to-end tests pass. Don't
 continue otherwise. If the emulators fail to start, a previous run might still be
 using the ports. Don't run several suites at once, since the emulators share ports
 and temporary files.

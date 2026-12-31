@@ -4,6 +4,7 @@ class ExportDialog extends Dialog {
     this.exportButtons_ = [];
   }
 
+  getTitle_() { return 'Export image'; }
   getAcceptButtonText_() { return 'Export'; }
   getActivatedAcceptButtonText_() { return 'Exporting...'; }
 
@@ -30,8 +31,8 @@ class ExportDialog extends Dialog {
       const lines = [`${size} pixels per cell (final size ${x}x${y}).`]
           .concat(descriptions);
       if (x > 14000 || y > 14000) {
-        lines.push('<span style="color: yellow">Warning: Depending on the ' +
-            'browser, images with a dimension over 14,000 might not be ' +
+        lines.push('<span class="menu-radio-warning">Warning: Depending on ' +
+            'the browser, images with a dimension over 14,000 might not be ' +
             'properly generated.</span>');
       }
       label.innerHTML = `<b>${name}</b><br />` +
@@ -83,6 +84,15 @@ class ExportDialog extends Dialog {
 
 async function downloadPng(
     scale, startOffset, endOffset, useCachedTiles, name) {
+  const fileName = name || state.getTitle() || 'mipui.png';
+  if (state.canvasRenderer) {
+    const canvas = await state.canvasRenderer.renderPicture(
+        {scale, crop: startOffset, isExport: true});
+    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+    if (!blob) throw new Error('The image is too large for this browser.');
+    saveAs(blob, fileName);
+    return;
+  }
   const gridImager = state.tileGridImager.clone({
     scale,
     cropLeft: startOffset,
@@ -98,5 +108,5 @@ async function downloadPng(
   const theMapElement = document.getElementById('theMap');
   const blob = await gridImager.node2blob(theMapElement,
       theMapElement.clientWidth, theMapElement.clientHeight);
-  saveAs(blob, name || state.getTitle() || 'mipui.png');
+  saveAs(blob, fileName);
 }

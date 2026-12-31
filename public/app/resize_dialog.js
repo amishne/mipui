@@ -8,6 +8,7 @@ class ResizeDialog extends Dialog {
     this.selectedAnchor_ = null;
   }
 
+  getTitle_() { return 'Resize map'; }
   getAcceptButtonText_() { return 'Resize'; }
   getActivatedAcceptButtonText_() { return 'Resizing...'; }
 

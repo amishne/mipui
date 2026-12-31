@@ -69,6 +69,7 @@ class CellMap {
     this.currX = 0;
     this.currY = 0;
     this.tileIndex = 0;
+    if (state.canvasRenderer) this.measureCells_(mapElement);
     for (let i = minY; i < maxY; i++) {
       this.createDividerRow_(mapElement, minX, maxX, i - 1, i);
       this.currX = 0;
@@ -100,7 +101,43 @@ class CellMap {
     this.globalTileLock_ = false;
     this.tileLockListeners_ = new Map();
     this.concurrentTileCachingOperations = 0;
-    document.getElementById('theMap').innerHTML = '';
+    if (state.canvasRenderer) state.canvasRenderer.resetCells();
+    const mapElement = document.getElementById('theMap');
+    mapElement.innerHTML = '';
+    if (state.canvasRenderer) {
+      state.mapOverlay = new MapOverlay(mapElement);
+      state.mapPointer.resetCells();
+    }
+  }
+
+  // Finds the sizes of cells according to the CSS. Only required when rendering
+  // to a canvas, since otherwise the cells themselves are measured.
+  measureCells_(mapElement) {
+    const parent = createAndAppendDivWithClass(mapElement, 'tile-map');
+    const primary =
+        createAndAppendDivWithClass(parent, 'grid-cell primary-cell');
+    const corner = createAndAppendDivWithClass(parent, 'grid-cell corner-cell');
+    this.cellWidth = primary.offsetWidth;
+    this.cellHeight = primary.offsetHeight;
+    this.dividerWidth = corner.offsetWidth;
+    this.dividerHeight = corner.offsetHeight;
+    mapElement.removeChild(parent);
+  }
+
+  // Returns the cell in a position of the map, which is in pixels of the map
+  // regardless of the zoom level, or null if there isn't any.
+  getCellAt(x, y) {
+    // Returns the row or the column. Dividers are at the halves.
+    const find = (position, dividerSize, cellSize, min) => {
+      // There's a margin of a single pixel around the cells.
+      const offset = position - 1;
+      const size = dividerSize + cellSize;
+      const index = Math.floor(offset / size);
+      return min + index + (offset - index * size < dividerSize ? 0 : 0.5);
+    };
+    return this.getCell(
+        find(y, this.dividerHeight, this.cellHeight, this.minRow),
+        find(x, this.dividerWidth, this.cellWidth, this.minColumn)) || null;
   }
 
   createDividerRow_(parent, minX, maxX, previousRow, nextRow) {
@@ -188,19 +225,25 @@ class CellMap {
   }
 
   createCell_(parent, role, key, row, column) {
-    const tile = this.getOrCreateTile(parent, column, row);
-    tile.initializeDimensions(this.currX, this.currY);
-    const element =
-        createAndAppendDivWithClass(tile.gridLayer, `grid-cell ${role}-cell`);
-    const cell = new Cell(key, role, element, tile);
-    tile.cells.push(cell);
+    const cell = state.canvasRenderer ? new Cell(key, role) :
+      this.createCellInTile_(parent, role, key, row, column);
     cell.offsetLeft = this.currX;
     cell.offsetTop = this.currY;
     cell.maxNumNeighboringWalls = this.calcNumNeighboringCells_(row, column);
     this.cells.set(key, cell);
-    element.style.left = (cell.offsetLeft - tile.left) + 'px';
-    element.style.top = (cell.offsetTop - tile.top) + 'px';
-    this.updateTileFirstAndLastCells_(tile, cell);
+    if (cell.tile) this.updateTileFirstAndLastCells_(cell.tile, cell);
+    return cell;
+  }
+
+  createCellInTile_(parent, role, key, row, column) {
+    const tile = this.getOrCreateTile(parent, column, row);
+    tile.initializeDimensions(this.currX, this.currY);
+    const element =
+        createAndAppendDivWithClass(tile.gridLayer, `grid-cell ${role}-cell`);
+    element.style.left = (this.currX - tile.left) + 'px';
+    element.style.top = (this.currY - tile.top) + 'px';
+    const cell = new Cell(key, role, element, tile);
+    tile.cells.push(cell);
     return cell;
   }
 

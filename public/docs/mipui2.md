@@ -160,6 +160,7 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
 * This is probably the most complex change. Take it slow and be careful.  
 * First read public/posts/performance.html, to understand more about the background (why the existing implementation is slow, how tiling works).  
 * Until we can be sure this outperforms the existing rendering logic, make canvas rendering depend on a toggleable flag, just like we have a toggleable tiling flag. Make this flag true by default for dev mode, though.  
+  * It's now true by default everywhere, including production. Adding `canvas=no` to the URL goes back to the existing rendering (done).  
 * Almost all rendering is done by cells rendering themselves in mipui/public/app/cell.js, so that’s the initial expected change.  
 * Interaction (hovering, clicking, dragging) is done by DOM events, it should be changed to canvas events that find the hovered cells using math.  
 * Scrolling/panning/zooming should also be handled by canvas events. DO NOT scroll the canvas itself - instead re-render the view with logically different position / zoom. This is important for performance, since the underlying map could be huge. It means elements such as limiting the scrolling/panning when the edge is reached should be implemented in code.  
@@ -171,4 +172,23 @@ Main idea: Mipui uses DOM elements for rendering and interacting with the map, w
   * The tiling logic might also be useful when exporting, but then again a canvas is probably better at exporting to start with.  
 * Critical: Throughout this process, ensure our rendering and gesture tests all pass. Relying on these tests should be the KEY mechanism to ensure this migration works as expected.
 
-## 
+## Task 6: Port the line tool
+
+Main idea: The line tool draws a straight wall between any two corners. It has only been available in the debug menu, but it works well. Make it a regular tool.
+
+* First fix how it interacts with other walls (done): it now continues through angled walls, and drawing the same line again doesn't store it again.
+* Lines start and end at the corner that's closest to the pointer (done). Corners are too small for having to be exactly on them, especially on phones.
+* Tests are in "line" in test/e2e/ui/wall_tools_test.js, and test/e2e/ui/wall_combinations_test.js has every combination with other tools.
+* Then move it from the debug menu to the "Walls" menu, with its own icon (done).
+* Lines must remain in the existing data format (polygons in `clipInclude`), so that maps with lines still work everywhere.
+
+## Task 7: Port the new paint bucket
+
+Main idea: The existing paint bucket only works with entire cells, so it spills over lines, ellipses and angled walls. Replace it with the new one from the debug menu, which should fill exactly up to the walls.
+
+* The new paint bucket used to guess how to extend the shapes in each cell, based on the direction from which it was reached. That left holes. Instead, it now finds the separate areas in each cell (public/app/wall_areas.js), and continues between areas that touch each other across the border of their cells.
+* What's filled is stored as additional polygons in the existing data format. No changes to how maps are stored or rendered.
+* Other tools have to work on what was filled (done): ellipses remove exactly what's inside of them, and angled walls are added to other shapes instead of replacing them.
+* Compare it to the existing paint bucket in regular use (done): speed on large maps, the highlight while hovering, phones, and maps with separators. Neither of them stops at doors.
+* Then replace the existing paint bucket in the "Walls" menu, and remove its code (done).
+* Critical: "random maps" in test/e2e/ui/wall_combinations_test.js compares these tools to an independent calculation. These tests have to pass throughout.

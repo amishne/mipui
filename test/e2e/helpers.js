@@ -16,6 +16,7 @@ const AUTH = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`;
 const NAMESPACE = 'demo-mipui';
 const CONTENT_TYPES = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+  '.svg': 'image/svg+xml',
 };
 if ([DATABASE, STORAGE, AUTH].some(url => url.endsWith('undefined'))) {
   throw new Error('Must run with emulators, use: npm test');
@@ -93,7 +94,8 @@ function serve(publicDir, isOld) {
       return;
     }
     let content = fs.readFileSync(file);
-    if (file.endsWith(path.join('app', 'init.js'))) {
+    // Where the app connects to Firebase.
+    if (file.endsWith(path.join('app', isOld ? 'init.js' : 'user.js'))) {
       content = replace(content.toString(), 'firebase.initializeApp(config);', `
         firebase.initializeApp({
           apiKey: 'x',
@@ -156,14 +158,15 @@ class Mipui {
   // Opens the app as a new user.
   async open({mid, secret, old = false, waitUntilLoaded = true} = {}) {
     const context = await this.browser.newContext();
-    const page = await context.newPage();
-    await page.route(url => url.hostname != '127.0.0.1', route => {
+    // Applies to all the tabs.
+    await context.route(url => url.hostname != '127.0.0.1', route => {
       const url = route.request().url();
       const sdk = url.match(/firebasejs\/[\d.]+\/(firebase-\w+\.js)$/);
       if (sdk) {
         return route.fulfill(
             {path: path.join(__dirname, 'node_modules/firebase', sdk[1])});
       }
+      // Only used by version 1.0.
       if (url.endsWith('firebaseui.js')) {
         return route.fulfill({
           contentType: 'text/javascript',
@@ -174,6 +177,7 @@ class Mipui {
       }
       return route.abort();
     });
+    const page = await context.newPage();
     let query = '';
     if (mid) query += `?mid=${mid}`;
     if (secret) query += `&secret=${secret}`;
@@ -187,6 +191,14 @@ class Mipui {
     }
     return client;
   }
+
+  // Opens the app in another tab of an existing user.
+  async openTab(client, path = 'app/index.html') {
+    const page = await client.page.context().newPage();
+    await page.goto(`${this.current.url}/${path}`);
+    await waitFor('signed in', () => page.evaluate(() => !!state.user));
+    return new Client(page);
+  }
 }
 
 // A person using the app.
@@ -194,6 +206,29 @@ class Client {
   constructor(page) { this.page = page; }
 
   close() { return this.page.context().close(); }
+  uid() { return this.page.evaluate(() => state.user && state.user.uid); }
+  isLoggedIn() { return this.page.evaluate(() => isLoggedIn()); }
+
+  async reload() {
+    await this.page.reload();
+    await waitFor('signed in', () => this.uid());
+  }
+
+  // Logs in using the actual dialog. Doesn't wait for it to succeed.
+  async submitLogIn(email, password, isNewAccount = false) {
+    await this.page.evaluate(() => new UserDialog().show());
+    if (isNewAccount) await this.page.click('text="Create an account"');
+    await this.page.fill('.modal-dialog input[type=email]', email);
+    await this.page.fill('.modal-dialog input[type=password]', password);
+    await this.page.click('.modal-dialog-accept-button');
+  }
+
+  async logIn(email, password, isNewAccount = false) {
+    await this.submitLogIn(email, password, isNewAccount);
+    await waitFor('logged in', () => this.page.evaluate(
+        () => isLoggedIn() && !state.dialog));
+  }
+
   mid() { return this.page.evaluate(() => state.getMid()); }
   secret() { return this.page.evaluate(() => state.getSecret()); }
   lastOpNum() { return this.page.evaluate(() => state.getLastOpNum() || 0); }

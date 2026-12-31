@@ -216,3 +216,16 @@ here. */
   outline-color: red;
   transition: unset;
 }
+
+/* When rendering to a canvas, which already draws the background. */
+.the-map.canvas-rendering {
+  background: none;
+}
+
+/* The margin is the same as around tiles. */
+.map-overlay {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  z-index: 10;
+}

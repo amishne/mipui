@@ -153,7 +153,8 @@ class Menu {
       }
     }
     if (item.id) element.id = item.id;
-    element.onclick = callback;
+    // The entire container is clickable, including the label.
+    container.onclick = callback;
     item.element = element;
     if (item.group) {
       item.group.items.push(item);
@@ -1053,6 +1054,7 @@ class Menu {
             },
             {
               name: 'Magic Wand Selection',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon',
               materialIcon: 'flare',
@@ -1372,6 +1374,19 @@ class Menu {
               enabledInReadonlyMode: false,
               callback: () => { state.gesture = new AngledWallGesture(
                   ct.walls, ct.walls.smooth, ct.walls.smooth.angled); },
+            },
+            {
+              name: 'Line',
+              type: 'tool',
+              presentation: 'icon_map',
+              tip: 'Drag between any two corners.',
+              iconMapRect: {
+                x: 272,
+                y: 319,
+                size: 72,
+              },
+              enabledInReadonlyMode: false,
+              callback: () => { state.gesture = new LineGesture(); },
             },
             {
               name: 'Rectangle',
@@ -1754,6 +1769,7 @@ class Menu {
           items: [
             {
               name: 'Reveal cells in line of sight',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon',
               materialIcon: 'my_location',
@@ -1779,6 +1795,7 @@ class Menu {
             },
             {
               name: 'Hide / reveal single cell',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon_map',
               iconMapRect: {
@@ -1833,6 +1850,7 @@ class Menu {
                 ct.text.gmNote, ct.text.gmNote.standard, 'DM Note', 'Note'),
             {
               name: 'Hidden Secret door',
+              classNames: ['menu-item-wide-label'],
               type: 'tool',
               presentation: 'icon_map',
               iconMapRect: {
@@ -1881,6 +1899,7 @@ class Menu {
             },
             {
               name: 'Hide text & secret doors',
+              classNames: ['menu-item-wide-label'],
               type: 'button',
               presentation: 'icon',
               materialIcon: 'compare',
@@ -2026,29 +2045,6 @@ class Menu {
       submenu: {
         items: [
           {
-            name: 'Line',
-            type: 'tool',
-            presentation: 'icon_map',
-            tip: 'Drag when placing to resize.',
-            iconMapRect: {
-              x: 272,
-              y: 319,
-              size: 72,
-            },
-            enabledInReadonlyMode: false,
-            callback: () => { state.gesture = new LineGesture(); },
-          },
-          {
-            name: 'New Paint Bucket',
-            type: 'tool',
-            presentation: 'icon',
-            materialIcon: 'format_color_fill',
-            enabledInReadonlyMode: false,
-            tip: 'Note: affects up to roughly ' +
-                constants.paintBucketMaxSize + ' cells at a time.',
-            callback: () => { state.gesture = new NewPaintBucketGesture(); },
-          },
-          {
             name: 'New in-place',
             type: 'button',
             presentation: 'icon',
@@ -2155,15 +2151,105 @@ class Menu {
             name: 'Log in',
             type: 'button',
             presentation: 'icon',
+            id: 'logInButton',
             materialIcon: 'how_to_reg',
             enabledInReadonlyMode: true,
+            callback: () => new UserDialog().show(),
+          },
+          {
+            name: 'Star map',
+            type: 'button',
+            presentation: 'icon',
+            id: 'starButton',
+            materialIcon: 'star_border',
+            enabledInReadonlyMode: true,
+            callback: () => this.starOrUnstarMap_(),
+          },
+          {
+            name: 'My maps',
+            type: 'button',
+            presentation: 'icon',
+            id: 'myMapsButton',
+            materialIcon: 'list',
+            enabledInReadonlyMode: true,
+            callback: () => { window.open('user.html', '_blank'); },
+          },
+          {
+            name: 'Log out',
+            type: 'button',
+            presentation: 'icon',
+            id: 'logOutButton',
+            materialIcon: 'exit_to_app',
+            enabledInReadonlyMode: true,
             callback: () => {
-              new UserDialog().show();
-              login();
+              logOut().catch(() => setStatus(Status.AUTH_ERROR));
             },
           },
         ],
       },
     };
+  }
+
+  // Shows only what's relevant to the current user.
+  updateUserMenu() {
+    this.updateUserIcon_();
+    document.getElementById('userStatus').textContent =
+        isLoggedIn() ? 'Logged in' : 'Logged out';
+    this.setItemVisibility_('logInButton', !isLoggedIn());
+    this.setItemVisibility_('logOutButton', isLoggedIn());
+    this.setItemVisibility_('starButton', isLoggedIn());
+    this.setItemVisibility_('myMapsButton', isLoggedIn());
+    const isStarred = state.currentMapStar.isStarred();
+    const starButton = document.getElementById('starButton');
+    starButton.firstElementChild.src = isStarred ?
+      'assets/ic_star_gold_24px.svg' : 'assets/ic_star_border_white_24px.svg';
+    starButton.parentElement.querySelector('.menu-item-label').textContent =
+        isStarred ? 'Unstar map' : 'Star map';
+    this.userMenuItem_.submenu.element.querySelector('.menu-tip').textContent =
+        isLoggedIn() ?
+          'Maps you star are listed in "My maps". Maps you create are ' +
+          'starred automatically.' :
+          'Log in to star maps, and to see all of them in one place.';
+  }
+
+  starOrUnstarMap_() {
+    if (!state.getMid()) {
+      state.infoStatusBar.showMessage(
+          'This map is still empty. It will be starred once you edit it.');
+    } else if (state.currentMapStar.isStarred()) {
+      new UnstarDialog(
+          state.getMid(), state.getSecret(), state.getTitle() || 'Unnamed')
+          .show();
+    } else {
+      state.currentMapStar.star()
+          .catch(() => setStatus(Status.AUTH_ERROR));
+    }
+  }
+
+  // Logged in users have their picture as the icon, or else a green person.
+  updateUserIcon_() {
+    const image = this.userMenuItem_.element.firstElementChild;
+    const photo = isLoggedIn() ? getUserPhoto() : null;
+    const icon = isLoggedIn() ?
+      'assets/ic_person_green_24px.svg' :
+      'assets/ic_person_outline_white_24px.svg';
+    const src = photo || icon;
+    // This is called often, so avoid loading the picture again.
+    if (image.dataset.src == src) return;
+    image.dataset.src = src;
+    image.className = photo ? 'user-photo' : '';
+    // Google might refuse to serve pictures to other sites otherwise.
+    image.referrerPolicy = 'no-referrer';
+    image.onerror = () => {
+      image.onerror = null;
+      image.className = '';
+      image.src = icon;
+    };
+    image.src = src;
+  }
+
+  setItemVisibility_(id, isVisible) {
+    document.getElementById(id).parentElement.style.display =
+        isVisible ? '' : 'none';
   }
 }

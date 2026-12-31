@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mipui - My maps</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="../favicon.ico" type="image/x-icon">
+  <!-- firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <!-- src -->
+  <script src="content.js"></script>
+  <script src="utils.js"></script>
+  <script src="stars.js"></script>
+  <script src="user.js"></script>
+  <!-- dialogs -->
+  <script src="dialog.js"></script>
+  <script src="form_dialog.js"></script>
+  <script src="unstar_dialog.js"></script>
+  <script src="user_dialog.js"></script>
+  <script src="account_dialogs.js"></script>
+  <!-- user_page should be last -->
+  <script src="user_page.js"></script>
+  <!-- styles -->
+  <link href="ui.css" rel="stylesheet">
+  <link href="user_page.css" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>My maps</h1>
+    <a class="page-button" href="index.html">New map</a>
+  </header>
+  <main>
+    <p id="pageMessage" role="status">Loading...</p>
+
+    <section id="loggedOut" hidden>
+      <p>Log in to see the maps you starred.</p>
+      <button id="logInButton" class="page-button page-main-button">
+        Log in</button>
+    </section>
+
+    <section id="maps" hidden>
+      <p id="noMaps">
+        There are no starred maps yet. Maps you create while logged in are
+        starred automatically, and you can star any other map in its User menu.
+      </p>
+      <table id="mapList">
+        <thead>
+          <tr>
+            <th><span class="visually-hidden">Starred</span></th>
+            <th><span class="visually-hidden">Preview</span></th>
+            <th>Name</th>
+            <th>Created</th>
+            <th>Last modified</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="page-note">
+        <button id="starAllButton" class="page-button">
+          Star all maps opened with this browser</button>
+        <p>
+          Only maps you can edit are included, and also those you opened
+          elsewhere while logged in.
+        </p>
+      </div>
+    </section>
+
+    <section id="account" hidden>
+      <h2>Account</h2>
+      <p>Logged in as <strong id="email"></strong>.</p>
+      <div class="page-buttons">
+        <button id="logOutButton" class="page-button">Log out</button>
+        <button id="changePasswordButton" class="page-button">
+          Change password</button>
+        <button id="deleteAccountButton" class="page-button">
+          Delete account</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

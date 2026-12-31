@@ -159,15 +159,19 @@ class GridImager {
         foreignObjectString, width, height);
   }
 
-  async node2pngDataUrl(node, width, height) {
+  async node2canvas(node, width, height) {
     width += 2 * this.margins_;
     height += 2 * this.margins_;
     const xml = await this.node2xml_(node, width, height);
     const foreignObjectString = await this.xml2foreignObjectString_(xml, true);
     const imageElement = await this.foreignObjectString2imageElement_(
         foreignObjectString, width, height);
-    const canvas = await this.imageElement2canvas_(imageElement, width, height);
-    return await this.canvas2dataUrl_(canvas);
+    return await this.imageElement2canvas_(imageElement, width, height);
+  }
+
+  async node2pngDataUrl(node, width, height) {
+    return await this.canvas2dataUrl_(
+        await this.node2canvas(node, width, height));
   }
 
   async node2blob(node, width, height) {

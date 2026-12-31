@@ -1,205 +1,223 @@
-/*function isLoggedIn() {
-  return state.user && !state.user.isAnonymous;
-}
+// Everything about users: logging in and out, and managing the account.
+//
+// Mipui requires no registration, but the database rules do require a user, so
+// anyone who isn't logged in is signed in as an anonymous user. "Logged in"
+// always means having an actual account.
+//
+// Everything stored about a user is under /users/<uid>/ in the database, and is
+// only accessible to that user:
+// * secrets/<mid>: the secrets of maps that the user can edit. The database
+//   rules rely on it whenever a map is written.
+// * starred/<mid> and minimaps/<mid>: see stars.js.
 
-async function logInOnPageLoad() {
-  const user = await tryToLogInWithExistingCredentials();
-  if (user) {
-    await loginCompleted(user);
-  }
-}
+// Called whenever the user changes, or logs in while remaining the same user.
+let onUserChanged = null;
 
-async function logInOnMapCreation() {
-  if (!isLoggedIn()) {
-    await logInAsAnonymousUser();
-  }
-  await updateUserMapData();
-}
-
-async function updateUserDataAndMaybeSetSecret() {
-  const secret = await updateUserMapData();
-  if (!state.getSecret() && secret) {
-    state.setSecret(secret);
-  }
-}
-
-async function loginCompleted(user) {
-  await changeCurrentUser(user);
-  if (state.getMid()) {
-    await updateUserDataAndMaybeSetSecret();
-  }
-  updateUserMenu();
-}
-
-async function updateUserMapData() {
-  return new Promise((resolve, reject) => {
-    const mapPath = `/users/${state.user.uid}/maps/${state.getMid()}`;
-    firebase.database()
-        .ref(mapPath + '/lastVisit')
-        .set(firebase.database.ServerValue.TIMESTAMP);
-    firebase.database().ref(mapPath + '/secret').once('value').then(data => {
-      let secret = data.val();
-      if (!secret && state.getSecret()) {
-        secret = state.getSecret();
-        firebase.database().ref(mapPath + '/secret').set(secret);
-      }
-      resolve(secret);
-    });
-  });
-}
-
-async function logOut() {
-  await logInAsAnonymousUser();
-}
-
-async function logInAsAnonymousUser() {
-  const user = await createAnonymousUser();
-  loginCompleted(user);
-}
-
-async function tryToLogInWithExistingCredentials() {
-  // TODO
-  return user;
-}
-
-async function changeCurrentUser(newUser) {
-  await copyUserData(state.user, newUser);
-  if (!isLoggedIn() && state.user) {
-    // Moving from anonymous to logged in, so delete anonymous user.
-    await deleteUser(state.user);
-  }
-  state.user = newUser;
-}
-
-async function copyUserData(from, to) {
-  // TODO copy /users/<from.uid>/ to /users/<to.uid>/
-}
-
-function deleteUser(user) {
-  return new Promise((resolve, reject) => {
-    // TODO delete /users/<user.uid>
-    user.delete().then(() => {
-      resolve();
-    });
-  });
-}
-
-async function createAnonymousUser() {
-}
-
-function updateUserMenu() {
-  // TODO
-}
-
-
-
-*/
-
-let firebaseUi = null;
-let uiConfig = null;
-
-function login() {
-  //if (ui.isPendingRedirect()) {
-  firebaseUi.start('.firebaseui-auth-container', uiConfig);
-  //}
-}
-
-function userChanged(user) {
-  state.user = user;
-//  document.getElementById('userStatus').textContent =
-//      /*user.isAnonymous ? 'Logged out' : */user.uid;
-//  if (state.dialog) state.dialog.cancel();
-//  if (state.user == user) return;
-//  if (state.getMid() && !state.getSecret()) {
-//    // Populate secret from the user, if it's there.
-//    const secretPath = `/users/${user.uid}/secrets/${state.getMid()}`;
-//    firebase.database().ref(secretPath).once('value').then(data => {
-//      const secret = data.val();
-//      debug('secret = ' + secret);
-//      if (secret) state.setSecret(secret, false, () => {});
-//    }).catch(err => {
-//      // Do nothing.
-//    });
-//  } else if (state.getMid() && state.getSecret()) {
-//    // Copy the secret into the new user.
-//    state.setSecret(state.getSecret(), true, () => {});
-//  }
-}
-
-function initAuth(callback) {
-  let data = null;
-  // FirebaseUI config.
-  uiConfig = {
-    callbacks: {
-      signInSuccessWithAuthResult: (authResult, redirectUrl) => {
-        userChanged(firebase.auth().currentUser);
-        return false;
-      },
-      signInFailure: error => {
-        // For merge conflicts, the error.code will be
-        // 'firebaseui/anonymous-upgrade-merge-conflict'.
-        if (error.code != 'firebaseui/anonymous-upgrade-merge-conflict') {
-          return Promise.resolve();
-        }
-        // The credential the user tried to sign in with.
-        const cred = error.credential;
-        // If using Firebase Realtime Database. The anonymous user data has to
-        // be copied to the non-anonymous user.
-        const app = firebase.app();
-        // Save anonymous user data first.
-        const anonymousUser = firebase.auth().currentUser;
-        return app.database().ref('users/' + firebase.auth().currentUser.uid)
-            .once('value')
-            .then(snapshot => {
-              data = snapshot.val();
-              debug('saving data:');
-              debug(data);
-              // This will trigger onAuthStateChanged listener which
-              // could trigger a redirect to another page.
-              // Ensure the upgrade flow is not interrupted by that callback
-              // and that this is given enough time to complete before
-              // redirection.
-              return firebase.auth().signInWithCredential(cred);
-            })
-            // Original Anonymous Auth instance now has the new user.
-            //.then(user => app.database().ref('users/' + user.uid).set(data))
-            // Delete anonymous user.
-            .then(() => anonymousUser.delete())
-            .then(() => {
-              // Clear data in case a new user signs in, and the state change
-              // triggers.
-              data = null;
-              // FirebaseUI will reset and the UI cleared when this promise
-              // resolves.
-              // signInSuccessWithAuthResult will not run. Successful sign-in
-              // logic has to be run explicitly.
-              // TODO run logic!
-              userChanged(firebase.auth().currentUser);
-            });
-      },
-    },
-    signInOptions: [
-      firebase.auth.GoogleAuthProvider.PROVIDER_ID,
-      firebase.auth.EmailAuthProvider.PROVIDER_ID,
-      firebaseui.auth.AnonymousAuthProvider.PROVIDER_ID,
-    ],
-    autoUpgradeAnonymousUsers: true,
-    signInFlow: 'popup',
-    tosUrl: () => {
-      window.open('../docs/terms_of_service.html', '_blank');
-    },
-    privacyPolicyUrl: () => {
-      window.open('../docs/privacy_policy.html', '_blank');
-    },
+function initializeFirebaseApp(mode) {
+  const config = mode == 'prod' ? {
+    apiKey: 'AIzaSyA7tcZVmhwYyV4ygmEEuB1RKwgBZZC7HsQ',
+    authDomain: 'mipui-prod.firebaseapp.com',
+    databaseURL: 'https://mipui-prod.firebaseio.com',
+    projectId: 'mipui-prod',
+  } : {
+    apiKey: 'AIzaSyAP7CfYeh9_DWmKqTPI_-etKuhYFggaYy4',
+    authDomain: 'mipui-dev.firebaseapp.com',
+    databaseURL: 'https://mipui-dev.firebaseio.com',
+    projectId: 'mipui-dev',
   };
+  firebase.initializeApp(config);
+  firebase.database.enableLogging(false);
+}
 
-  // Initialize the FirebaseUI Widget using Firebase.
-  firebaseUi = new firebaseui.auth.AuthUI(firebase.auth());
-  if (firebase.auth().currentUser) {
-    userChanged(firebase.auth().currentUser);
+function getAppMode() {
+  return window.location.href.match(/^https?:\/\/(www\.)?mipui.net\/.*/) ?
+    'prod' : 'dev';
+}
+
+// Starts following who the current user is. The callback is called with null if
+// there isn't any, which never happens if createAnonymousUsers is true.
+function initAuth(callback, createAnonymousUsers) {
+  onUserChanged = callback;
+  // This is first called only once Firebase knows whether there's an existing
+  // user from a previous visit. Signing in anonymously any earlier than that
+  // would log out whoever is logged in.
+  // Tokens change when users do, but also when an anonymous user becomes an
+  // account in another tab.
+  firebase.auth().onIdTokenChanged(user => {
+    if (user || !createAnonymousUsers) {
+      onUserChanged(user);
+      return;
+    }
+    firebase.auth().signInAnonymously()
+        .catch(() => setStatus(Status.AUTH_ERROR));
+  });
+}
+
+function isLoggedIn() {
+  return !!state.user && !state.user.isAnonymous;
+}
+
+function getUserEmail() {
+  // The email of an anonymous user that became a Google account is only set in
+  // the provider data.
+  return state.user.email ||
+      state.user.providerData.map(provider => provider.email)
+          .find(email => email) || '';
+}
+
+// The URL of the user's picture, or null. Only Google accounts have one.
+function getUserPhoto() {
+  return state.user.photoURL ||
+      state.user.providerData.map(provider => provider.photoURL)
+          .find(url => url) || null;
+}
+
+// Whether the current user logs in with a password (and not with Google).
+function hasPassword() {
+  return state.user.providerData.some(
+      provider =>
+        provider.providerId == firebase.auth.EmailAuthProvider.PROVIDER_ID);
+}
+
+// If this is a new account then the anonymous user becomes that account, rather
+// than being replaced. This keeps the user ID, and thus everything stored under
+// it. The same goes for createAccount.
+async function logInWithGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt: 'select_account'});
+  const {currentUser} = firebase.auth();
+  // Popups are blocked unless they open immediately, so don't wait for anything
+  // before this.
+  if (!currentUser) {
+    await firebase.auth().signInWithPopup(provider);
     return;
   }
-  firebase.auth().signInAnonymously()
-      .then(userCredential => { userChanged(userCredential.user); callback(); })
-      .catch(() => setStatus(Status.AUTH_ERROR));
+  try {
+    await currentUser.linkWithPopup(provider);
+  } catch (error) {
+    const accountExists = [
+      'auth/credential-already-in-use', 'auth/email-already-in-use',
+    ].includes(error.code);
+    if (!accountExists || !error.credential) throw error;
+    await logInToExistingAccount_(
+        () => firebase.auth().signInWithCredential(error.credential));
+    return;
+  }
+  onUserChanged(firebase.auth().currentUser);
+}
+
+function logInWithPassword(email, password) {
+  return logInToExistingAccount_(
+      () => firebase.auth().signInWithEmailAndPassword(email, password));
+}
+
+async function createAccount(email, password) {
+  const {currentUser} = firebase.auth();
+  if (currentUser) {
+    await currentUser.linkWithCredential(
+        firebase.auth.EmailAuthProvider.credential(email, password));
+  } else {
+    await firebase.auth().createUserWithEmailAndPassword(email, password);
+  }
+  const user = firebase.auth().currentUser;
+  onUserChanged(user);
+  // The account is usable either way, so don't wait for this nor fail.
+  user.sendEmailVerification().catch(error => console.error(error));
+}
+
+// Logging in to an existing account replaces the anonymous user, so copy the
+// secrets it knows into the account. Otherwise the user could lose the ability
+// to edit maps they've just been editing.
+async function logInToExistingAccount_(logIn) {
+  const {currentUser} = firebase.auth();
+  const anonymousUser =
+      currentUser && currentUser.isAnonymous ? currentUser : null;
+  const readSecrets = async uid =>
+    (await firebase.database().ref(`/users/${uid}/secrets`).once('value'))
+        .val() || {};
+  // Must be read now, since it's inaccessible once logged in.
+  const anonymousSecrets =
+      anonymousUser ? await readSecrets(anonymousUser.uid) : {};
+  const {user} = await logIn();
+  if (!anonymousUser) return;
+  if (Object.keys(anonymousSecrets).length > 0) {
+    // What the account already knows takes precedence.
+    const secrets =
+        Object.assign({}, anonymousSecrets, await readSecrets(user.uid));
+    await firebase.database().ref(`/users/${user.uid}/secrets`).update(secrets);
+  }
+  // Nobody can ever use it again. It's harmless if this fails.
+  anonymousUser.delete().catch(error => console.error(error));
+}
+
+function logOut() {
+  return firebase.auth().signOut();
+}
+
+function sendPasswordReset(email) {
+  return firebase.auth().sendPasswordResetEmail(email).catch(error => {
+    // Don't disclose who has an account.
+    if (error.code != 'auth/user-not-found') throw error;
+  });
+}
+
+// Firebase requires a recent log-in for sensitive changes. The password is
+// ignored for users who don't have one.
+function confirmIdentity_(password) {
+  const {currentUser} = firebase.auth();
+  if (!hasPassword()) {
+    return currentUser.reauthenticateWithPopup(
+        new firebase.auth.GoogleAuthProvider());
+  }
+  return currentUser.reauthenticateWithCredential(
+      firebase.auth.EmailAuthProvider.credential(getUserEmail(), password));
+}
+
+async function changePassword(currentPassword, newPassword) {
+  await confirmIdentity_(currentPassword);
+  await firebase.auth().currentUser.updatePassword(newPassword);
+}
+
+// Deletes the account and everything stored about the user. Maps aren't stored
+// under the user, so they remain.
+async function deleteAccount(password) {
+  await confirmIdentity_(password);
+  const {currentUser} = firebase.auth();
+  await firebase.database().ref(`/users/${currentUser.uid}`).remove();
+  await currentUser.delete();
+}
+
+// Returns an explanation of a failed log-in, or null if it's not really an
+// error.
+function getAuthErrorMessage(error) {
+  // Depending on the project's settings, this might be all that Firebase says
+  // about a wrong email or password.
+  if (/INVALID_LOGIN_CREDENTIALS/.test(error.message)) {
+    return 'Wrong email or password.';
+  }
+  switch (error.code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return null;
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-credential':
+      return 'Wrong email or password.';
+    case 'auth/email-already-in-use':
+      return 'There\'s already an account with this email.';
+    case 'auth/invalid-email':
+      return 'This isn\'t a valid email.';
+    case 'auth/weak-password':
+      return 'The password must have at least 6 characters.';
+    case 'auth/user-mismatch':
+      return 'This isn\'t the account you\'re logged in to.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts, try again later.';
+    case 'auth/popup-blocked':
+      return 'The browser blocked the log-in window. Allow it and try again.';
+    case 'auth/network-request-failed':
+      return 'Can\'t connect, check your internet connection.';
+    default:
+      return error.message || 'Something went wrong, try again.';
+  }
 }

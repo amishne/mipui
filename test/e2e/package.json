@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "pretest": "npm --prefix ../../functions run build",
-    "test": "firebase emulators:exec --config ../../firebase.json --project demo-mipui --only auth,database,storage,functions \"mocha --exit --timeout 40000 *_test.js\""
+    "test": "firebase emulators:exec --config ../../firebase.json --project demo-mipui --only auth,database,storage,functions \"mocha --exit --timeout 40000 *_test.js\"",
+    "test:ui": "mocha --parallel --exit --timeout 40000 ui/*_test.js",
+    "test:ui:dom": "mocha --parallel --exit --timeout 40000 --require ./ui/without_canvas.js ui/*_test.js",
+    "update-screenshots": "mocha --parallel --exit --timeout 40000 --require ./ui/update_screenshots.js ui/*_test.js"
   },
   "devDependencies": {
     "firebase": "8.10.1",
