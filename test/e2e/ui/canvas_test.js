@@ -639,10 +639,33 @@ describe('canvas', () => {
           () => JSON.stringify(state.pstate_.content)), before);
     });
 
-    addAppTest('are hidden in phones',
+    addAppTest('can be dragged with a finger in phones',
         Object.assign({}, options, {context: PHONE}), async app => {
-          assert.equal(await getBox(app, 'vertical'), null);
-          assert.equal(await getBox(app, 'horizontal'), null);
+          await app.setZoom(3);
+          const pane = await app.page.locator('.action-pane').boundingBox();
+          const menu = await app.page.locator('#menuContainer').boundingBox();
+          const track = await getBox(app, 'vertical');
+          const bottom = await getBox(app, 'horizontal');
+          assertNear(bottom.y + bottom.height, pane.y);
+          assertNear(track.y + track.height, bottom.y);
+          assertNear(menu.x + menu.width, track.x);
+          for (const [direction, axis] of
+            [['vertical', 'y'], ['horizontal', 'x']]) {
+            const {x, y, width, height} = await getThumb(app, direction);
+            const before = await app.mapRect();
+            const start = {x: x + width / 2, y: y + height / 2};
+            const end = Object.assign({}, start);
+            end[axis] += 30;
+            await app.touch([[start, end]]);
+            await app.settle();
+            assertNear((await getThumb(app, direction))[axis],
+                (axis == 'x' ? x : y) + 30);
+            const after = await app.mapRect();
+            const [edge, otherEdge] =
+                axis == 'x' ? ['left', 'top'] : ['top', 'left'];
+            assert(after[edge] < before[edge] - 30);
+            assertNear(after[otherEdge], before[otherEdge]);
+          }
         });
   });
 

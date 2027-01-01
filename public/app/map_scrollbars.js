@@ -9,6 +9,10 @@ class MapScrollbars {
     this.horizontal_ = this.create_(parent, 'horizontal', 'clientX', 'left');
     this.vertical_ = this.create_(parent, 'vertical', 'clientY', 'top');
     createAndAppendDivWithClass(parent, 'map-scrollbar map-scrollbar-corner');
+    // Their length also depends on what else is on the screen; see ui.css.
+    const observer = new ResizeObserver(() => { this.refresh(); });
+    observer.observe(this.horizontal_.track);
+    observer.observe(this.vertical_.track);
   }
 
   // Should be called whenever the visible part of the map, its size or the size
@@ -17,8 +21,12 @@ class MapScrollbars {
     const {scale} = state.navigation;
     const {mapWidth, mapHeight} = state.theMap;
     const {x, y, width, height} = this.viewport_;
-    this.refreshScrollbar_(this.horizontal_, x, mapWidth * scale, width);
-    this.refreshScrollbar_(this.vertical_, y, mapHeight * scale, height);
+    const trackWidth = this.horizontal_.track.offsetWidth;
+    const trackHeight = this.vertical_.track.offsetHeight;
+    this.refreshScrollbar_(
+        this.horizontal_, x, mapWidth * scale, width, trackWidth);
+    this.refreshScrollbar_(
+        this.vertical_, y, mapHeight * scale, height, trackHeight);
     this.horizontal_.thumb.style.width = `${this.horizontal_.thumbLength}px`;
     this.horizontal_.thumb.style.left = `${this.horizontal_.thumbStart}px`;
     this.vertical_.thumb.style.height = `${this.vertical_.thumbLength}px`;
@@ -27,9 +35,7 @@ class MapScrollbars {
 
   // Position is between 0 and range, like in MapViewport. An entire screen is
   // visible in addition to that range.
-  refreshScrollbar_(scrollbar, position, range, screenLength) {
-    // The corner belongs to neither of them. Same as in ui.css.
-    const trackLength = Math.max(0, screenLength - 15);
+  refreshScrollbar_(scrollbar, position, range, screenLength, trackLength) {
     const minThumbLength = 30;
     scrollbar.range = range;
     scrollbar.thumbLength = Math.min(trackLength, Math.max(
@@ -44,11 +50,16 @@ class MapScrollbars {
         parent, `map-scrollbar map-scrollbar-${direction}`);
     const thumb = createAndAppendDivWithClass(track, 'map-scrollbar-thumb');
     const scrollbar =
-        {thumb, range: 0, thumbLength: 0, freeLength: 0, thumbStart: 0};
+        {track, thumb, range: 0, thumbLength: 0, freeLength: 0, thumbStart: 0};
     // Where the thumb is being held, in pixels from its start.
     let grabbedAt = null;
-    const getPointerPosition = event =>
-      event[pointerField] - track.getBoundingClientRect()[edge];
+    // In mobile mode the entire app is scaled, so a pixel of the track isn't a
+    // pixel of the screen.
+    const getPointerPosition = event => {
+      const rect = track.getBoundingClientRect();
+      const appScale = rect.width / track.offsetWidth;
+      return (event[pointerField] - rect[edge]) / appScale;
+    };
     const drag = event => {
       if (scrollbar.freeLength <= 0) return;
       const position = (getPointerPosition(event) - grabbedAt) *
