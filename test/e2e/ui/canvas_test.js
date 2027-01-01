@@ -1004,6 +1004,11 @@ describe('canvas', () => {
     it('creates minimaps that look like the map', async () => {
       const app = await App.open({map: {base: FEATURE_MAP}, useCanvas: true});
       const minimap = await app.page.evaluate(() => renderMinimap());
+      // They never show what's hidden from others, unlike the map.
+      await app.page.evaluate(() => {
+        document.getElementById('theMap').classList.remove('editor-view');
+      });
+      await app.settle();
       const screenshot = await app.takeScreenshot();
       const expected = await app.page.evaluate(async url => {
         const image = new Image();

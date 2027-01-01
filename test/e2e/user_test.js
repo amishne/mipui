@@ -33,6 +33,77 @@ describe('users', () => {
     return {email, client, uid: await client.uid()};
   }
 
+  // Opens a map using its read-only URL, in another tab of the same user.
+  async function openForViewing(client, mid) {
+    const viewer = await mipui.openTab(client, `app/index.html?mid=${mid}`);
+    await waitFor('loaded', () => viewer.lastOpNum());
+    return viewer;
+  }
+
+  describe('the same map open for editing and for viewing', () => {
+    // Whether the map can be edited, both according to the state and according
+    // to what's shown.
+    const canEdit = client => client.page.evaluate(() => {
+      const isEditor =
+          document.getElementById('theMap').classList.contains('editor-view');
+      if (isEditor == !!state.isReadOnly()) throw new Error('Inconsistent');
+      return isEditor;
+    });
+
+    it('only depends on the URL, even though the user knows the secret',
+        async () => {
+          const {client, uid} = await createAccount();
+          const {mid, secret} = await createMap(client);
+          const viewer = await openForViewing(client, mid);
+          const check = async key => {
+            assert(await canEdit(client));
+            assert(!(await canEdit(viewer)));
+            await client.addWall(...key.split(','));
+            await client.waitUntilSaved();
+            await viewer.waitForWalls(key);
+          };
+          await check('2,2');
+          await viewer.reload();
+          await waitFor('loaded', () => viewer.lastOpNum());
+          await check('3,3');
+          await client.reload();
+          await waitFor('loaded', () => client.lastOpNum());
+          await check('4,4');
+          assert.equal(await read(`users/${uid}/secrets/${mid}`), secret);
+
+          // Logging out applies to both.
+          await viewer.page.evaluate(() => logOut());
+          await waitFor('same anonymous user', async () => {
+            const uids = [await client.uid(), await viewer.uid()];
+            return uids[0] != uid && uids[0] == uids[1];
+          });
+          await check('5,5');
+        });
+
+    it('nothing in the menus changes the map when viewing', async () => {
+      const {client} = await createAccount();
+      const {mid} = await createMap(client);
+      const viewer = await openForViewing(client, mid);
+      const inputs =
+          ['#mapTitle input', '#mapLongDesc textarea', '#mapTheme select'];
+      const isDisabled = ({page}, selector) =>
+        page.$eval(selector, element => element.disabled);
+      for (const selector of inputs) {
+        assert(await isDisabled(viewer, selector), selector);
+        assert(!(await isDisabled(client, selector)), selector);
+      }
+
+      // Forking creates a map that can be edited.
+      await viewer.page.evaluate(
+          () => new Promise(resolve => state.opCenter.fork(resolve)));
+      assert.notEqual(await viewer.mid(), mid);
+      assert(await canEdit(viewer));
+      for (const selector of inputs) {
+        assert(!(await isDisabled(viewer, selector)), selector);
+      }
+    });
+  });
+
   describe('accounts', () => {
     it('stay logged in when the page is reloaded', async () => {
       const {client, uid, email} = await createAccount();
@@ -235,7 +306,7 @@ describe('users', () => {
     for (const [test, params] of [
       [' in a canvas', '&canvas=yes'], [' without a canvas', '&canvas=no'],
     ]) {
-      it(`minimaps show the map as it appears to the user${test}`, async () => {
+      it(`minimaps never show what is hidden${test}`, async () => {
         const cover = (client, key) => client.page.evaluate(key => {
           state.theMap.cells.get(key).setLayerContent(ct.mask, {
             [ck.kind]: ct.mask.hidden.id,
@@ -290,7 +361,8 @@ describe('users', () => {
         await waitForStar(uid, mid, star => star.starredAt);
 
         assert(!isHidden(await getColor(author, '2,2')));
-        assert(!isHidden(await getColor(author, '6,6')));
+        // Even to those who can see it in the map itself.
+        assert(isHidden(await getColor(author, '6,6')));
         assert(!isHidden(await getColor(viewer, '2,2')));
         assert(isHidden(await getColor(viewer, '6,6')));
         assert.notDeepEqual(
@@ -418,6 +490,8 @@ describe('users', () => {
       rows.map(row => ({
         name: row.querySelector('.map-name').textContent,
         url: row.querySelector('.map-name').href,
+        links: Array.from(row.querySelectorAll('.map-links a'),
+            link => `${link.textContent} ${new URL(link.href).search}`),
         text: row.textContent,
       })));
     const waitForRows = (page, condition) =>
@@ -456,7 +530,13 @@ describe('users', () => {
       assert(first.url.endsWith(`?mid=${mid}&secret=${secret}`), first.url);
       assert.equal(second.name, 'Cold map');
       assert(second.url.endsWith('?mid=mCold'));
-      assert(/read-only.*Deep down.*2001.*2004/.test(second.text), second.text);
+      assert(/Deep down.*2001.*2004/.test(second.text), second.text);
+      // Maps can only be opened for editing by those who know the secret.
+      assert.deepEqual(first.links, [
+        `Open read-only ?mid=${mid}`,
+        `Open editable ?mid=${mid}&secret=${secret}`,
+      ]);
+      assert.deepEqual(second.links, ['Open read-only ?mid=mCold']);
       // The list notices changes made by others.
       const other = await open({mid, secret});
       await other.setTitle('Changed');

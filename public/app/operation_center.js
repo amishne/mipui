@@ -463,9 +463,14 @@ class OperationCenter {
       .forEach(element => {
         element.classList[secret ? 'remove' : 'add']('disabled-menu-item');
       });
-    Array.from(document.querySelector('.disabled-in-read-only-mode textarea'))
+    // These react by themselves, unlike the rest of the menu. The user might
+    // know the secret even though this is a read-only view, in which case the
+    // server would have accepted the changes.
+    Array.from(document.querySelectorAll(
+        ['input', 'textarea', 'select']
+          .map(tag => `.disabled-in-read-only-mode ${tag}`).join()))
       .forEach(element => {
-        element.readonly = !secret;
+        element.disabled = !secret;
       });
 
     this.startListening_();

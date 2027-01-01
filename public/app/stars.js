@@ -7,7 +7,7 @@
 //
 // A minimap of each is stored separately under /users/<uid>/minimaps/<mid>, so
 // that it's only downloaded when it's shown. It's only accessible to the user
-// that created it, and shows the map as that user sees it.
+// that created it, and always shows the map as it appears when it's read-only.
 
 function getStarredRef(mid) {
   return firebase.database().ref(
