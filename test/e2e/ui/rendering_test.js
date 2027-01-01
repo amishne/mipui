@@ -23,6 +23,25 @@ const ZOOMS_WITH_LINES = {
   'Cross Hatch (gridless)': [0.2, 0.5],
 };
 
+// Without a canvas, parts of pits are above each other in the order in which they
+// were created, which makes one of the corners slightly uneven. It's only
+// visible when magnified, and in themes with enough contrast.
+const ZOOMS_WITH_UNEVEN_PITS = {
+  'Graph Paper (single)': [6],
+  'Old School': [6],
+};
+
+function getKnownDifference(name, zoom) {
+  if (shouldUseCanvas()) return null;
+  if ((ZOOMS_WITH_LINES[name] || []).includes(zoom)) {
+    return 'no lines between cells';
+  }
+  if ((ZOOMS_WITH_UNEVEN_PITS[name] || []).includes(zoom)) {
+    return 'no uneven corners of pits';
+  }
+  return null;
+}
+
 describe('rendering', () => {
   setUp();
 
@@ -38,9 +57,9 @@ describe('rendering', () => {
           await assertScreenshot(`rendering/${fileName}_x${zoom}`,
               await app.takeScreenshot(zoom), zoom);
         };
-        if (!shouldUseCanvas() &&
-            (ZOOMS_WITH_LINES[name] || []).includes(zoom)) {
-          addKnownDifference(`zoom x${zoom}`, 'no lines between cells',
+        const difference = getKnownDifference(name, zoom);
+        if (difference) {
+          addKnownDifference(`zoom x${zoom}`, difference,
               () => runAppTest(null, {map}, callback));
         } else {
           addAppTest(`zoom x${zoom}`, {map}, callback);

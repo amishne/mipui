@@ -25,7 +25,8 @@ npx mocha --exit --timeout 20000 ui/wall_tools_test.js -g ellipse
 | `wall_combinations_test.js` | Walls that are drawn on top of other walls |
 | `game_icons_test.js` | The collection of token images, and that it still has everything that existing maps use |
 | `phone_test.js` | Using tools with a phone |
-| `canvas_test.js` | The screen looks the same with and without a canvas |
+| `comparison_test.js` | Every kind of content looks the same with and without a canvas |
+| `canvas_test.js` | The rest of what's different with a canvas: zooming, scrolling, sizes of screens and touch |
 
 ## Screenshots
 
@@ -61,8 +62,27 @@ using the same screenshots:
 npm run test:ui:dom
 ```
 
-Run both, as long as DOM elements can still be used. `canvas_test.js` always
-runs with both, and compares what's on the screen.
+Run both, as long as DOM elements can still be used. `comparison_test.js` and
+`canvas_test.js` always run with both, and compare what's on the screen.
+
+### Comparing to DOM elements
+
+The stored screenshots are of the canvas, so they can't tell whether it was
+right to begin with. `comparison_test.js` takes screenshots of the page with and
+without a canvas, and DOM elements are always what's right. Nothing is stored,
+so there's nothing to update.
+
+Its maps are created by `comparison_maps.js` from the definitions in
+`content.js`, so new kinds of content are tested automatically. They have all of
+them in different sizes and directions, in every theme, and also while they're
+highlighted or changed. Some maps are random, but always the same. When finding
+something that looks different, add it to one of these maps.
+
+What's allowed to be different is in `AREA_TOLERANCE` in `helpers.js`. It's for
+each small area rather than for the entire image, since otherwise a letter in
+the wrong place is too small to matter. Don't increase it for a failing test.
+
+If DOM elements are ever removed, store the screenshots of DOM elements first.
 
 Browsers draw smoothed edges and shrunk pictures a bit differently in a canvas,
 so comparing it to DOM elements allows slightly larger differences, mainly when

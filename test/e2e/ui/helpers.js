@@ -439,6 +439,114 @@ async function compareImagesInPage({urls, colorTolerance}) {
   return {count, total: width * height, difference: canvas.toDataURL()};
 }
 
+// Runs in the page. Finds the small area with the most pixels that are
+// different, and returns how many there are and where it is. A pixel only counts
+// if its color isn't between the colors around the same pixel of the other
+// image. That ignores how edges are smoothed, and anything that moved by less
+// than a pixel, but not larger movements.
+async function findLargestDifferenceInPage({
+  urls, colorTolerance, areaSize, maxCount,
+}) {
+  const [data1, data2] = await Promise.all(urls.map(async url => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height);
+  }));
+  const {width, height} = data1;
+  if (width != data2.width || height != data2.height) {
+    throw new Error(`The sizes are different: ${width}x${height} and ` +
+        `${data2.width}x${data2.height}`);
+  }
+  const isOutOfRange = (from, to, x, y) => {
+    const i = (y * width + x) * 4;
+    for (let channel = i; channel < i + 4; channel++) {
+      const value = from[channel];
+      if (Math.abs(value - to[channel]) <= colorTolerance) continue;
+      let min = 255;
+      let max = 0;
+      for (let nearY = Math.max(0, y - 1);
+        nearY <= Math.min(height - 1, y + 1); nearY++) {
+        for (let nearX = Math.max(0, x - 1);
+          nearX <= Math.min(width - 1, x + 1); nearX++) {
+          const near = to[channel + ((nearY - y) * width + nearX - x) * 4];
+          min = Math.min(min, near);
+          max = Math.max(max, near);
+        }
+      }
+      if (value < min - colorTolerance || value > max + colorTolerance) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const isDifferent = new Uint8Array(width * height);
+  // How many there are above and to the left of each pixel.
+  const sums = new Uint32Array((width + 1) * (height + 1));
+  const sumAt = (x, y) => sums[y * (width + 1) + x];
+  const result = {count: 0, x: 0, y: 0};
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (isOutOfRange(data1.data, data2.data, x, y) ||
+          isOutOfRange(data2.data, data1.data, x, y)) {
+        isDifferent[i] = 1;
+      }
+      sums[(y + 1) * (width + 1) + x + 1] = isDifferent[i] +
+          sumAt(x, y + 1) + sumAt(x + 1, y) - sumAt(x, y);
+      const left = Math.max(0, x + 1 - areaSize);
+      const top = Math.max(0, y + 1 - areaSize);
+      const count = sumAt(x + 1, y + 1) - sumAt(left, y + 1) -
+          sumAt(x + 1, top) + sumAt(left, top);
+      if (count > result.count) Object.assign(result, {count, x: left, y: top});
+    }
+  }
+  if (result.count <= maxCount) return result;
+  // The first image, with what's different in red.
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  for (let i = 0; i < isDifferent.length; i++) {
+    data1.data.set(isDifferent[i] ? [255, 0, 0, 255] : [60], i * 4 +
+        (isDifferent[i] ? 0 : 3));
+  }
+  canvas.getContext('2d').putImageData(data1, 0, 0);
+  return Object.assign(result, {difference: canvas.toDataURL()});
+}
+
+// How different a small area of a canvas may be from the same elements. Unlike
+// the other tolerances, this doesn't depend on the size of the image, so small
+// things can't be missed.
+const AREA_TOLERANCE = {
+  // The difference between colors that is ignored, out of 255.
+  colorTolerance: 24,
+  // The width and the height of each area, in pixels.
+  areaSize: 12,
+  // How many of its pixels may have a larger difference than that. There are
+  // never more than two when everything is right.
+  maxCount: 4,
+};
+
+// Fails if there's any small area that's different. The name is of the files
+// that are created in that case.
+async function assertSimilarEverywhere(name, expected, actual) {
+  if (expected == actual) return;
+  const {count, x, y, difference} = await comparisonPage.evaluate(
+      findLargestDifferenceInPage,
+      Object.assign({urls: [expected, actual]}, AREA_TOLERANCE));
+  if (!difference) return;
+  const output = path.join(OUTPUT, name);
+  fs.mkdirSync(path.dirname(output), {recursive: true});
+  fs.writeFileSync(`${output}.expected.png`, toBuffer(expected));
+  fs.writeFileSync(`${output}.actual.png`, toBuffer(actual));
+  fs.writeFileSync(`${output}.difference.png`, toBuffer(difference));
+  assert.fail(`${count} pixels are different around ${x},${y}. ` +
+      `See ${output}.*.png`);
+}
+
 const toBuffer = url => Buffer.from(url.split(',')[1], 'base64');
 
 // Returns null if the images are similar enough, or otherwise what's different.
@@ -476,7 +584,13 @@ async function assertScreenshot(name, url, zoom = 1) {
   }
   const expected = `data:image/png;base64,${fs.readFileSync(file, 'base64')}`;
   const result = await compareImages(expected, url, tolerance);
-  if (!result) return;
+  if (!result) {
+    // Small things can have less pixels than that.
+    if (!shouldUseCanvas() && zoom >= 1) {
+      await assertSimilarEverywhere(name, expected, url);
+    }
+    return;
+  }
   fs.writeFileSync(`${output}.expected.png`, toBuffer(expected));
   fs.writeFileSync(`${output}.actual.png`, toBuffer(url));
   if (result.difference) {
@@ -942,6 +1056,6 @@ function addToolTest(name, options, callback, bug) {
 
 module.exports = {
   App, FONT_FACE, PHONE, TOUCH_LAPTOP, addAppTest, addKnownDifference,
-  addToolTest, assertScreenshot, compareImages, createState, describeState,
+  addToolTest, assertScreenshot, assertSimilarEverywhere, compareImages, createState, describeState,
   emptyWalls, getCanvasTolerance, runAppTest, setUp, shouldUpdateScreenshots, shouldUseCanvas, themes, wait,
 };
