@@ -47,6 +47,20 @@ themes, and must not use these. */
   --ui-good: #6fce78;
   --ui-unstable: #f2b632;
   --ui-bad: #ff6a5c;
+  --map-scrollbar-size: 15px;
+  --map-scrollbar-bottom: 0px;
+}
+
+/* Large enough for fingers. In portrait the entire app is already scaled, see
+switchToMobileMode(). */
+@media (any-hover: none) and (orientation: landscape) {
+  :root { --map-scrollbar-size: 24px; }
+}
+
+/* Above the action pane, which only exists on touch devices. Its 80px are
+shorter here because the app is scaled. */
+body:has(> .action-pane) {
+  --map-scrollbar-bottom: 50px;
 }
 
 body {
@@ -66,7 +80,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(100% - 15px);
+  width: calc(100% - var(--map-scrollbar-size));
   max-height: 75%;
   overflow-x: auto;
   z-index: 3;
@@ -120,9 +134,46 @@ changed the styles that are read from the elements inside of them. */
   touch-action: none;
 }
 
-/* There are no scrollbars next to the menu. */
-.canvas-rendering-app #menuContainer {
+/* See map_scrollbars.js. */
+.map-scrollbar {
+  position: absolute;
+  right: 0;
+  bottom: var(--map-scrollbar-bottom);
+  width: var(--map-scrollbar-size);
+  height: var(--map-scrollbar-size);
+  z-index: 1;
+  background-color: var(--ui-field);
+  touch-action: none;
+  user-select: none;
+}
+
+.map-scrollbar-horizontal {
+  right: var(--map-scrollbar-size);
+  width: calc(100% - var(--map-scrollbar-size));
+}
+
+.map-scrollbar-vertical {
+  bottom: calc(var(--map-scrollbar-bottom) + var(--map-scrollbar-size));
+  height: calc(
+      100% - var(--map-scrollbar-bottom) - var(--map-scrollbar-size));
+}
+
+.map-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
   width: 100%;
+  height: 100%;
+  /* The track is visible around it, but it can be dragged from there too. */
+  border: 3px solid transparent;
+  border-radius: 7px;
+  background-color: var(--ui-button);
+  background-clip: padding-box;
+}
+
+.map-scrollbar-thumb:hover, .map-scrollbar-dragged > .map-scrollbar-thumb {
+  background-color: var(--ui-button-border-hover);
 }
 
 .canvas-rendering-container #mapFrame {
@@ -157,7 +208,6 @@ changed the styles that are read from the elements inside of them. */
 
 @media screen and (any-hover: none) {
   #mapContainer { overflow: auto; }
-  #menuContainer { width: 100%; }
 }
 
 @media (any-hover: none) {

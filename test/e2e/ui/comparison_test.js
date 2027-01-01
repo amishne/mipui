@@ -47,7 +47,7 @@ class Comparison {
         comparison.apps.push(app);
         // Only leaves the map itself.
         await app.page.addStyleTag({content: `
-            #menuContainer, .map-resize-button, .status-bar
+            #menuContainer, .map-resize-button, .status-bar, .map-scrollbar
             { visibility: hidden !important; }`});
       }
     } catch (error) {

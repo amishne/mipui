@@ -17,12 +17,13 @@ const HIGH_DPI_PHONE = Object.assign({}, PHONE, {
   viewport: {width: 411, height: 731}, deviceScaleFactor: 2.625,
 });
 
-// A picture of the screen, without what disappears by itself. The menu only
-// leaves place for a scrollbar when there's no canvas.
+// A picture of the screen, without what disappears by itself. Headless browsers
+// don't show their own scrollbars, so there's nothing to compare ours to.
 async function takeScreenScreenshot(app) {
   await app.page.addStyleTag({content: `
-    .map-resize-button, .status-bar { visibility: hidden !important; }
-    #menuContainer { width: 100% !important; }`});
+    .map-resize-button, .status-bar, .map-scrollbar {
+      visibility: hidden !important;
+    }`});
   await app.settle();
   const image = await app.page.screenshot();
   return `data:image/png;base64,${image.toString('base64')}`;
@@ -121,7 +122,7 @@ async function assertScreenIsCorrect(options, ...steps) {
     // Whatever isn't the map itself.
     await app.page.addStyleTag({content: `
         #menuContainer, .map-resize-button, .status-bar, .action-pane,
-        .mobile-cursor { visibility: hidden !important; }`});
+        .mobile-cursor, .map-scrollbar { visibility: hidden !important; }`});
     for (let i = 0; i < steps.length; i++) {
       await steps[i](app);
       await app.settle();
@@ -536,11 +537,137 @@ describe('canvas', () => {
         assert(Math.abs(right - 500) <= 1 && Math.abs(bottom - 400) <= 1);
       });
 
-  addAppTest('the menu has the width of the screen',
-      {useCanvas: true}, async app => {
-        const {width} = await app.page.locator('#menuContainer').boundingBox();
-        assert.equal(width, 1000);
+  describe('scrollbars', () => {
+    const options = {
+      map: {base: FEATURE_MAP}, context: {}, useCanvas: true,
+    };
+    const getBox = (app, selector) =>
+      app.page.locator(`.map-scrollbar-${selector}`).boundingBox();
+    const getThumb = (app, direction) =>
+      getBox(app, `${direction} .map-scrollbar-thumb`);
+    const getCenter = app => app.mapPointAt({x: 500, y: 400});
+    const assertNear = (actual, expected, tolerance = 1) =>
+      assert(Math.abs(actual - expected) <= tolerance,
+          `${actual} should have been ${expected}`);
+
+    addAppTest('are next to the menu', options, async app => {
+      const menu = await app.page.locator('#menuContainer').boundingBox();
+      assert.equal(menu.width, 985);
+      assert.deepStrictEqual(await getBox(app, 'vertical'),
+          {x: 985, y: 0, width: 15, height: 785});
+      assert.deepStrictEqual(await getBox(app, 'horizontal'),
+          {x: 0, y: 785, width: 985, height: 15});
+    });
+
+    addAppTest('show which part is visible', options, async app => {
+      await app.setZoom(3);
+      const {mapWidth, mapHeight} = await app.page.evaluate(() => {
+        const {mapWidth, mapHeight} = state.theMap;
+        return {mapWidth, mapHeight};
       });
+      const assertAt = async (ratioX, ratioY) => {
+        const {x, width} = await getThumb(app, 'horizontal');
+        const {y, height} = await getThumb(app, 'vertical');
+        assertNear(width, 985 * 1000 / (1000 + 3 * mapWidth));
+        assertNear(height, 785 * 800 / (800 + 3 * mapHeight));
+        assertNear(x, (985 - width) * ratioX);
+        assertNear(y, (785 - height) * ratioY);
+      };
+      await assertAt(0.5, 0.5);
+      await scrollBy(1e5, 1e5)(app);
+      await assertAt(1, 1);
+      await scrollBy(-1e5, -1e5)(app);
+      await assertAt(0, 0);
+      const before = await getThumb(app, 'horizontal');
+      await app.setZoom(1);
+      assert((await getThumb(app, 'horizontal')).width > before.width);
+    });
+
+    for (const direction of ['horizontal', 'vertical']) {
+      const axis = direction == 'horizontal' ? 'x' : 'y';
+      const otherAxis = direction == 'horizontal' ? 'y' : 'x';
+
+      addAppTest(`move the map when dragged, ${direction}`, options,
+          async app => {
+            await app.setZoom(3);
+            const {mouse} = app.page;
+            const thumb = await getThumb(app, direction);
+            const center = await getCenter(app);
+            const start = {
+              x: thumb.x + thumb.width / 2, y: thumb.y + thumb.height / 2,
+            };
+            await mouse.move(start.x, start.y);
+            await mouse.down();
+            // It continues also when the mouse is no longer above it.
+            const end = {[axis]: start[axis] + 40, [otherAxis]: 300};
+            await mouse.move(end.x, end.y, {steps: 4});
+            await app.settle();
+            const moved = await getThumb(app, direction);
+            assertNear(moved[axis], thumb[axis] + 40);
+            const newCenter = await getCenter(app);
+            assert(newCenter[axis] > center[axis] + 10);
+            assertNear(newCenter[otherAxis], center[otherAxis]);
+            await mouse.up();
+            await mouse.move(end.x + 50, end.y + 50);
+            assert.deepStrictEqual(await getCenter(app), newCenter);
+          });
+
+      addAppTest(`jump to where they're clicked, ${direction}`, options,
+          async app => {
+            await app.setZoom(6);
+            const track = await getBox(app, direction);
+            const point = {
+              x: track.x + track.width - 4, y: track.y + track.height - 4,
+            };
+            await app.page.mouse.click(point.x, point.y);
+            await app.settle();
+            const mapSize = await app.page.evaluate(axis =>
+              state.theMap[axis == 'x' ? 'mapWidth' : 'mapHeight'], axis);
+            assertNear((await getCenter(app))[axis], mapSize);
+          });
+    }
+
+    addAppTest('do not draw on the map', options, async app => {
+      const before = await app.page.evaluate(
+          () => JSON.stringify(state.pstate_.content));
+      const {x, y} = await getThumb(app, 'vertical');
+      await app.page.mouse.move(x + 7, y + 20);
+      await app.page.mouse.down();
+      await app.page.mouse.move(600, 400, {steps: 5});
+      await app.page.mouse.up();
+      assert.equal(await app.page.evaluate(
+          () => JSON.stringify(state.pstate_.content)), before);
+    });
+
+    addAppTest('can be dragged with a finger in phones',
+        Object.assign({}, options, {context: PHONE}), async app => {
+          await app.setZoom(3);
+          const pane = await app.page.locator('.action-pane').boundingBox();
+          const menu = await app.page.locator('#menuContainer').boundingBox();
+          const track = await getBox(app, 'vertical');
+          const bottom = await getBox(app, 'horizontal');
+          assertNear(bottom.y + bottom.height, pane.y);
+          assertNear(track.y + track.height, bottom.y);
+          assertNear(menu.x + menu.width, track.x);
+          for (const [direction, axis] of
+            [['vertical', 'y'], ['horizontal', 'x']]) {
+            const {x, y, width, height} = await getThumb(app, direction);
+            const before = await app.mapRect();
+            const start = {x: x + width / 2, y: y + height / 2};
+            const end = Object.assign({}, start);
+            end[axis] += 30;
+            await app.touch([[start, end]]);
+            await app.settle();
+            assertNear((await getThumb(app, direction))[axis],
+                (axis == 'x' ? x : y) + 30);
+            const after = await app.mapRect();
+            const [edge, otherEdge] =
+                axis == 'x' ? ['left', 'top'] : ['top', 'left'];
+            assert(after[edge] < before[edge] - 30);
+            assertNear(after[otherEdge], before[otherEdge]);
+          }
+        });
+  });
 
   describe('tools', () => {
     // The key of the cell in each of many points of the screen, according to
@@ -585,6 +712,9 @@ describe('canvas', () => {
           const app = await App.open({
             map: {base: FEATURE_MAP}, context, useCanvas,
           });
+          // There are no cells under them.
+          await app.page.addStyleTag({content: `
+              .map-scrollbar { visibility: hidden !important; }`});
           results.push([]);
           for (const zoom of ZOOM_LEVELS) {
             await app.setZoom(zoom);

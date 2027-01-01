@@ -25,7 +25,6 @@ class CanvasRenderer {
     const mapElement = document.getElementById('theMap');
     mapElement.classList.add('canvas-rendering');
     mapContainer.classList.add('canvas-rendering-container');
-    mapContainer.parentElement.classList.add('canvas-rendering-app');
 
     // What's on the screen, and what's going to replace it once complete, if
     // anything. The spare one is to not create them again each time.
