@@ -7,7 +7,7 @@
 //
 // A minimap of each is stored separately under /users/<uid>/minimaps/<mid>, so
 // that it's only downloaded when it's shown. It's only accessible to the user
-// that created it, and shows the map as that user sees it.
+// that created it, and always shows the map as it appears when it's read-only.
 
 function getStarredRef(mid) {
   return firebase.database().ref(
@@ -232,15 +232,6 @@ class CurrentMapStar {
     }, 3000);
   }
 
-  // Whether this is a read-only view of a map that the user can also edit. The
-  // list links to where it's edited, so its minimap should come from there.
-  // Otherwise, having both open would keep replacing one with the other.
-  async isAlsoEditableElsewhere_() {
-    if (!state.isReadOnly()) return false;
-    const path = `/users/${state.user.uid}/secrets/${state.getMid()}`;
-    return (await firebase.database().ref(path).once('value')).exists();
-  }
-
   async updateMinimap_() {
     if (!this.minimapIsOld_ || this.isRenderingMinimap_ ||
         !this.isMapLoaded_()) {
@@ -250,7 +241,6 @@ class CurrentMapStar {
     this.isRenderingMinimap_ = true;
     this.minimapIsOld_ = false;
     try {
-      if (await this.isAlsoEditableElsewhere_()) return;
       const minimap = await renderMinimap();
       // It might have been unstarred, or replaced by another map, meanwhile.
       if (!this.star_ || this.ref_ != ref) return;

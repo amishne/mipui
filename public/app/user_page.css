@@ -186,11 +186,19 @@ a {
   line-height: 17px;
 }
 
-.map-read-only {
-  white-space: nowrap;
-  margin-left: 8px;
-  color: var(--ui-text-muted);
+.map-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin-top: 2px;
   font-size: 13px;
+  line-height: 17px;
+}
+
+/* Large enough to be tapped. */
+.map-links a {
+  padding: 6px 0;
+  white-space: nowrap;
 }
 
 /* Large enough to be tapped, without making the row any taller. */

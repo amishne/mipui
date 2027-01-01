@@ -306,7 +306,7 @@ describe('users', () => {
     for (const [test, params] of [
       [' in a canvas', '&canvas=yes'], [' without a canvas', '&canvas=no'],
     ]) {
-      it(`minimaps show the map as it appears to the user${test}`, async () => {
+      it(`minimaps never show what is hidden${test}`, async () => {
         const cover = (client, key) => client.page.evaluate(key => {
           state.theMap.cells.get(key).setLayerContent(ct.mask, {
             [ck.kind]: ct.mask.hidden.id,
@@ -361,7 +361,8 @@ describe('users', () => {
         await waitForStar(uid, mid, star => star.starredAt);
 
         assert(!isHidden(await getColor(author, '2,2')));
-        assert(!isHidden(await getColor(author, '6,6')));
+        // Even to those who can see it in the map itself.
+        assert(isHidden(await getColor(author, '6,6')));
         assert(!isHidden(await getColor(viewer, '2,2')));
         assert(isHidden(await getColor(viewer, '6,6')));
         assert.notDeepEqual(
@@ -373,32 +374,6 @@ describe('users', () => {
             async () => !(await read(`users/${uid}/minimaps/${mid}`)));
       });
     }
-
-    it('minimaps show what is hidden if the map is also open for viewing',
-        async () => {
-          const {client, uid} = await createAccount();
-          const {mid} = await createMap(client);
-          await waitForStar(uid, mid, star => star.minimapAt);
-          const viewer = await openForViewing(client, mid);
-          const counts = [];
-          for (const {page} of [client, viewer]) {
-            await page.evaluate(() => {
-              window.minimapCount = 0;
-              const original = saveMinimap;
-              saveMinimap = (...args) => {
-                window.minimapCount++;
-                return original(...args);
-              };
-            });
-          }
-          await client.addWall(3, 3);
-          await viewer.waitForWalls('3,3');
-          await wait(5000);
-          for (const {page} of [client, viewer]) {
-            counts.push(await page.evaluate(() => window.minimapCount));
-          }
-          assert.deepEqual(counts, [1, 0]);
-        });
 
     it('nothing is starred while logged out', async () => {
       const client = await open();
@@ -515,6 +490,8 @@ describe('users', () => {
       rows.map(row => ({
         name: row.querySelector('.map-name').textContent,
         url: row.querySelector('.map-name').href,
+        links: Array.from(row.querySelectorAll('.map-links a'),
+            link => `${link.textContent} ${new URL(link.href).search}`),
         text: row.textContent,
       })));
     const waitForRows = (page, condition) =>
@@ -553,7 +530,13 @@ describe('users', () => {
       assert(first.url.endsWith(`?mid=${mid}&secret=${secret}`), first.url);
       assert.equal(second.name, 'Cold map');
       assert(second.url.endsWith('?mid=mCold'));
-      assert(/read-only.*Deep down.*2001.*2004/.test(second.text), second.text);
+      assert(/Deep down.*2001.*2004/.test(second.text), second.text);
+      // Maps can only be opened for editing by those who know the secret.
+      assert.deepEqual(first.links, [
+        `Open read-only ?mid=${mid}`,
+        `Open editable ?mid=${mid}&secret=${secret}`,
+      ]);
+      assert.deepEqual(second.links, ['Open read-only ?mid=mCold']);
       // The list notices changes made by others.
       const other = await open({mid, secret});
       await other.setTitle('Changed');
