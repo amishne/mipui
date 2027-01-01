@@ -59,10 +59,12 @@ class Tile {
     return this.imageIsValid_ && this.imageElement_.complete;
   }
 
-  // Returns something that can be drawn to a canvas to show this tile, and its
-  // location in the map. Creates an image using the given imager if required.
-  async getImage(imager) {
-    if (this.hasValidImage()) {
+  // Returns something that can be drawn to a canvas to show this tile as it
+  // appears to users who can't edit the map, and its location in the map.
+  // Creates an image using the given imager if required.
+  async getReadOnlyImage(imager) {
+    // The existing image shows the tile as it appears to the current user.
+    if (state.isReadOnly() && this.hasValidImage()) {
       return {
         image: this.imageElement_,
         left: this.left + this.imageElement_.offsetLeft,
@@ -71,10 +73,11 @@ class Tile {
         height: parseFloat(this.imageElement_.style.height),
       };
     }
-    if (!state.isReadOnly()) this.mapElement.classList.add('editor-view');
+    // A copy, since the element itself might be visible.
+    const mapElement = this.mapElement.cloneNode(true);
+    mapElement.classList.remove('editor-view');
     return {
-      image:
-          await imager.node2canvas(this.mapElement, this.width, this.height),
+      image: await imager.node2canvas(mapElement, this.width, this.height),
       left: this.left,
       top: this.top,
       width: this.width,

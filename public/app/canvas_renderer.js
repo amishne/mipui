@@ -418,8 +418,12 @@ class CanvasRenderer {
   //   isExport: whether the picture is going to be saved. Browsers don't allow
   //     that if it includes images from other sites, so those are left out.
   //   hasSelection: whether to include what's selected by the user, if any.
-  async renderPicture(
-      {scale = 1, crop = 0, isExport = false, hasSelection = false} = {}) {
+  //   isEditor: whether to include what's hidden from users who can't edit the
+  //     map. By default it's the same as on the screen.
+  async renderPicture({
+    scale = 1, crop = 0, isExport = false, hasSelection = false,
+    isEditor = this.isEditor_(),
+  } = {}) {
     const {mapWidth, mapHeight} = state.theMap;
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.floor((mapWidth - 2 * crop) * scale));
@@ -439,7 +443,7 @@ class CanvasRenderer {
           this.images_.skipUnsavable = isExport;
           this.drawMap_(part.getContext('2d'),
               -crop * scale - left, -crop * scale - top, scale,
-              hasSelection);
+              hasSelection, isEditor);
           this.images_.skipUnsavable = false;
         } while (this.images_.isMissingImages);
         context.drawImage(part, left, top);
@@ -457,10 +461,10 @@ class CanvasRenderer {
   // Draws the map to any canvas, such that its top-left corner is at the given
   // position. Returns false if it's better to try again soon, when more images
   // are loaded.
-  drawMap_(context, left, top, scale, hasSelection) {
+  drawMap_(context, left, top, scale, hasSelection,
+      isEditor = this.isEditor_()) {
     this.images_.resetMissing();
     const {mapWidth, mapHeight} = state.theMap;
-    const isEditor = this.isEditor_();
     context.save();
     context.translate(left, top);
     context.scale(scale, scale);
@@ -506,7 +510,7 @@ class CanvasRenderer {
     const layerStyle = this.styles_.getLayer(layer, isEditor);
     if (!layerStyle.isVisible) return;
     const items = [];
-    this.getVisibleViews_(context, layer).forEach(view => {
+    this.getVisibleViews_(context, layer, isEditor).forEach(view => {
       this.painter_.addItems(view, isEditor, items);
     });
     if (items.length == 0) return;
@@ -590,14 +594,13 @@ class CanvasRenderer {
   }
 
   // Returns what's in the part of the map that fits in the canvas.
-  getVisibleViews_(context, layer) {
+  getVisibleViews_(context, layer, isEditor) {
     const {
       minRow, maxRow, minColumn, maxColumn, cellWidth, cellHeight,
       dividerWidth, dividerHeight,
     } = state.theMap;
     const {left, top, right, bottom} = this.getVisibleArea_(context);
     const margin = VIEW_MARGIN;
-    const isEditor = this.isEditor_();
     const isInside = ({offsetLeft, offsetTop, width, height}, reach) =>
       offsetLeft - reach < right && offsetLeft + width + reach > left &&
           offsetTop - reach < bottom && offsetTop + height + reach > top;

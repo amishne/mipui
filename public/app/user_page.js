@@ -166,20 +166,25 @@ class UserPage {
     link.href = url;
     link.textContent = name;
     nameCell.appendChild(link);
-    if (!secret) {
-      const readOnly = document.createElement('span');
-      readOnly.className = 'map-read-only';
-      readOnly.textContent = 'read-only';
-      nameCell.appendChild(readOnly);
-    }
     if (description) {
       createAndAppendDivWithClass(nameCell, 'map-description')
           .textContent = description;
     }
+    const links = createAndAppendDivWithClass(nameCell, 'map-links');
+    this.addLink_(links, 'Open read-only', name, getMapUrl(mid));
+    if (secret) this.addLink_(links, 'Open editable', name, url);
 
     this.addDate_(row, created, 'Created');
     this.addDate_(row, lastModified, 'Last modified');
     return row;
+  }
+
+  addLink_(parent, text, mapName, url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = text;
+    link.setAttribute('aria-label', `${text}: ${mapName}`);
+    parent.appendChild(link);
   }
 
   createMinimap_(mid, url) {

@@ -10,8 +10,9 @@ const MINIMAP_DRAWING_SIZE = 2048;
 
 // Returns a data URL with a picture of the entire map, or null if the map isn't
 // ready yet.
-// The map appears exactly as it does to the current user. In particular, what's
-// hidden from users who can't edit the map is also hidden in their minimaps.
+// The map always appears as it does to users who can't edit it, even if the
+// current user can. This way the list of maps never reveals what's hidden, for
+// example when sharing the screen with players.
 async function renderMinimap() {
   const {mapWidth, mapHeight} = state.theMap;
   if (state.canvasRenderer) return await renderMinimapFromCanvas_();
@@ -40,6 +41,7 @@ async function renderMinimap() {
   context.fillRect(0, 0, canvas.width, canvas.height);
   // The floor is the background of the map element, rather than part of tiles.
   const floor = document.getElementById('theMap').cloneNode(false);
+  floor.classList.remove('editor-view');
   context.drawImage(
       await imager.node2canvas(floor, mapWidth, mapHeight),
       0, 0, canvas.width, canvas.height);
@@ -48,7 +50,8 @@ async function renderMinimap() {
   // drawn first.
   tiles.sort((tile1, tile2) => tile1.zIndex - tile2.zIndex);
   for (const tile of tiles) {
-    const {image, left, top, width, height} = await tile.getImage(imager);
+    const {image, left, top, width, height} =
+        await tile.getReadOnlyImage(imager);
     context.drawImage(
         image, left * scale, top * scale, width * scale, height * scale);
   }
@@ -61,6 +64,7 @@ async function renderMinimapFromCanvas_() {
   const picture = await state.canvasRenderer.renderPicture({
     scale: Math.min(1, MINIMAP_DRAWING_SIZE / Math.max(mapWidth, mapHeight)),
     isExport: true,
+    isEditor: false,
   });
   // Whatever is behind the map shows through some of the themes.
   const context = picture.getContext('2d');
