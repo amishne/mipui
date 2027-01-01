@@ -265,6 +265,34 @@ describe('canvas', () => {
         return state.reloadTheme();
       })));
 
+  it('places narrow text the same on the screen', () => {
+    const contents = {};
+    const addText = (start, end, text, transform = '') => {
+      const [firstRow, firstColumn] = start.split(',').map(Number);
+      const [lastRow, lastColumn] = end.split(',').map(Number);
+      for (let row = firstRow; row <= lastRow; row++) {
+        for (let column = firstColumn; column <= lastColumn; column++) {
+          contents[`${row},${column}`] = {
+            text: `text.standard startCell=${start}`,
+          };
+        }
+      }
+      const extra = transform ? ` transform=${transform}` : '';
+      contents[start] = {
+        text: `text.standard endCell=${end} text=${text}${extra}`,
+      };
+    };
+    addText('1,1', '3,1', 'I');
+    addText('1,2', '3,2', '!');
+    addText('1,3', '2,3', '\u2191');
+    addText('1,4', '2,4', '\u2193');
+    addText('4,1', '4,2', '\u27f6');
+    addText('4,3', '4,4', '\u27f5');
+    addText('5,1', '5,3', 'I', 'r90');
+    return assertLooksTheSame(
+        {map: {walls: emptyWalls(7, 6), contents}}, zoomTo(1), zoomTo(2));
+  });
+
   describe('while a theme is loading', () => {
     const DEFAULT = '245,245,220';
     const WHITE = '255,255,255';
