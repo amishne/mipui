@@ -17,10 +17,14 @@ class MapViewport {
     this.glideRequest_ = null;
     this.width_ = container.offsetWidth;
     this.height_ = container.offsetHeight;
+    this.scrollbars_ = new MapScrollbars(this, container.parentElement);
   }
 
   get x() { return this.x_; }
   get y() { return this.y_; }
+  // The size of the container.
+  get width() { return this.width_; }
+  get height() { return this.height_; }
 
   moveTo(x, y) {
     const {scale} = state.navigation;
@@ -78,6 +82,7 @@ class MapViewport {
     document.getElementById('theMap').style.transform =
         `translate(${left}px, ${top}px) scale(${state.navigation.scale})`;
     refreshMapResizeButtonLocations({left, top});
+    this.scrollbars_.refresh();
     state.canvasRenderer.requestRedraw();
     state.mapPointer.refresh();
   }
