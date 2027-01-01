@@ -33,6 +33,77 @@ describe('users', () => {
     return {email, client, uid: await client.uid()};
   }
 
+  // Opens a map using its read-only URL, in another tab of the same user.
+  async function openForViewing(client, mid) {
+    const viewer = await mipui.openTab(client, `app/index.html?mid=${mid}`);
+    await waitFor('loaded', () => viewer.lastOpNum());
+    return viewer;
+  }
+
+  describe('the same map open for editing and for viewing', () => {
+    // Whether the map can be edited, both according to the state and according
+    // to what's shown.
+    const canEdit = client => client.page.evaluate(() => {
+      const isEditor =
+          document.getElementById('theMap').classList.contains('editor-view');
+      if (isEditor == !!state.isReadOnly()) throw new Error('Inconsistent');
+      return isEditor;
+    });
+
+    it('only depends on the URL, even though the user knows the secret',
+        async () => {
+          const {client, uid} = await createAccount();
+          const {mid, secret} = await createMap(client);
+          const viewer = await openForViewing(client, mid);
+          const check = async key => {
+            assert(await canEdit(client));
+            assert(!(await canEdit(viewer)));
+            await client.addWall(...key.split(','));
+            await client.waitUntilSaved();
+            await viewer.waitForWalls(key);
+          };
+          await check('2,2');
+          await viewer.reload();
+          await waitFor('loaded', () => viewer.lastOpNum());
+          await check('3,3');
+          await client.reload();
+          await waitFor('loaded', () => client.lastOpNum());
+          await check('4,4');
+          assert.equal(await read(`users/${uid}/secrets/${mid}`), secret);
+
+          // Logging out applies to both.
+          await viewer.page.evaluate(() => logOut());
+          await waitFor('same anonymous user', async () => {
+            const uids = [await client.uid(), await viewer.uid()];
+            return uids[0] != uid && uids[0] == uids[1];
+          });
+          await check('5,5');
+        });
+
+    it('nothing in the menus changes the map when viewing', async () => {
+      const {client} = await createAccount();
+      const {mid} = await createMap(client);
+      const viewer = await openForViewing(client, mid);
+      const inputs =
+          ['#mapTitle input', '#mapLongDesc textarea', '#mapTheme select'];
+      const isDisabled = ({page}, selector) =>
+        page.$eval(selector, element => element.disabled);
+      for (const selector of inputs) {
+        assert(await isDisabled(viewer, selector), selector);
+        assert(!(await isDisabled(client, selector)), selector);
+      }
+
+      // Forking creates a map that can be edited.
+      await viewer.page.evaluate(
+          () => new Promise(resolve => state.opCenter.fork(resolve)));
+      assert.notEqual(await viewer.mid(), mid);
+      assert(await canEdit(viewer));
+      for (const selector of inputs) {
+        assert(!(await isDisabled(viewer, selector)), selector);
+      }
+    });
+  });
+
   describe('accounts', () => {
     it('stay logged in when the page is reloaded', async () => {
       const {client, uid, email} = await createAccount();
@@ -302,6 +373,32 @@ describe('users', () => {
             async () => !(await read(`users/${uid}/minimaps/${mid}`)));
       });
     }
+
+    it('minimaps show what is hidden if the map is also open for viewing',
+        async () => {
+          const {client, uid} = await createAccount();
+          const {mid} = await createMap(client);
+          await waitForStar(uid, mid, star => star.minimapAt);
+          const viewer = await openForViewing(client, mid);
+          const counts = [];
+          for (const {page} of [client, viewer]) {
+            await page.evaluate(() => {
+              window.minimapCount = 0;
+              const original = saveMinimap;
+              saveMinimap = (...args) => {
+                window.minimapCount++;
+                return original(...args);
+              };
+            });
+          }
+          await client.addWall(3, 3);
+          await viewer.waitForWalls('3,3');
+          await wait(5000);
+          for (const {page} of [client, viewer]) {
+            counts.push(await page.evaluate(() => window.minimapCount));
+          }
+          assert.deepEqual(counts, [1, 0]);
+        });
 
     it('nothing is starred while logged out', async () => {
       const client = await open();
