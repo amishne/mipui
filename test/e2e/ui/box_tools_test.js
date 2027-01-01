@@ -325,6 +325,17 @@ describe('boxes', () => {
           describeBox(text('text=A long text'), '2,1', '3,4'))});
     });
 
+    // The letter is so large that wider ones wouldn't have fit.
+    addToolTest('is centered in a tall and narrow box', {tool}, async app => {
+      await app.drag('0,1', '2,1');
+      await app.type('I');
+      await app.pressKey('Enter');
+      await app.leave();
+      await app.capture();
+      await app.assertMap(
+          {contents: describeBox(text('text=I'), '0,1', '2,1')});
+    });
+
     const directions = [['90° Text', 'r90'], ['270° Text', 'r270']];
     for (const [name, transform] of directions) {
       addToolTest(name, {tool: ['Text', name]}, async app => {
