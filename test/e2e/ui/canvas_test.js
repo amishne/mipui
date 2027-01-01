@@ -122,7 +122,7 @@ async function assertScreenIsCorrect(options, ...steps) {
     // Whatever isn't the map itself.
     await app.page.addStyleTag({content: `
         #menuContainer, .map-resize-button, .status-bar, .action-pane,
-        .mobile-cursor { visibility: hidden !important; }`});
+        .mobile-cursor, .map-scrollbar { visibility: hidden !important; }`});
     for (let i = 0; i < steps.length; i++) {
       await steps[i](app);
       await app.settle();
@@ -712,6 +712,9 @@ describe('canvas', () => {
           const app = await App.open({
             map: {base: FEATURE_MAP}, context, useCanvas,
           });
+          // There are no cells under them.
+          await app.page.addStyleTag({content: `
+              .map-scrollbar { visibility: hidden !important; }`});
           results.push([]);
           for (const zoom of ZOOM_LEVELS) {
             await app.setZoom(zoom);
