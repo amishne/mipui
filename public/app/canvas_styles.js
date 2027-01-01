@@ -330,7 +330,7 @@ class CanvasStyles {
     }
     // An empty element is placed exactly on the baseline. It has to be in the
     // same line as the letter, even if the letter fills the entire width.
-    inner.style.whiteSpace = 'pre';
+    inner.style.whiteSpace = 'nowrap';
     inner.textContent = 'x';
     const baseline = document.createElement('span');
     baseline.style.display = 'inline-block';
